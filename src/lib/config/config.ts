@@ -35,7 +35,7 @@ export function CreateConfig(): void {
 //load config from directory
 export function LoadConfig(confpath:string, defaultpath:string): HalogenConfig {
     let parsed:HalogenConfig = parseSync(confpath, defaultpath);
-    if (parsed.threads === -1) {
+    if (parsed.threads.toString() === "-1") {
         parsed.threads = cpus().length;
     }
     return parsed;
