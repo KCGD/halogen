@@ -1,0 +1,5 @@
+use node's clusters (allows subprocesses to all use same port)
+take old halogen's config system and nothing else. its all fucked.
+
+yippeee :)
+https://blog.appsignal.com/2021/02/03/improving-node-application-performance-with-clustering.html

@@ -1,0 +1,14 @@
+{
+    "secureServer":     false,
+    "insecureServer":   false,
+    "useHttp2":         true,
+    "allowHttp1":       true,
+    "disableTlsV1":     true,
+    "disableTlsV1_1":   true,
+    "runAsDaemon":      false,
+    "serverSignature":  "",
+    "accessRules": [],
+    "variables": {
+        "USER": ""
+    }
+}
