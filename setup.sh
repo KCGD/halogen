@@ -64,8 +64,8 @@ echo "Install dependencies"
 yarn install
 
 #gyp rebuild
-echo "Running node-pty rebuild"
-yarn run gyp-rebuild > /dev/null 2>&1
+#echo "Running node-pty rebuild"
+#yarn run gyp-rebuild > /dev/null 2>&1
 
 #build program (if given flag)
 if [[ $* == *--build* ]]; then
