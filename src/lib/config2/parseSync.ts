@@ -24,7 +24,7 @@ export function parseSync(path:string): any {
         else if(line.endsWith("{")) {
             let prop:RegExpMatchArray | null = line.match(/(\w+)\s*{/);
             if(prop && prop[1]) {
-                Log(`I`, true, `Parser: create property "${prop[1]}" in "${propertyline.join('.')}"`);
+                //Log(`I`, true, `Parser: create property "${prop[1]}" in "${propertyline.join('.')}"`);
                 propertyline.push(prop[1]);
             } else {
                 throwParseError("Parsing error", path, i, line);
@@ -34,7 +34,7 @@ export function parseSync(path:string): any {
         //end property
         else if(line.endsWith("}")) {
             if(propertyline.length > 0) {
-                Log(`I`, true, `Parser: close property "${propertyline[propertyline.length-1]}"`);
+                //Log(`I`, true, `Parser: close property "${propertyline[propertyline.length-1]}"`);
                 propertyline.pop()
             } else {
                 throwParseError("Unexpexted closure", path, i, line);
@@ -49,7 +49,7 @@ export function parseSync(path:string): any {
             } else if (!split[1]) {
                 throwParseError("Expected property value", path, i, line);
             } else {
-                Log(`I`, true, `assign property "${split[0]}" value of "${split[1]}" in "${propertyline.join('.')}"`);
+                //Log(`I`, true, `assign property "${split[0]}" value of "${split[1]}" in "${propertyline.join('.')}"`);
                 // eval(`${['config'].concat(propertyline).join('.')}["${split[0]}"] = "${split[1]}"`);
                 propertyline.reduce((nested, prop, index, arr) => {
                     if (index === arr.length - 1) {
