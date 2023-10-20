@@ -103,7 +103,7 @@ function Main(): void {
 
         //test config parsing for new parser
         case "testparse": {
-            console.log(parseSync("./testconf.conf"));
+            console.log(JSON.stringify(parseSync("./testconf.conf"), null, 2));
         }
     }
 }
