@@ -52,9 +52,15 @@ export function parseSync(path:string): any {
             } else {
                 Log(`I`, true, `assign property "${split[0]}" value of "${split[1]}" in "${propertyline.join('.')}"`)
                 propertyline.reduce((nested, prop, index, arr) => {
-                    nested[prop] = nested[prop] || {};
-                    return nested[prop];
-                }, config)[split[0]] = split[1];
+                    if (index === arr.length - 1) {
+                        // If it's the last property in the line
+                        nested[prop] = nested[prop] || {};
+                        nested[prop][split[0]] = split[1];
+                    } else {
+                        nested[prop] = nested[prop] || {};
+                        return nested[prop];
+                    }
+                }, config);                
             }
         }
     }
