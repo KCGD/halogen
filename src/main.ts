@@ -6,17 +6,23 @@ import * as process from "process";
 //debug lib imports
 import { Log } from './lib/util/debug';
 import { ConfigFileExists, ConfigPath, CreateConfig, HalogenConfig, LoadConfig } from './lib/config/config';
+import { EditFile } from './lib/config/editor';
+import { parseSync } from './lib/config2/parseSync';
 
 
 //define process args type
 export type processArgs = {
     showHelpDoc:boolean;
     debug:boolean;
+    action: "start" | "mksite" | "edconfig" | "testparse";
+    targetSite: string | undefined;
 }
 //define object for process arguments
 export var ProcessArgs:processArgs = {
     "showHelpDoc":false,
     "debug":true,
+    action: "start",
+    targetSite: undefined
 }
 
 //export routes
@@ -34,6 +40,17 @@ for(let i = 0; i < process.argv.length; i++) {
         case "--help":
         case "-h": {
             ProcessArgs.showHelpDoc = true;
+        } break;
+
+        //action
+        case "start":
+        case "mksite":
+        case "testparse":
+        case "edconfig": {
+            ProcessArgs.action = process.argv[i] as "start" | "mksite" | "edconfig";
+            if(process.argv[i+1]) {
+                ProcessArgs.targetSite = process.argv[i+1];
+            }
         } break;
     }
 }
@@ -55,5 +72,38 @@ function Main(): void {
     //load halogen config
     Log(`I`, true, `Load configuration from "${ConfigPath}"`);
     Config = LoadConfig(ConfigPath, path.join(path.dirname(ConfigPath), "halogen.conf.defaults.json"));
-    console.log(Config);
+    // console.log(Config);
+
+    //determine action
+    switch (ProcessArgs.action) {
+        //continue startup (this is the default)
+        case "start": {
+
+        } break;
+
+        //edit a config (use targetSite, if not edit halogen config)
+        case "edconfig": {
+            if(!ProcessArgs.targetSite) {
+                EditFile(ConfigPath);
+            } else {
+                let thisConf:string = path.join(Config.WEBROOT, ProcessArgs.targetSite, "site.conf");
+                if(fs.existsSync(thisConf)) {
+                    EditFile(thisConf);
+                } else {
+                    Log(`E`, false, `Could not find a configuration for "${ProcessArgs.targetSite}" (searched in: ${path.dirname(thisConf)})`);
+                    process.exit(1);
+                }
+            }
+        } break;
+
+        //create a new site
+        case "mksite": {
+
+        } break;
+
+        //test config parsing for new parser
+        case "testparse": {
+            console.log(parseSync("./testconf.conf"));
+        }
+    }
 }
