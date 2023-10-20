@@ -3,7 +3,7 @@ import * as os from "os";
 import * as parseUtil from "./parseTools";
 import { HalogenConfig, accessRule } from "./config";
 
-export function parseSync (confpath:string, defaultsPath:string): HalogenConfig {
+export function parseSync (confpath:string, defaultsPath:string): any {
     let defaultObject = JSON.parse(fs.readFileSync(defaultsPath).toString());
 
     //define the $USER variable in defaultObject
@@ -54,5 +54,5 @@ export function parseSync (confpath:string, defaultsPath:string): HalogenConfig 
         }
     }
 
-    return defaultObject as HalogenConfig;
+    return defaultObject as any;
 }
