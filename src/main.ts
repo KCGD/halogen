@@ -21,7 +21,7 @@ export type processArgs = {
 export var ProcessArgs:processArgs = {
     "showHelpDoc":false,
     "debug":true,
-    action: "testparse",
+    action: "start",
     targetSite: undefined
 }
 
