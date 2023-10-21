@@ -69,6 +69,24 @@ function Main(): void {
         CreateConfig();
     }
 
+    //edit config (moved out of switch incase fixing an error in the config)
+    //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
+    if(ProcessArgs.action === "edconfig") {
+        if(!ProcessArgs.targetSite) {
+            EditFile(ConfigPath);
+            process.exit(0);
+        } else {
+            let thisConf:string = path.join(Config.Halogen.webroot, ProcessArgs.targetSite, "site.conf");
+            if(fs.existsSync(thisConf)) {
+                EditFile(thisConf);
+                process.exit(0);
+            } else {
+                Log(`E`, false, `Could not find a configuration for "${ProcessArgs.targetSite}" (searched in: ${path.dirname(thisConf)})`);
+                process.exit(1);
+            }
+        }
+    }
+
     //load halogen config
     Log(`I`, true, `Load configuration from "${ConfigPath}"`);
     //Config = LoadConfig(ConfigPath, path.join(path.dirname(ConfigPath), "halogen.conf.defaults.json"));
@@ -80,21 +98,6 @@ function Main(): void {
         //continue startup (this is the default)
         case "start": {
 
-        } break;
-
-        //edit a config (use targetSite, if not edit halogen config)
-        case "edconfig": {
-            if(!ProcessArgs.targetSite) {
-                EditFile(ConfigPath);
-            } else {
-                let thisConf:string = path.join(Config.Halogen.webroot, ProcessArgs.targetSite, "site.conf");
-                if(fs.existsSync(thisConf)) {
-                    EditFile(thisConf);
-                } else {
-                    Log(`E`, false, `Could not find a configuration for "${ProcessArgs.targetSite}" (searched in: ${path.dirname(thisConf)})`);
-                    process.exit(1);
-                }
-            }
         } break;
 
         //create a new site
