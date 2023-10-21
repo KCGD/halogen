@@ -73,7 +73,7 @@ function Main(): void {
     Log(`I`, true, `Load configuration from "${ConfigPath}"`);
     //Config = LoadConfig(ConfigPath, path.join(path.dirname(ConfigPath), "halogen.conf.defaults.json"));
     Config = ValidateConfig(parseSync(ConfigPath));
-    console.log(Config);
+    console.log(JSON.stringify(Config, null, 2));
 
     //determine action
     switch (ProcessArgs.action) {

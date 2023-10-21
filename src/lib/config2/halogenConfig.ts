@@ -86,10 +86,10 @@ export function ValidateConfig(config:any): HalogenConfig {
             } break;
 
             case "server": {
-                if(!obj["Servers"]) {
-                    obj["Servers"] = {};
+                if(!obj["servers"]) {
+                    obj["servers"] = {};
                 }
-                obj.Servers[propname] = config[prop];
+                obj.servers[propname] = config[prop];
             } break;
 
             case "logging": {
