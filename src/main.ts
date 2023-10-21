@@ -89,7 +89,6 @@ function Main(): void {
 
     //load halogen config
     Log(`I`, true, `Load configuration from "${ConfigPath}"`);
-    //Config = LoadConfig(ConfigPath, path.join(path.dirname(ConfigPath), "halogen.conf.defaults.json"));
     Config = ValidateConfig(parseSync(ConfigPath));
     console.log(JSON.stringify(Config, null, 2));
 

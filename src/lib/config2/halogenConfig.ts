@@ -1,10 +1,7 @@
+import { Log } from "../util/debug";
 
 
 /* ------------- START TYPEDEFS -------------*/
-
-import { Log } from "../util/debug";
-
-//export type HalogenConfig = {[key:string]: Halogencfg | {[key:string]: Server} | Logging | Http};
 export type HalogenConfig = {
     'Halogen': Halogencfg;
     'Servers': {[key:string]: Server};
