@@ -5,9 +5,9 @@ import * as process from "process";
 
 //debug lib imports
 import { Log } from './lib/util/debug';
-import { ConfigFileExists, ConfigPath, CreateConfig, HalogenConfig, LoadConfig } from './lib/config/config';
-import { EditFile } from './lib/config/editor';
 import { parseSync } from './lib/config2/parseSync';
+import { HalogenConfig, ValidateConfig } from './lib/config2/halogenConfig';
+import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
 
 
 //define process args type
@@ -71,8 +71,9 @@ function Main(): void {
 
     //load halogen config
     Log(`I`, true, `Load configuration from "${ConfigPath}"`);
-    Config = LoadConfig(ConfigPath, path.join(path.dirname(ConfigPath), "halogen.conf.defaults.json"));
-    // console.log(Config);
+    //Config = LoadConfig(ConfigPath, path.join(path.dirname(ConfigPath), "halogen.conf.defaults.json"));
+    Config = ValidateConfig(parseSync(ConfigPath));
+    console.log(Config);
 
     //determine action
     switch (ProcessArgs.action) {
@@ -86,7 +87,7 @@ function Main(): void {
             if(!ProcessArgs.targetSite) {
                 EditFile(ConfigPath);
             } else {
-                let thisConf:string = path.join(Config.WEBROOT, ProcessArgs.targetSite, "site.conf");
+                let thisConf:string = path.join(Config.Halogen.webroot, ProcessArgs.targetSite, "site.conf");
                 if(fs.existsSync(thisConf)) {
                     EditFile(thisConf);
                 } else {

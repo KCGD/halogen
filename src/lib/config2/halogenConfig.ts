@@ -1,0 +1,110 @@
+
+
+/* ------------- START TYPEDEFS -------------*/
+
+import { Log } from "../util/debug";
+
+//export type HalogenConfig = {[key:string]: Halogencfg | {[key:string]: Server} | Logging | Http};
+export type HalogenConfig = {
+    'Halogen': Halogencfg;
+    'Servers': {[key:string]: Server};
+    'Logging': Logging;
+    'Http': Http;
+}
+export type Proptypes = "halogen" | "server" | "http" | "logging"; //allowed base properties in config file
+
+//halogen options
+export type Halogencfg = {
+    root: string;
+    webroot: string;
+    workerTargetUser: string;
+}
+
+//server options
+export type Server = {
+    port: numString;
+    ssl: boolString;
+    useHttp2: boolString | undefined;
+    allowHttp1: boolString | undefined;
+    workders: numString;
+    redirectCode: numString | undefined;
+    redirect: string | undefined;
+    ssl_config:ssl_config | undefined;
+    security:securityOpts | undefined;
+}
+//ssl config
+type ssl_config = {
+    cert: string;
+    key: string;
+    ca: string;
+}
+//security opts
+type securityOpts = {
+    TLS: Sec_TLS_opts | undefined;
+    SSL: Sec_SSL_opts | undefined;
+}
+type Sec_TLS_opts = {
+    "1.3": boolString;
+    "1.2": boolString;
+    "1.1": boolString;
+    "1.0": boolString;
+}
+type Sec_SSL_opts = {
+    "3.0": boolString;
+    "2.0": boolString;
+}
+
+//logging opts
+export type Logging = {
+    accesslog:string | undefined;
+}
+
+//http opts
+export type Http = {
+    signature: string | undefined;
+}
+
+type boolString = "true" | "false";
+type numString = string;
+/* ------------- END TYPEDEFS -------------*/
+
+
+//parse config to halogen-type config
+export function ValidateConfig(config:any): HalogenConfig {
+    let obj:any = {};
+
+    //iterate props
+    let props = Object.keys(config);
+    for(let i = 0; i < props.length; i++) {
+        let prop = props[i];
+        let proptype:Proptypes = prop.split("_")[0] as Proptypes;
+        let propname = prop.split("_")[1];
+
+        switch (proptype) {
+            case "halogen": {
+                obj["halogen"] = config[prop];
+            } break;
+
+            case "server": {
+                if(!obj["Servers"]) {
+                    obj["Servers"] = {};
+                }
+                obj.Servers[propname] = config[prop];
+            } break;
+
+            case "logging": {
+                obj["logging"] = config[prop];
+            } break;
+
+            case "http": {
+                obj["http"] = config[prop];
+            } break;
+
+            default:
+                Log(`W`, false, `Unknown property "${prop}" in config`);
+        }
+    }
+
+    //return config
+    return obj as HalogenConfig;
+}
