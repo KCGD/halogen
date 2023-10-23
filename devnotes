@@ -3,3 +3,10 @@ take old halogen's config system and nothing else. its all fucked.
 
 yippeee :)
 https://blog.appsignal.com/2021/02/03/improving-node-application-performance-with-clustering.html
+
+port forwarding to workers:
+    add listen port and worker listen port as separate ports (maybe 80 and 8080?)
+    use socat to forward ports locally: socat TCP-LISTEN:80,fork TCP:127.0.0.1:5000 [must be root]
+
+system deps:
+    socat
