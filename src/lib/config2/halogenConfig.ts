@@ -20,6 +20,7 @@ export type Halogencfg = {
 //server options
 export type Server = {
     port: numString;
+    workerport: numString;
     ssl: boolString;
     useHttp2: boolString | undefined;
     allowHttp1: boolString | undefined;
