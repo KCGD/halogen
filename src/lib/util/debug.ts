@@ -1,3 +1,4 @@
+import { WriteStream } from "fs";
 import { ProcessArgs } from "../../main";
 import { red, yellow, green,  } from "cli-color";
 
@@ -6,14 +7,32 @@ type LogType = "I" | "W" | "E"; //Info, Warning, Error
 
 
 //logs to console
-export function Log(type:LogType, debug:boolean, message:any): void {
+/**
+ * Log
+ * @param type:LogType - The type of log to write (I = info, W = warning, E = error)
+ * @param debug:boolean - Set true to flag message as a debug message (wont be logged if debugging mode is off)
+ * @param message:any - The message content
+ * @param file:WriteStream (OPTIONAL) - A writestream to write the log to
+ * @param silent:boolean (OPTIONAL) - Set true to not log the message to the console (will still write to file if passed)
+ */
+export function Log(type:LogType, debug:boolean, message:any, file?:WriteStream, silent?:boolean): void {
     let _typeText:string = {"I":green("INFO"), "W":yellow("WARNING"), "E":red("ERROR")}[type];
     if(debug) {
         if(ProcessArgs.debug) { 
-            console.log(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}`);
+            if(!silent) {
+                console.log(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}`);
+            }
+            if(file) {
+                file.write(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}\n`);
+            }
         }
     } else {
-        console.log(`[${GetTime()}] [${_typeText}]: ${message}`);
+        if(!silent) {
+            console.log(`[${GetTime()}] [${_typeText}]: ${message}`);
+        }
+        if(file) {
+            file.write(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}\n`);
+        }
     }
 }
 
