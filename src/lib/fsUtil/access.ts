@@ -1,5 +1,7 @@
-import { accessSync, constants, existsSync } from "fs";
-import { dirname } from "path";
+import { accessSync, constants, existsSync, mkdirSync } from "fs";
+import { dirname, join } from "path";
+import { Server } from "../config2/halogenConfig";
+import { Log } from "../util/debug";
 
 
 //test rwx permissions, returns string array
@@ -19,7 +21,6 @@ export function GetPerms(path:string): perm[] {
 }
 
 
-//contains function
 /**
  * Contains - see if one array is contained in another array
  * @param array an array to search 
@@ -31,7 +32,6 @@ export function Contains(array:any[], subarray:any[]): boolean {
 }
 
 
-//find nearest existant parent
 /**
  * FindClosestParent
  * @param path file path
@@ -42,5 +42,20 @@ export function FindClosestParent(path:string): string {
         return path;
     } else {
         return FindClosestParent(dirname(path));
+    }
+}
+
+
+export function WebrootSetup(server:Server): boolean {
+    if(Contains(GetPerms(FindClosestParent(server.root)), ['r', 'w'])) {
+        Log(`I`, false, `Creating server in "${server.root}"`);
+        mkdirSync(server.root, {'recursive':true});
+        mkdirSync(join(server.root, "ssl"));
+        mkdirSync(join(server.root, "log"));
+        mkdirSync(join(server.root, "www"));
+        return true;
+    } else {
+        Log(`E`, false, `Could not create server in "${server.root}" (Permission denied)`);
+        return false;
     }
 }
