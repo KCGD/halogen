@@ -3,27 +3,27 @@ import { Log } from "../util/debug";
 
 /* ------------- START TYPEDEFS -------------*/
 export type HalogenConfig = {
-    'Halogen': Halogencfg;
-    'Servers': {[key:string]: Server};
-    'Logging': Logging;
-    'Http': Http;
+    'halogen': Halogencfg;
+    'servers': {[key:string]: Server};
+    'logging': Logging;
+    'http': Http;
 }
 export type Proptypes = "halogen" | "server" | "http" | "logging"; //allowed base properties in config file
 
 //halogen options
 export type Halogencfg = {
-    root: string;
-    webroot: string;
     workerTargetUser: string;
 }
 
 //server options
 export type Server = {
+    root:string | "none";
     port: numString;
     workerport: numString;
     ssl: boolString;
     useHttp2: boolString | undefined;
     allowHttp1: boolString | undefined;
+    acceptHosts: string | "all";
     workders: numString;
     redirectCode: numString | undefined;
     redirect: string | undefined;
