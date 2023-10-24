@@ -31,7 +31,10 @@ export function CreateConfig(): void {
 }
 
 
-//edit file (nano in stdio)
+/**
+ * EditFile opens a file in nano (via stdio)
+ * @param path path to the file to edit
+ */
 export function EditFile(path:string): void {
     if(Contains(GetPerms(path), ['r', 'w'])) {
         execSync(`nano "${path}"`, {'stdio':"inherit"});

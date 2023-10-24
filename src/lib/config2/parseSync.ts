@@ -3,6 +3,11 @@ import { Log } from "../util/debug";
 import { basename } from "path";
 
 
+/**
+ * parseSync - synchronously parse through a config file
+ * @param path file path to the config file 
+ * @returns object representation of the parsed file (or nothing if parsing fails)
+ */
 export function parseSync(path:string): any {
     let config:any = {};
     let propertyline:string[] = [];
@@ -65,13 +70,24 @@ export function parseSync(path:string): any {
 }
 
 
-//splits line with x amount of tabs into [property, value]
+/**
+ * lineSeparate - given a line with a separator (tabs or spaces), split to an array of [property, value]
+ * @param line line to be parsed
+ * @returns array of [property, value]
+ */
 function lineSepatare(line:string): string[] {
     return line.replace(/\t+/g, '\t').split('\t');
 }
 
 
 //parse error
+/**
+ * throwParseError helps with logging and diagnosing parsing errors
+ * @param reason what went wrong during parsing
+ * @param path path to the config file
+ * @param linenumber
+ * @param line 
+ */
 function throwParseError(reason:string, path:string, linenumber:number, line:string): void {
     Log(`E`, false, `${reason} at ${basename(path)}(${linenumber.toString()}) while parsing "${line}"`);
     process.exit(1);

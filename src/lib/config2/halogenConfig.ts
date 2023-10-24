@@ -67,7 +67,11 @@ type numString = string;
 /* ------------- END TYPEDEFS -------------*/
 
 
-//parse config to halogen-type config
+/**
+ * ValidateConfig converts an object returned from the parser to a halogen config object
+ * @param config object returned from parser
+ * @returns halogen config object
+ */
 export function ValidateConfig(config:any): HalogenConfig {
     let obj:any = {};
 

@@ -8,12 +8,12 @@ type LogType = "I" | "W" | "E"; //Info, Warning, Error
 
 //logs to console
 /**
- * Log
- * @param type:LogType - The type of log to write (I = info, W = warning, E = error)
- * @param debug:boolean - Set true to flag message as a debug message (wont be logged if debugging mode is off)
- * @param message:any - The message content
- * @param file:WriteStream (OPTIONAL) - A writestream to write the log to
- * @param silent:boolean (OPTIONAL) - Set true to not log the message to the console (will still write to file if passed)
+ * Log helps with logging
+ * @param type Type of log to write (I = info, W = warning, E = error)
+ * @param debug Set true to flag message as a debug message (wont be logged if debugging mode is off)
+ * @param message The message content
+ * @param file (OPTIONAL) A writestream to write the log to
+ * @param silent (OPTIONAL) Set true to not log the message to the console (will still write to file if passed)
  */
 export function Log(type:LogType, debug:boolean, message:any, file?:WriteStream, silent?:boolean): void {
     let _typeText:string = {"I":green("INFO"), "W":yellow("WARNING"), "E":red("ERROR")}[type];
