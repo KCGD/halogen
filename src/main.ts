@@ -93,7 +93,6 @@ function Main(): void {
     //load halogen config
     Log(`I`, true, `Load configuration from "${ConfigPath}"`);
     Config = ValidateConfig(parseSync(ConfigPath));
-    console.log(JSON.stringify(Config, null, 2));
 
     //perform webroot setup for each server in config
     let servers = Object.keys(Config.servers);
