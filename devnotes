@@ -8,5 +8,9 @@ port forwarding to workers:
     add listen port and worker listen port as separate ports (maybe 80 and 8080?)
     use socat to forward ports locally: socat TCP-LISTEN:80,fork TCP:127.0.0.1:5000 [must be root]
 
+default site can be handled in workers
+    when workers are created for a server, they load the configs of each site in the server
+    these configs can have domain ==> directory rules in them.
+
 system deps:
     socat
