@@ -6,8 +6,9 @@ import * as process from "process";
 //debug lib imports
 import { Log } from './lib/util/debug';
 import { parseSync } from './lib/config2/parseSync';
-import { HalogenConfig, ValidateConfig } from './lib/config2/halogenConfig';
+import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConfig';
 import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
+import { WebrootSetup } from './lib/fsUtil/access';
 
 
 //define process args type
@@ -76,14 +77,16 @@ function Main(): void {
             EditFile(ConfigPath);
             process.exit(0);
         } else {
-            let thisConf:string = path.join(Config.Halogen.webroot, ProcessArgs.targetSite, "site.conf");
-            if(fs.existsSync(thisConf)) {
-                EditFile(thisConf);
-                process.exit(0);
-            } else {
-                Log(`E`, false, `Could not find a configuration for "${ProcessArgs.targetSite}" (searched in: ${path.dirname(thisConf)})`);
-                process.exit(1);
-            }
+            Log(`E`, false, `WIP: Per-site configuration`)
+            //per-side configuration
+        //     let thisConf:string = path.join(Config.Halogen.webroot, ProcessArgs.targetSite, "site.conf");
+        //     if(fs.existsSync(thisConf)) {
+        //         EditFile(thisConf);
+        //         process.exit(0);
+        //     } else {
+        //         Log(`E`, false, `Could not find a configuration for "${ProcessArgs.targetSite}" (searched in: ${path.dirname(thisConf)})`);
+        //         process.exit(1);
+        //     }
         }
     }
 
@@ -91,6 +94,15 @@ function Main(): void {
     Log(`I`, true, `Load configuration from "${ConfigPath}"`);
     Config = ValidateConfig(parseSync(ConfigPath));
     console.log(JSON.stringify(Config, null, 2));
+
+    //perform webroot setup for each server in config
+    let servers = Object.keys(Config.servers);
+    for(let i = 0; i < servers.length; i++) {
+        let thisServer:Server = Config.servers[servers[i]];
+        if(!fs.existsSync(thisServer.root) && thisServer.root !== "none") {
+            WebrootSetup(thisServer);
+        }
+    }
 
     //determine action
     switch (ProcessArgs.action) {
