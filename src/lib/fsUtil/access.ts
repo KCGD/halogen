@@ -1,7 +1,8 @@
-import { accessSync, constants, existsSync, mkdirSync } from "fs";
+import { accessSync, constants, copyFileSync, existsSync, mkdirSync } from "fs";
 import { dirname, join } from "path";
 import { Server } from "../config2/halogenConfig";
 import { Log } from "../util/debug";
+import { Routes } from "../../main";
 
 
 //test rwx permissions, returns string array
@@ -53,6 +54,12 @@ export function WebrootSetup(server:Server): boolean {
         mkdirSync(join(server.root, "ssl"));
         mkdirSync(join(server.root, "log"));
         mkdirSync(join(server.root, "www"));
+
+        //setup default site
+        mkdirSync(join(server.root, "www", "default"));
+        mkdirSync(join(server.root, "www", "default", "root"));
+        copyFileSync(join(Routes.snapshot, "assets/defaults/www/default.conf"), join(server.root, "www", "default", "site.conf"));
+        copyFileSync(join(Routes.snapshot, "assets/defaults/www/root/index.html"), join(server.root, "www", "default", "root", "index.html"));
         return true;
     } else {
         Log(`E`, false, `Could not create server in "${server.root}" (Permission denied)`);

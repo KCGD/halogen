@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from "path";
 import * as process from "process";
+import * as cluster from 'node:cluster';
 
 
 //debug lib imports
@@ -107,7 +108,7 @@ function Main(): void {
     switch (ProcessArgs.action) {
         //continue startup (this is the default)
         case "start": {
-
+            //default site created by now, strart by port forwarding and starting threads (each one should read all configs in www/*)
         } break;
 
         //create a new site
