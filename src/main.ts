@@ -67,59 +67,70 @@ function Main(): void {
         process.exit(0);
     }
 
-    //create halogen config
-    if(!ConfigFileExists()) {
-        CreateConfig();
-    }
-
-    //edit config (moved out of switch incase fixing an error in the config)
-    //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
-    if(ProcessArgs.action === "edconfig") {
-        if(!ProcessArgs.targetSite) {
-            EditFile(ConfigPath);
-            process.exit(0);
-        } else {
-            Log(`E`, false, `WIP: Per-site configuration`);
+    //split based on cluster status
+    if(cluster.isWorker) {
+        //load config, get target server from env, start server, etc
+        //started from worker lib in primary thread
+        //by now all required setup has been completed and server should focus on starting and running
+        Config = ValidateConfig(parseSync(ConfigPath));
+    } else {
+        //create halogen config
+        if(!ConfigFileExists()) {
+            CreateConfig();
         }
-    }
 
-    //load halogen config
-    Log(`I`, true, `Load configuration from "${ConfigPath}"`);
-    Config = ValidateConfig(parseSync(ConfigPath));
-
-    //perform webroot setup for each server in config
-    let servers = Object.keys(Config.servers);
-    for(let i = 0; i < servers.length; i++) {
-        let thisServer:Server = Config.servers[servers[i]];
-        if(!fs.existsSync(thisServer.root) && thisServer.root !== "none") {
-            WebrootSetup(thisServer);
-        }
-    }
-
-    //determine action
-    switch (ProcessArgs.action) {
-        //continue startup (this is the default)
-        case "start": {
-            //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
-            let servers:string[] = Object.keys(Config.servers);
-            Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
-
-            //set up port forwarding
-            for(let i = 0; i < servers.length; i++) {
-                let thisServer:Server = Config.servers[servers[i]];
-                Log(`I`, true, `[START UP]: Forwarding port ${thisServer.port} ==> ${thisServer.workerport}`);
-                ForwardPort(["TCP", "UDP"], parseInt(thisServer.port), parseInt(thisServer.workerport));
+        //edit config (moved out of switch incase fixing an error in the config)
+        //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
+        if(ProcessArgs.action === "edconfig") {
+            if(!ProcessArgs.targetSite) {
+                EditFile(ConfigPath);
+                process.exit(0);
+            } else {
+                Log(`E`, false, `WIP: Per-site configuration`);
             }
-        } break;
+        }
 
-        //create a new site
-        case "mksite": {
+        //load halogen config
+        Log(`I`, true, `Load configuration from "${ConfigPath}"`);
+        Config = ValidateConfig(parseSync(ConfigPath));
 
-        } break;
+        //perform webroot setup for each server in config
+        let servers = Object.keys(Config.servers);
+        for(let i = 0; i < servers.length; i++) {
+            let thisServer:Server = Config.servers[servers[i]];
+            if(!fs.existsSync(thisServer.root) && thisServer.root !== "none") {
+                WebrootSetup(thisServer);
+            }
+        }
 
-        //test config parsing for new parser
-        case "testparse": {
-            console.log(JSON.stringify(parseSync("./testconf.conf"), null, 2));
+        //determine action
+        switch (ProcessArgs.action) {
+            //continue startup (this is the default)
+            case "start": {
+                //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
+                let servers:string[] = Object.keys(Config.servers);
+                Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
+
+                //set up port forwarding
+                for(let i = 0; i < servers.length; i++) {
+                    let thisServer:Server = Config.servers[servers[i]];
+                    Log(`I`, true, `[START UP]: Forwarding port ${thisServer.port} ==> ${thisServer.workerport}`);
+                    ForwardPort(["TCP", "UDP"], parseInt(thisServer.port), parseInt(thisServer.workerport));
+                }
+
+                //start up workers (pass target server through env in cluster fork method). use worker lib.
+                //worker thread picks up in cluster is primary check at start of main
+            } break;
+
+            //create a new site
+            case "mksite": {
+
+            } break;
+
+            //test config parsing for new parser
+            case "testparse": {
+                console.log(JSON.stringify(parseSync("./testconf.conf"), null, 2));
+            }
         }
     }
 }
