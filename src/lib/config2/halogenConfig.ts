@@ -21,7 +21,6 @@ export type Server = {
     port: numString;
     workerport: numString;
     ssl: boolString;
-    useHttp2: boolString | undefined;
     allowHttp1: boolString | undefined;
     acceptHosts: string | "all";
     workders: numString;
