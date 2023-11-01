@@ -1,7 +1,6 @@
 import * as fs from 'fs';
 import * as path from "path";
 import * as process from "process";
-import * as cluster from 'node:cluster';
 
 
 //debug lib imports
@@ -10,6 +9,8 @@ import { parseSync } from './lib/config2/parseSync';
 import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConfig';
 import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
 import { WebrootSetup } from './lib/fsUtil/access';
+import { ForwardPort } from './lib/port/portForward';
+import cluster from 'cluster';
 
 
 //define process args type
@@ -78,16 +79,7 @@ function Main(): void {
             EditFile(ConfigPath);
             process.exit(0);
         } else {
-            Log(`E`, false, `WIP: Per-site configuration`)
-            //per-side configuration
-        //     let thisConf:string = path.join(Config.Halogen.webroot, ProcessArgs.targetSite, "site.conf");
-        //     if(fs.existsSync(thisConf)) {
-        //         EditFile(thisConf);
-        //         process.exit(0);
-        //     } else {
-        //         Log(`E`, false, `Could not find a configuration for "${ProcessArgs.targetSite}" (searched in: ${path.dirname(thisConf)})`);
-        //         process.exit(1);
-        //     }
+            Log(`E`, false, `WIP: Per-site configuration`);
         }
     }
 
@@ -108,7 +100,16 @@ function Main(): void {
     switch (ProcessArgs.action) {
         //continue startup (this is the default)
         case "start": {
-            //default site created by now, strart by port forwarding and starting threads (each one should read all configs in www/*)
+            //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
+            let servers:string[] = Object.keys(Config.servers);
+            Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
+
+            //set up port forwarding
+            for(let i = 0; i < servers.length; i++) {
+                let thisServer:Server = Config.servers[servers[i]];
+                Log(`I`, true, `[START UP]: Forwarding port ${thisServer.port} ==> ${thisServer.workerport}`);
+                ForwardPort(["TCP", "UDP"], parseInt(thisServer.port), parseInt(thisServer.workerport));
+            }
         } break;
 
         //create a new site
