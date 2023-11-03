@@ -1,6 +1,42 @@
+import cluster from "cluster";
+import { WorkerKeepaliveOverride } from "../../main";
+import { Log } from "../util/debug";
 
 
-type WorkerOptions = {}
-export function CreateWorkers(count:number, options:WorkerOptions, env:any): void {
-    
+type WorkerOptions = {
+    keepAlive:boolean;
+    label:string;
+}
+export function CreateWorkers(count:number, env:any, options:WorkerOptions): void {
+    if(!cluster.isPrimary) {
+        throw Error(`Workers can only be created by primary process`);
+    }
+
+    for(let i = 0; i < count; i++) {
+        let thisworker = cluster.fork(env);
+
+        //worker startup failure catching
+        thisworker.on('error', function(error): void {
+            Log(`E`, false, `${options.label} worker failed to start\n${error}`);
+        })
+
+        //on worker message
+        thisworker.on('message', function(message:any): void {
+            //this should be passed to server activity log
+            Log(`I`, true, `${options.label} sent message ${message}`);
+        })
+
+        //on worker death
+        thisworker.on('exit', function(): void {
+            //check if worker keep alive is specified OR the override is passed from main (happens when doing a graceful shutdown)
+            if(options.keepAlive && !WorkerKeepaliveOverride) {
+                Log(`I`, false, `${options.label} worker died, restarting`);
+                thisworker.destroy();
+                CreateWorkers(1, env, options);
+            } else {
+                Log(`I`, false, `${options.label} worker died. Not restarting (specified in options or override passed)`);
+                thisworker.destroy();
+            }
+        })
+    }
 }
