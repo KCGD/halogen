@@ -155,3 +155,29 @@ function Main(): void {
         }
     }
 }
+
+
+//handle siginit/sigquit
+// if(cluster.isPrimary && process && process.on) {
+//     Log(`W`, false, `Primary process has the thing`)
+//     process.on('SIGINT', HandleProcessExit);
+//     process.on('SIGTERM', HandleProcessExit);
+//     process.on('SIGQUIT', HandleProcessExit);
+
+//     function HandleProcessExit(): void {
+//         Log(`I`, false, `Recieved kill signal, closing workers`);
+
+//         //disable worker reviving
+//         WorkerKeepaliveOverride = true;
+
+//         //send each worker the 'SIGINT' signal
+//         //@ts-ignore - cluster.workers is an object with string properties. nodejs types it as a dict which is not marked as compatible, even though it is.
+//         while(cluster.workers && Object.keys(cluster.workers).length > 0) {
+//             cluster.workers['0']?.kill('SIGINT');
+//             Log(`I`, true, `Killed worker, ${Object.keys(cluster.workers).length} workers remaining`);
+//         }
+
+//         Log(`I`, false, `Server graceful shutdown completed`);
+//         process.exit(0);
+//     }
+// }

@@ -15,5 +15,7 @@ default site can be handled in workers
 REMEMBER:
     make worker onmessage forward to activity log
 
+there's a weird problem with process.on events. They cause the workers to crash (process.on is not a function. handle later as standard process quitting works)
+
 system deps:
     socat
