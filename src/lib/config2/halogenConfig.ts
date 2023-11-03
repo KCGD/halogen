@@ -23,7 +23,7 @@ export type Server = {
     ssl: boolString;
     allowHttp1: boolString | undefined;
     acceptHosts: string | "all";
-    workders: numString;
+    workers: numString;
     redirectCode: numString | undefined;
     redirect: string | undefined;
     ssl_config:ssl_config | undefined;
