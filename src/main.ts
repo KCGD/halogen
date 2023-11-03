@@ -11,6 +11,8 @@ import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/conf
 import { WebrootSetup } from './lib/fsUtil/access';
 import { ForwardPort } from './lib/port/portForward';
 import cluster from 'cluster';
+import { cpus } from 'os';
+import { CreateWorkers } from './lib/workers/workers';
 
 
 //define process args type
@@ -35,6 +37,10 @@ export const Routes = {
 
 //configuration export
 export let Config:HalogenConfig = {} as HalogenConfig;
+
+
+//shutdown variable (for overriding the keepalive flag in workers)
+export let WorkerKeepaliveOverride:boolean = false;
 
 
 //parse process arguments
@@ -120,6 +126,12 @@ function Main(): void {
 
                 //start up workers (pass target server through env in cluster fork method). use worker lib.
                 //worker thread picks up in cluster is primary check at start of main
+                for(let i = 0; i < servers.length; i++) {
+                    let thisServer:Server = Config.servers[servers[i]];
+                    let workeramt:number = (thisServer.workers === "0")? cpus.length : parseInt(thisServer.workers); 
+                    Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
+                    CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
+                }
             } break;
 
             //create a new site
