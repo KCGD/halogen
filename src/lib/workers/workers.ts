@@ -23,18 +23,18 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
         //on worker message
         thisworker.on('message', function(message:any): void {
             //this should be passed to server activity log
-            Log(`I`, true, `${options.label} sent message ${message}`);
+            Log(`I`, true, `Worker in section [${options.label}] sent message "${message}"`);
         })
 
         //on worker death
         thisworker.on('exit', function(): void {
             //check if worker keep alive is specified OR the override is passed from main (happens when doing a graceful shutdown)
             if(options.keepAlive && !WorkerKeepaliveOverride) {
-                Log(`I`, false, `${options.label} worker died, restarting`);
+                Log(`I`, false, `Worker in section [${options.label}] died, restarting`);
                 thisworker.destroy();
                 CreateWorkers(1, env, options);
             } else {
-                Log(`I`, false, `${options.label} worker died. Not restarting (specified in options or override passed)`);
+                Log(`I`, false, `Worker in section [${options.label}] died. Not restarting (specified in options or override passed)`);
                 thisworker.destroy();
             }
         })
