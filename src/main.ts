@@ -79,6 +79,9 @@ function Main(): void {
         //started from worker lib in primary thread
         //by now all required setup has been completed and server should focus on starting and running
         Config = ValidateConfig(parseSync(ConfigPath));
+        if(process.send) {
+            process.send('worker running!');
+        }
     } else {
         //create halogen config
         if(!ConfigFileExists()) {
@@ -128,7 +131,13 @@ function Main(): void {
                 //worker thread picks up in cluster is primary check at start of main
                 for(let i = 0; i < servers.length; i++) {
                     let thisServer:Server = Config.servers[servers[i]];
-                    let workeramt:number = (thisServer.workers === "0")? cpus.length : parseInt(thisServer.workers); 
+                    let workeramt:number = parseInt(thisServer.workers);
+
+                    //0 translates to max threads. 
+                    if(workeramt === 0) {
+                        workeramt = cpus().length;
+                    }
+
                     Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
                     CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
                 }
