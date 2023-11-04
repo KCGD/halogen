@@ -20,7 +20,7 @@ Each "module" has an input (the request), and can either:
     1. If module should run, accept input, modify it as needed and pass it to the next module in the chain (like a pipe)
     2. If module shouldnt run, accept the input and pass it down as-is
     3. If module should end the request, accept the input and finish the request, passing no data down to the rest of the chain.
-    
+
     http core (request parsing and redirects (specified in server conf))
     logging
     Rate limiting
@@ -31,6 +31,8 @@ Each "module" has an input (the request), and can either:
     Content negotiation (Different data types and encodings, mostly used to figure out what to do in the next part, Content-Type)
     Partial content handling (range headers)
     GZip compression
+
+Some things to still consider: strict SNI support, IPv6, better cypher quites
 
 
 there's a weird problem with process.on events. They cause the workers to crash (process.on is not a function. handle later as standard process quitting works)

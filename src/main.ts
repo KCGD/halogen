@@ -78,6 +78,7 @@ function Main(): void {
         //load config, get target server from env, start server, etc
         //started from worker lib in primary thread
         //by now all required setup has been completed and server should focus on starting and running
+        //CHECK DEVNOTES FOR SPESIFICATION
         Config = ValidateConfig(parseSync(ConfigPath));
         if(process.send) {
             process.send('worker running!');
