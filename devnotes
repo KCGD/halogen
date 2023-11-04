@@ -15,6 +15,24 @@ default site can be handled in workers
 REMEMBER:
     make worker onmessage forward to activity log
 
+Server arch (in chronological order from top to bottom) (think of these like separate commands being piped into eachother, turn on/off modules based on request that either modify the content or just pass it through):
+Each "module" has an input (the request), and can either:
+    1. If module should run, accept input, modify it as needed and pass it to the next module in the chain (like a pipe)
+    2. If module shouldnt run, accept the input and pass it down as-is
+    3. If module should end the request, accept the input and finish the request, passing no data down to the rest of the chain.
+    
+    http core (request parsing and redirects (specified in server conf))
+    logging
+    Rate limiting
+    Access checking (Security) at filesystem level
+    Caching
+    Security headers (HSTS, CORS)
+    indexing (check list in server config)
+    Content negotiation (Different data types and encodings, mostly used to figure out what to do in the next part, Content-Type)
+    Partial content handling (range headers)
+    GZip compression
+
+
 there's a weird problem with process.on events. They cause the workers to crash (process.on is not a function. handle later as standard process quitting works)
 
 system deps:
