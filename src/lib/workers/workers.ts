@@ -1,6 +1,6 @@
 import cluster from "cluster";
 import { WorkerKeepaliveOverride } from "../../main";
-import { Log } from "../util/debug";
+import { Log, LogType, logOpts } from "../util/debug";
 
 
 type WorkerOptions = {
@@ -21,9 +21,9 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
         })
 
         //on worker message
-        thisworker.on('message', function(message:any): void {
+        thisworker.on('message', function(message:{type:LogType, debug:boolean, message:any, options?:logOpts}): void {
             //this should be passed to server activity log
-            Log(`I`, true, `Worker in section [${options.label}] sent message "${message}"`);
+            Log(message.type, message.debug, message.message, message.options);
         })
 
         //on worker death
