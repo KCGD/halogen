@@ -13,6 +13,7 @@ import { ForwardPort } from './lib/port/portForward';
 import cluster from 'cluster';
 import { cpus } from 'os';
 import { CreateWorkers } from './lib/workers/workers';
+import { LogParent } from './lib/workers/message';
 
 
 //define process args type
@@ -80,8 +81,11 @@ function Main(): void {
         //by now all required setup has been completed and server should focus on starting and running
         //CHECK DEVNOTES FOR SPESIFICATION
         Config = ValidateConfig(parseSync(ConfigPath));
-        if(process.send) {
-            process.send('worker running!');
+        if(process.env.HALOGEN_TARGET_SERVER) {
+            let targetServer:string = process.env.HALOGEN_TARGET_SERVER;
+            Log(`I`, false, `Worker target server is: ${targetServer}`);
+        } else {
+            Log(`E`, false, `variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
         }
     } else {
         //create halogen config
