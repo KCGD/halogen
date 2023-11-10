@@ -21,10 +21,10 @@ Each "module" has an input (the request), and can either:
     1. If module should run, accept input, modify it as needed and pass it to the next module in the chain (like a pipe)
     2. If module shouldnt run, accept the input and pass it down as-is
     3. If module should end the request, accept the input and finish the request, passing no data down to the rest of the chain.
+    4. Logging should occur wherever request terminates.
 
     [process input]
     http core (request parsing and URL redirects such as http ==> https (specified in server conf))
-    logging
     Rate limiting
     Access checking (Security) at filesystem level
     Input validation (check request for malformed / malicious aspects)
