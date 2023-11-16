@@ -81,9 +81,13 @@ function Main(): void {
         //by now all required setup has been completed and server should focus on starting and running
         //CHECK DEVNOTES FOR SPESIFICATION
         Config = ValidateConfig(parseSync(ConfigPath));
+
         if(process.env.HALOGEN_TARGET_SERVER) {
             let targetServer:string = process.env.HALOGEN_TARGET_SERVER;
             Log(`I`, false, `Worker target server is: ${targetServer}`);
+
+            //initialize the server
+
         } else {
             Log(`E`, false, `variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
         }

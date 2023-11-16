@@ -1,4 +1,4 @@
-import { WriteStream } from "fs";
+import { WriteStream, createWriteStream } from "fs";
 import { ProcessArgs } from "../../main";
 import { red, yellow, green,  } from "cli-color";
 import { LogParent } from "../workers/message";
@@ -7,16 +7,20 @@ import { LogParent } from "../workers/message";
 export type LogType = "I" | "W" | "E"; //Info, Warning, Error
 
 
+//collection of writestreams for open logs
+export let LogStreamCollection:{[key:string]: WriteStream} = {};
+
+
 //logs to console
 /**
  * Log helps with logging
  * @param type Type of log to write (I = info, W = warning, E = error)
  * @param debug Set true to flag message as a debug message (wont be logged if debugging mode is off)
  * @param message The message content
- * @param options - file: a file writestream, silent: silence the stdio output of the log, sendToParent: send to parent process if applicable
+ * @param options - file: a file path (this is passthrough-only if sendToParent is enabled), silent: silence the stdio output of the log, sendToParent: send to parent process if applicable
  */
 export type logOpts = {
-    file?: WriteStream,
+    file?: string,
     silent?: boolean,
     sendToParent?: boolean,
 }
@@ -28,15 +32,23 @@ export function Log(type:LogType, debug:boolean, message:any, options:logOpts={}
                 console.log(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}`);
             }
             if(options && options.file) {
-                options.file.write(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}\n`);
+                //optimized with streaming
+                if(!LogStreamCollection[options.file]) {
+                    LogStreamCollection[options.file] = createWriteStream(options.file);
+                }
+                LogStreamCollection[options.file].write(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}\n`);
             }
         }
     } else {
         if(options && !options.silent) {
             console.log(`[${GetTime()}] [${_typeText}]: ${message}`);
         }
-        if(options && options.file) {
-            options.file.write(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}\n`);
+        if(options && options.file && !options.sendToParent) {
+            //optimized with streaming
+            if(!LogStreamCollection[options.file]) {
+                LogStreamCollection[options.file] = createWriteStream(options.file);
+            }
+            LogStreamCollection[options.file].write(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}\n`);
         }
         if(options && options.sendToParent) {
             if(process.send) {
