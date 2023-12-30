@@ -16,6 +16,21 @@ default site can be handled in workers
 REMEMBER:
     make worker onmessage forward to activity log
 
+Server structure:
+    /server path/       (specified in halogen.conf)
+        log/            (server-spesific log path)
+            access      (access logs)
+        ssl/            (ssl for server, spesific files in server's entree in halogen.conf)
+        www/            (path for sites to be stored)
+            default/    (default site (it works page))
+                site.conf   (site-spesific configuration - site name, urls to capture, file root, default page (in file root), url forwarding)
+                root/       (the site's file root)
+            othersite/
+
+FORWARDING NOTES:
+    Port forwarding eg: 80 --> 8080 is handled at server level (halogen.conf) [needs root]
+    URL forwarding eg: http://site.com/api --> localhost:3000/api   is handled at site level (no root)
+
 Server arch (in chronological order from top to bottom) (think of these like separate commands being piped into eachother, turn on/off modules based on request that either modify the content or just pass it through):
 Each "module" has an input (the request), and can either:
     1. If module should run, accept input, modify it as needed and pass it to the next module in the chain (like a pipe)
