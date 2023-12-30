@@ -47,6 +47,11 @@ export function FindClosestParent(path:string): string {
 }
 
 
+/**
+ * WebrootSetup sets up the files / structures required for a server instance given the server's config object (from main config)
+ * @param server 
+ * @returns a boolean indicating success / failure
+ */
 export function WebrootSetup(server:Server): boolean {
     if(Contains(GetPerms(FindClosestParent(server.root)), ['r', 'w'])) {
         Log(`I`, false, `Creating server in "${server.root}"`);
