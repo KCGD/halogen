@@ -14,6 +14,7 @@ import cluster from 'cluster';
 import { cpus } from 'os';
 import { CreateWorkers } from './lib/workers/workers';
 import { LogParent } from './lib/workers/message';
+import { ValidateSiteConfig } from './lib/config2/siteConfig';
 
 
 //define process args type
@@ -104,6 +105,7 @@ function Main(): void {
                 EditFile(ConfigPath);
                 process.exit(0);
             } else {
+                //WIP: Per-server / site config editing (EASY)
                 Log(`E`, false, `WIP: Per-site configuration`);
             }
         }
@@ -160,7 +162,7 @@ function Main(): void {
 
             //test config parsing for new parser
             case "testparse": {
-                console.log(JSON.stringify(parseSync("./testconf.conf"), null, 2));
+                console.log((ValidateSiteConfig(parseSync("/var/halogen/server/www/default/site.conf"))));
             }
         }
     }
