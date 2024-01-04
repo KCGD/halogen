@@ -1,7 +1,7 @@
 import { WriteStream, createWriteStream } from "fs";
 import { ProcessArgs } from "../../main";
 import { red, yellow, green,  } from "cli-color";
-import { LogParent } from "../workers/message";
+import cluster from "cluster";
 
 
 export type LogType = "I" | "W" | "E"; //Info, Warning, Error
@@ -17,46 +17,31 @@ export let LogStreamCollection:{[key:string]: WriteStream} = {};
  * @param type Type of log to write (I = info, W = warning, E = error)
  * @param debug Set true to flag message as a debug message (wont be logged if debugging mode is off)
  * @param message The message content
- * @param options - file: a file path (this is passthrough-only if sendToParent is enabled), silent: silence the stdio output of the log, sendToParent: send to parent process if applicable
+ * @param options - file: a file path, silent: silence the stdio output of the log
  */
 export type logOpts = {
     file?: string,
-    silent?: boolean,
-    sendToParent?: boolean,
+    silent?: boolean
 }
+
 export function Log(type:LogType, debug:boolean, message:any, options:logOpts={}): void {
     let _typeText:string = {"I":green("INFO"), "W":yellow("WARNING"), "E":red("ERROR")}[type];
-    if(debug) {
-        if(ProcessArgs.debug) { 
-            if(options && !options.silent) {
-                console.log(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}`);
-            }
-            if(options && options.file) {
-                //optimized with streaming
-                if(!LogStreamCollection[options.file]) {
-                    LogStreamCollection[options.file] = createWriteStream(options.file);
-                }
-                LogStreamCollection[options.file].write(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}\n`);
-            }
+    let debugText:string = (debug && ProcessArgs.debug)? `(${yellow("DEBUG")})` : "";
+
+    let messageText = `[${GetTime()}] [${_typeText}] ` + debugText + `: ${message}`;
+
+    //log message to console if not silenced and not forwarding to parent and not a worker
+    if(options && !options.silent) {
+        console.log(messageText);
+    }
+
+    //log to file if file property and not forwarding to parent
+    if(options && options.file) {
+        //optimized with streaming
+        if(!LogStreamCollection[options.file]) {
+            LogStreamCollection[options.file] = createWriteStream(options.file);
         }
-    } else {
-        if(options && !options.silent) {
-            console.log(`[${GetTime()}] [${_typeText}]: ${message}`);
-        }
-        if(options && options.file && !options.sendToParent) {
-            //optimized with streaming
-            if(!LogStreamCollection[options.file]) {
-                LogStreamCollection[options.file] = createWriteStream(options.file);
-            }
-            LogStreamCollection[options.file].write(`[${GetTime()}] [${_typeText}] (${yellow("DEBUG")}): ${message}\n`);
-        }
-        if(options && options.sendToParent) {
-            if(process.send) {
-                LogParent(type, debug, message, options);
-            } else {
-                Log(`E`, false, `No parent process connected`);
-            }
-        }
+        LogStreamCollection[options.file].write(`${messageText}\n`);
     }
 }
 
