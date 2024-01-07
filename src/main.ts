@@ -4,7 +4,7 @@ import * as process from "process";
 
 
 //debug lib imports
-import { Log } from './lib/util/debug';
+import { Log, LogToJson } from './lib/util/debug';
 import { parseSync } from './lib/config2/parseSync';
 import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConfig';
 import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
@@ -99,11 +99,7 @@ function Main(): void {
             //test ipc from worker
             let ipc = new IPC();
             ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
-            ipc.write(`Hello from worker ${process.env.WORKER_NUM}`);
-
-            ipc.on('data', function(data:any): void {
-                Log(`I`, false, `Recieved from server: ${String(data)}`);
-            })
+            Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, {'forward':function(m:any){ipc.write(m)}});
 
             //initialize the server
 
