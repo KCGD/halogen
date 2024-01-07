@@ -1,6 +1,6 @@
 import cluster from "cluster";
 import { Global, Routes, WorkerKeepaliveOverride } from "../../main";
-import { Log, LogType, logOpts } from "../util/debug";
+import { JsonToLog, Log, LogType, logOpts } from "../util/debug";
 import IPC from "../ipc/ipc";
 import { join } from "path";
 
@@ -22,8 +22,16 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
         let workeripc = new IPC();
         workeripc.create(join(Routes.ipc, `worker${env.WORKER_NUM}.sock`));
         workeripc.on('data', function(data:any): void {
-            Log(`I`, false, `From worker ${env.WORKER_NUM}: ${String(data)}`);
-            workeripc.write(`Hello worker ${env.WORKER_NUM}!`);
+            //handle incoming messages from workers
+            try {
+                let log = JsonToLog(String(data));
+                log.options.worker = String(env.WORKER_NUM);                    //add worker flag
+                log.options.forward = undefined;                        //strip forward flag
+                Log(log.type, log.debug, log.message, log.options);     //log message
+            } catch (e) {
+                //recieved message was not a log
+                console.log(String(data));
+            }
         })
 
         //worker startup failure catching
