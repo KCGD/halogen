@@ -14,6 +14,7 @@ import cluster from 'cluster';
 import { cpus } from 'os';
 import { CreateWorkers } from './lib/workers/workers';
 import { ValidateSiteConfig } from './lib/config2/siteConfig';
+import IPC from './lib/ipc/ipc';
 
 
 //define process args type
@@ -33,8 +34,17 @@ export var ProcessArgs:processArgs = {
 
 //export routes
 export const Routes = {
-    "snapshot": (__dirname)? __dirname : process.cwd() //always targets "src" in snapshot (or real fs if not packaged)
+    "snapshot": (__dirname)? __dirname : process.cwd(), //always targets "src" in snapshot (or real fs if not packaged)
+    "tmp": "/tmp/halogen",
+    "ipc": "/tmp/halogen/ipc",
 }
+
+
+//export global variables
+export let Global = {
+    workercount:0,
+}
+
 
 //configuration export
 export let Config:HalogenConfig = {} as HalogenConfig;
@@ -84,14 +94,34 @@ function Main(): void {
 
         if(process.env.HALOGEN_TARGET_SERVER) {
             let targetServer:string = process.env.HALOGEN_TARGET_SERVER;
-            Log(`I`, false, `Worker target server is: ${targetServer}`);
+            //Log(`I`, false, `Worker target server is: ${targetServer}`);
+            
+            //test ipc from worker
+            let ipc = new IPC();
+            ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
+            ipc.write(`Hello from worker ${process.env.WORKER_NUM}`);
+
+            ipc.on('data', function(data:any): void {
+                Log(`I`, false, `Recieved from server: ${String(data)}`);
+            })
 
             //initialize the server
 
         } else {
             Log(`E`, false, `variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
         }
+    //process is primary process
     } else {
+        //create temporary paths
+        if(fs.existsSync(Routes.tmp)) {
+            fs.rmSync(Routes.tmp, {'recursive':true});
+        }
+        if(fs.existsSync(Routes.ipc)) {
+            fs.rmSync(Routes.ipc, {'recursive':true});
+        }
+        fs.mkdirSync(Routes.tmp);
+        fs.mkdirSync(Routes.ipc);
+
         //create halogen config
         if(!ConfigFileExists()) {
             CreateConfig();

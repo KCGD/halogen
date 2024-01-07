@@ -1,6 +1,8 @@
 import cluster from "cluster";
-import { WorkerKeepaliveOverride } from "../../main";
+import { Global, Routes, WorkerKeepaliveOverride } from "../../main";
 import { Log, LogType, logOpts } from "../util/debug";
+import IPC from "../ipc/ipc";
+import { join } from "path";
 
 
 type WorkerOptions = {
@@ -13,7 +15,16 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
     }
 
     for(let i = 0; i < count; i++) {
+        env.WORKER_NUM = Global.workercount;
         let thisworker = cluster.fork(env);
+
+        //create IPC
+        let workeripc = new IPC();
+        workeripc.create(join(Routes.ipc, `worker${env.WORKER_NUM}.sock`));
+        workeripc.on('data', function(data:any): void {
+            Log(`I`, false, `From worker ${env.WORKER_NUM}: ${String(data)}`);
+            workeripc.write(`Hello worker ${env.WORKER_NUM}!`);
+        })
 
         //worker startup failure catching
         thisworker.on('error', function(error): void {
@@ -32,5 +43,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
                 thisworker.destroy();
             }
         })
+
+        Global.workercount++;
     }
 }
