@@ -15,17 +15,18 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
     }
 
     for(let i = 0; i < count; i++) {
-        env.WORKER_NUM = Global.workercount;
-        let thisworker = cluster.fork(env);
+        let thisenv = {...env}; //individually clone env to not carry over iterating value of Global.workercount
+        thisenv.WORKER_NUM = Global.workercount;
+        let thisworker = cluster.fork(thisenv);
 
         //create IPC
         let workeripc = new IPC();
-        workeripc.create(join(Routes.ipc, `worker${env.WORKER_NUM}.sock`));
+        workeripc.create(join(Routes.ipc, `worker${thisenv.WORKER_NUM}.sock`));
         workeripc.on('data', function(data:any): void {
             //handle incoming messages from workers
             try {
                 let log = JsonToLog(String(data));
-                log.options.worker = String(env.WORKER_NUM);                    //add worker flag
+                log.options.worker = String(thisenv.WORKER_NUM);                    //add worker flag
                 log.options.forward = undefined;                        //strip forward flag
                 Log(log.type, log.debug, log.message, log.options);     //log message
             } catch (e) {
@@ -45,7 +46,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
             if(options.keepAlive && !WorkerKeepaliveOverride) {
                 Log(`I`, false, `Worker in section [${options.label}] died, restarting`);
                 thisworker.destroy();
-                CreateWorkers(1, env, options);
+                CreateWorkers(1, thisenv, options);
             } else {
                 Log(`I`, false, `Worker in section [${options.label}] died. Not restarting (specified in options or override passed)`);
                 thisworker.destroy();
