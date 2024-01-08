@@ -1,9 +1,8 @@
-import { dirname, join } from "path";
 import { Log } from "../util/debug";
-import { homedir } from "os";
 import { Routes } from "../../main";
-import { copyFileSync, existsSync, mkdirSync } from "fs";
+import { dirname, join } from "path";
 import { execSync } from "child_process";
+import { copyFileSync, existsSync, mkdirSync } from "fs";
 import { GetPerms, Contains, FindClosestParent } from "../fsUtil/access";
 
 

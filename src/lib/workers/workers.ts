@@ -1,8 +1,8 @@
-import cluster from "cluster";
-import { Global, Routes, WorkerKeepaliveOverride } from "../../main";
-import { JsonToLog, Log, LogType, logOpts } from "../util/debug";
-import IPC from "../ipc/ipc";
 import { join } from "path";
+import IPC from "../ipc/ipc";
+import cluster from "cluster";
+import { JsonToLog, Log } from "../util/debug";
+import { Global, Routes, WorkerKeepaliveOverride } from "../../main";
 
 
 type WorkerOptions = {

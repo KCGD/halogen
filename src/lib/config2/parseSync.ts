@@ -1,6 +1,6 @@
+import { basename } from "path";
 import { readFileSync } from "fs";
 import { Log } from "../util/debug";
-import { basename } from "path";
 
 
 /**

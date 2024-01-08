@@ -9,8 +9,8 @@
  * Next module in pipeline should be the rate limiter
  */
 
-import { HalogenConfig } from "../config2/halogenConfig";
 import { Log } from "../util/debug";
+import { HalogenConfig } from "../config2/halogenConfig";
 
 
 /**

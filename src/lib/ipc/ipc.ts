@@ -1,7 +1,6 @@
-import { execSync } from "child_process";
-import { existsSync, statSync, unlinkSync } from "fs";
 import * as net from "net";
 import { Log } from "../util/debug";
+import { existsSync, statSync, unlinkSync } from "fs";
 
 //types
 export type IpcEvents = "error" | "disconnect" | "data";

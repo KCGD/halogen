@@ -1,8 +1,8 @@
-import { accessSync, constants, copyFileSync, existsSync, mkdirSync } from "fs";
-import { dirname, join } from "path";
-import { Server } from "../config2/halogenConfig";
 import { Log } from "../util/debug";
 import { Routes } from "../../main";
+import { dirname, join } from "path";
+import { Server } from "../config2/halogenConfig";
+import { accessSync, constants, copyFileSync, existsSync, mkdirSync } from "fs";
 
 
 //test rwx permissions, returns string array

@@ -1,7 +1,6 @@
-import { WriteStream, createWriteStream } from "fs";
 import { ProcessArgs } from "../../main";
+import { WriteStream, createWriteStream } from "fs";
 import { red, yellow, green, cyanBright,  } from "cli-color";
-import cluster from "cluster";
 
 
 export type LogType = "I" | "W" | "E"; //Info, Warning, Error
