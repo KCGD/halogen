@@ -25,20 +25,11 @@ class IPC {
         }
 
         //create the server
+        //missing ondata and onend
         this.path = path;
         this.server = net.createServer((socket) => {
             //store reference to client socket
             this.clients?.push(socket);
-
-            //handle incoming data (inactive due to .on bind)
-            socket.on('data', function(data): void {
-
-            })
-
-            //socket disconnect
-            socket.on('end', function(): void {
-
-            })
         })
 
         //create listener path
@@ -52,19 +43,10 @@ class IPC {
     }
 
     //bind (as client)
+    //missing ondata, onclose
     bind(path:string): void {
         //create client connection
         this.client = net.createConnection({path}, function() {
-
-        })
-
-        //client on data (handled in .on)
-        this.client.on('data', function(data): void {
-
-        })
-
-        //client closure
-        this.client.on('end', function() {
 
         })
 
