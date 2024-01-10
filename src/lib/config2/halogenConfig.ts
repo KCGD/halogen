@@ -53,8 +53,8 @@ type Sec_SSL_opts = {
 
 //logging opts
 export type Logging = {
-    accesslog:string | undefined;
-    serverlog:string | undefined;
+    accesslog:string;
+    serverlog:string;
 }
 
 //http opts
