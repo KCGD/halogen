@@ -54,11 +54,16 @@ export function FindClosestParent(path:string): string {
  */
 export function WebrootSetup(server:Server): boolean {
     if(Contains(GetPerms(FindClosestParent(server.root)), ['r', 'w'])) {
+        //create directories
         Log(`I`, false, `Creating server in "${server.root}"`);
         mkdirSync(server.root, {'recursive':true});
         mkdirSync(join(server.root, "ssl"));
         mkdirSync(join(server.root, "log"));
         mkdirSync(join(server.root, "www"));
+
+        //setup dummy ssl
+        copyFileSync(join(Routes.snapshot, "assets/dummyssl/dummycert.pem"), join(server.root, "ssl", "dummycert.pem"));
+        copyFileSync(join(Routes.snapshot, "assets/dummyssl/dummykey.pem"), join(server.root, "ssl", "dummykey.pem"));
 
         //setup default site
         mkdirSync(join(server.root, "www", "default"));

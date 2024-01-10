@@ -1,0 +1,2 @@
+this is a self-signed dummy SSL certificate. It is NOT intended for use outside of testing / setting up the server.
+Please replace this in your server's SSL directory before going live!
