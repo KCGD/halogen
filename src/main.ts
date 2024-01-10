@@ -99,7 +99,7 @@ function Main(): void {
             //test ipc from worker
             let ipc = new IPC();
             ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
-            Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, {'forward':function(m:any){ipc.write(m)}});
+            Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, {'forward':function(m:any){ipc.write(m)}, 'file':Config.logging.serverlog});
 
             //initialize the server
 
