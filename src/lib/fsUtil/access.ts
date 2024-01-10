@@ -62,8 +62,9 @@ export function WebrootSetup(server:Server): boolean {
         mkdirSync(join(server.root, "www"));
 
         //setup dummy ssl
-        copyFileSync(join(Routes.snapshot, "assets/dummyssl/dummycert.pem"), join(server.root, "ssl", "dummycert.pem"));
-        copyFileSync(join(Routes.snapshot, "assets/dummyssl/dummykey.pem"), join(server.root, "ssl", "dummykey.pem"));
+        copyFileSync(join(Routes.snapshot, "assets/dummyssl/dummy-cert.crt"), join(server.root, "ssl", "dummy-cert.crt"));
+        copyFileSync(join(Routes.snapshot, "assets/dummyssl/dummy-key.key"), join(server.root, "ssl", "dummy-key.key"));
+        copyFileSync(join(Routes.snapshot, "assets/dummyssl/dummy-ca.pem"), join(server.root, "ssl", "dummy-ca.pem"));
 
         //setup default site
         mkdirSync(join(server.root, "www", "default"));
