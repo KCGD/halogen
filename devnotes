@@ -61,7 +61,9 @@ Remember that cache needs to be cleaned of stale data regularly. Figure out expi
 there's a weird problem with process.on events. They cause the workers to crash (process.on is not a function. handle later as standard process quitting works)
 
 Current issue:
-    Logging passthrough for files never makes it to log file (file never created). Works fine from parent process.
+    IPC sometimes joins messages from the same worker if they come too fast leading to parse failure
+    Continue building pipeline
 
 system deps:
     socat
+    nano
