@@ -15,6 +15,7 @@ import { CreateWorkers } from './lib/workers/workers';
 import { ValidateSiteConfig } from './lib/config2/siteConfig';
 import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConfig';
 import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
+import { AccessLogWorker, ServerLogWorker } from './lib/workers/workerlogopts';
 
 
 //define process args type
@@ -99,7 +100,7 @@ function Main(): void {
             //test ipc from worker
             let ipc = new IPC();
             ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
-            Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, {'forward':function(m:any){ipc.write(m)}, 'file':Config.logging.serverlog});
+            Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, ServerLogWorker(ipc, Config));
 
             //initialize the server
 
