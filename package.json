@@ -12,15 +12,17 @@
   "author": "",
   "license": "GPL-2.0-only",
   "devDependencies": {
-    "@types/node": "^18.16.0",
-    "pkg": "^5.8.1",
-    "typescript": "^5.0.4",
     "@types/cli-color": "^2.0.2",
-    "cli-color": "^2.0.3"
+    "@types/node": "^18.16.0",
+    "cli-color": "^2.0.3",
+    "pkg": "^5.8.1",
+    "typescript": "^5.0.4"
   },
   "pkg": {
     "outputPath": "./Build",
-    "targets": ["linux"],
+    "targets": [
+      "linux"
+    ],
     "assets": [
       "./src/**/*"
     ]
