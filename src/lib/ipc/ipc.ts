@@ -56,14 +56,16 @@ class IPC {
     }
 
     //sending functionality
-    write(message:any): void {
+    //RESUME HERE: implement waitForUncorked
+    async write(message:any): Promise<void> {
         if(this.client) {
             //client write
-            this.client?.write(message);
+            this.client?.write(message + "\n");
+            this.client?.write
         } else if (this.clients){
             //server write (to all clients)
             for(let i = 0; i < this.clients.length; i++) {
-                this.clients[i].write(message);
+                this.clients[i].write(message + "\n");
             }
         }
     }
@@ -79,6 +81,19 @@ class IPC {
         } else if (this.client) {
             this.client.on(event, listener);
         }
+    }
+
+    //method to prevent message merging when writing to socket
+    //slightly inefficient. not terrible but try to optimize
+    private waitForUncorked(client:net.Socket) {
+        return new Promise<void>((resolve) => {
+            const interval = setInterval(() => {
+                if (client.writableCorked === 0) {
+                    clearInterval(interval);
+                    resolve();
+                }
+            }, 10); // Check every 10 milliseconds
+        });
     }
 }
 
