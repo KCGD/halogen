@@ -57,7 +57,6 @@ class IPC {
     }
 
     //sending functionality
-    //RESUME HERE: implement waitForUncorked
     public async write(message:any): Promise<void> {
         if(this.client) {
             //client write
