@@ -28,5 +28,8 @@
       "./src/**/*"
     ]
   },
-  "bin": "./src/main.js"
+  "bin": "./src/main.js",
+  "dependencies": {
+    "constants": "^0.0.2"
+  }
 }

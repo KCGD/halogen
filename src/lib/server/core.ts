@@ -15,7 +15,7 @@ import { ServerLogWorker } from "../workers/workerlogopts";
 import IPC from "../ipc/ipc";
 import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServer } from "http2";
 import { readFileSync } from "fs";
-
+import * as constants from 'constants';
 
 /**
  * Initializes the halogen server
@@ -27,13 +27,24 @@ export function CreateHalogenServer(Config:HalogenConfig, targetServer:string, i
     let Server:Server = Config.servers[targetServer];
     let ServerCreator = (Server.ssl === "true")? createSecureServer : createServer; //diff between ssl enabled / disabled
 
+    //define security settings
+    //no tls1_3 option - no constant found SSL_OP_NO_TLSv1_3
+    let sec = {
+        tlsv1: (Server.security?.TLS?.["1.0"] === "false")? constants.SSL_OP_NO_TLSv1 : 0,
+        tlsv1_1: (Server.security?.TLS?.["1.1"] === "false")? constants.SSL_OP_NO_TLSv1_1 : 0,
+        tlsv1_2: (Server.security?.TLS?.["1.2"] === "false")? constants.SSL_OP_NO_TLSv1_2 : 0,
+        ssl2_0: (Server.security?.SSL?.["2.0"] === "false")? constants.SSL_OP_NO_SSLv2 : 0,
+        ssl3_0: (Server.security?.SSL?.["3.0"] === "false")? constants.SSL_OP_NO_SSLv3 : 0
+    }
+
     //define server settings
     let serverSettings = {
         path: (Server.root)? Server.root : undefined,
         key: (Server.ssl && Server.ssl_config?.key)? readFileSync(Server.ssl_config?.key) : undefined,
         cert: (Server.ssl && Server.ssl_config?.cert)? readFileSync(Server.ssl_config?.cert) : undefined,
         ca: (Server.ssl && Server.ssl_config?.ca)? readFileSync(Server.ssl_config?.ca) : undefined,
-        allowHTTP1: (Server.allowHttp1 === "true")
+        allowHTTP1: (Server.allowHttp1 === "true"),
+        secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0
     }
 
     //initialize the server
@@ -42,6 +53,7 @@ export function CreateHalogenServer(Config:HalogenConfig, targetServer:string, i
     }).listen(Server.workerport);
 }
 
+//secureOptions: require('constants').SSL_OP_NO_TLSv1 | require('crypto').constants.SSL_OP_NO_TLSv1_1
 
 //begin http request pipeline
 function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse) {
