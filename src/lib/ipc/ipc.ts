@@ -64,7 +64,6 @@ class IPC {
         } else if (this.clients){
             //server write (to all clients)
             for(let i = 0; i < this.clients.length; i++) {
-                //this.clients[i].write(message + "\n");
                 await this.writeWhenUncorked(this.clients[i], message);
             }
         }
@@ -73,13 +72,22 @@ class IPC {
     //private helper to write when uncorked
     private async writeWhenUncorked(socket:net.Socket, message:any): Promise<void> {
         if (!this.free) {
-            await this.waitForUncorked();
+            await this.waitForUncorked(socket);
         }
         socket.write(message);
         this.free = false;
-        socket.on('drain', (): void => {
+        socket.addListener('drain', (): void => {
             this.free = true;
-        })
+        });
+    }
+
+    //method to prevent message merging when writing to socket
+    private waitForUncorked(socket: net.Socket) {
+        return new Promise<void>((resolve) => {
+            socket.addListener('drain', (): void => {
+                resolve();
+            })
+        });
     }
 
     //event binding functionality
@@ -93,19 +101,6 @@ class IPC {
         } else if (this.client) {
             this.client.on(event, listener);
         }
-    }
-
-    //method to prevent message merging when writing to socket
-    //slightly inefficient. not terrible but try to optimize
-    private waitForUncorked() {
-        return new Promise<void>((resolve) => {
-            const interval = setInterval(() => {
-                if (this.free) {
-                    clearInterval(interval);
-                    resolve();
-                }
-            }, 10); // Check every 10 milliseconds
-        });
     }
 
     //getters and setters for free
