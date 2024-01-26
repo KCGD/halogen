@@ -9,11 +9,12 @@ class IPC {
     private server?: net.Server;
     private client?: net.Socket;
     private path?: string;
+    private free: boolean = true;
     private clients?: net.Socket[] = [];
 
     constructor() {};
 
-    create(path:string): void {
+    public create(path:string): void {
         //remove socket if it exists
         if(existsSync(path)) {
             if(!statSync(path).isDirectory()) {
@@ -43,7 +44,7 @@ class IPC {
 
     //bind (as client)
     //missing ondata, onclose
-    bind(path:string): void {
+    public bind(path:string): void {
         //create client connection
         this.client = net.createConnection({path}, function() {
 
@@ -57,21 +58,33 @@ class IPC {
 
     //sending functionality
     //RESUME HERE: implement waitForUncorked
-    async write(message:any): Promise<void> {
+    public async write(message:any): Promise<void> {
         if(this.client) {
             //client write
-            this.client?.write(message + "\n");
-            this.client?.write
+            await this.writeWhenUncorked(this.client, message);
         } else if (this.clients){
             //server write (to all clients)
             for(let i = 0; i < this.clients.length; i++) {
-                this.clients[i].write(message + "\n");
+                //this.clients[i].write(message + "\n");
+                await this.writeWhenUncorked(this.clients[i], message);
             }
         }
     }
 
+    //private helper to write when uncorked
+    private async writeWhenUncorked(socket:net.Socket, message:any): Promise<void> {
+        if (!this.free) {
+            await this.waitForUncorked();
+        }
+        socket.write(message);
+        this.free = false;
+        socket.on('drain', (): void => {
+            this.free = true;
+        })
+    }
+
     //event binding functionality
-    on(event:IpcEvents, listener: (...args:any[]) => void): void {
+    public on(event:IpcEvents, listener: (...args:any[]) => void): void {
         //server functionality
         if(this.server && !this.client) {
             this.server.on('connection', function(socket): void {
@@ -85,15 +98,23 @@ class IPC {
 
     //method to prevent message merging when writing to socket
     //slightly inefficient. not terrible but try to optimize
-    private waitForUncorked(client:net.Socket) {
+    private waitForUncorked() {
         return new Promise<void>((resolve) => {
             const interval = setInterval(() => {
-                if (client.writableCorked === 0) {
+                if (this.free) {
                     clearInterval(interval);
                     resolve();
                 }
             }, 10); // Check every 10 milliseconds
         });
+    }
+
+    //getters and setters for free
+    public setFree(isfree:boolean): void {
+        this.free = isfree;
+    }
+    public getFree(): boolean {
+        return this.free;
     }
 }
 
