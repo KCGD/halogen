@@ -11,7 +11,7 @@
 
 import { Log } from "../util/debug";
 import { HalogenConfig, Server } from "../config2/halogenConfig";
-import { ServerLogWorker } from "../workers/workerlogopts";
+import { ServerLog } from "../workers/workerlogopts";
 import IPC from "../ipc/ipc";
 import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServer } from "http2";
 import { readFileSync } from "fs";
@@ -23,7 +23,7 @@ import * as constants from 'constants';
  * @param targetServer - the server to start (must exist as server object in config)
  */
 export function CreateHalogenServer(Config:HalogenConfig, targetServer:string, ipc:IPC): void {
-    Log(`I`, false, `Attempt to start server`, ServerLogWorker(ipc, Config.logging.serverlog));
+    Log(`I`, false, `Attempt to start server`, ServerLog(ipc, Config.logging.serverlog));
     let Server:Server = Config.servers[targetServer];
     let ServerCreator = (Server.ssl === "true")? createSecureServer : createServer; //diff between ssl enabled / disabled
 

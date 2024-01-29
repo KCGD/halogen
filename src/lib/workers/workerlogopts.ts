@@ -8,10 +8,10 @@ import { logOpts } from "../util/debug";
 //      in worker processes         
 //********************************* */
 
-export function ServerLogWorker(ipc:IPC, path:string): logOpts {
+export function ServerLog(ipc:IPC, path:string): logOpts {
     return {'forward':function(m:any){ipc.write(m)}, 'file':path};
 }
 
-export function AccessLogWorker(ipc:IPC, path:string): logOpts {
+export function AccessLog(ipc:IPC, path:string): logOpts {
     return {'forward':function(m:any){ipc.write(m)}, 'file':path};
 }

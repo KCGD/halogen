@@ -32,6 +32,7 @@ FORWARDING NOTES:
     URL forwarding eg: http://site.com/api --> localhost:3000/api   is handled at site level (no root)
 
 Server arch (in chronological order from top to bottom) (think of these like separate commands being piped into eachother, turn on/off modules based on request that either modify the content or just pass it through):
+Every termination point should have it's own address which can be logged in debug mode. This will make it MUCH easier to debug request routes
 Each "module" has an input (the request), and can either:
     1. If module should run, accept input, modify it as needed and pass it to the next module in the chain (like a pipe)
     2. If module shouldnt run, accept the input and pass it down as-is
