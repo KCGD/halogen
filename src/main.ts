@@ -104,7 +104,7 @@ function Main(): void {
             Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog));
 
             //initialize the server
-            CreateHalogenServer(Config, targetServer, ipc);
+            CreateHalogenServer(targetServer, ipc);
         } else {
             Log(`E`, false, `variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
         }

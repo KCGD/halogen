@@ -16,13 +16,18 @@ import IPC from "../ipc/ipc";
 import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServer } from "http2";
 import { readFileSync } from "fs";
 import * as constants from 'constants';
+import { Config } from "../../main";
+
+// variable to make ipc access easier within the worker
+let ipc:IPC;
 
 /**
  * Initializes the halogen server
  * @param config - the server configuration object
  * @param targetServer - the server to start (must exist as server object in config)
  */
-export function CreateHalogenServer(Config:HalogenConfig, targetServer:string, ipc:IPC): void {
+export function CreateHalogenServer(targetServer:string, thisipc:IPC): void {
+    ipc = thisipc;
     Log(`I`, false, `Attempt to start server`, ServerLog(ipc, Config.logging.serverlog));
     let Server:Server = Config.servers[targetServer];
     let ServerCreator = (Server.ssl === "true")? createSecureServer : createServer; //diff between ssl enabled / disabled
@@ -59,4 +64,5 @@ export function CreateHalogenServer(Config:HalogenConfig, targetServer:string, i
 function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse) {
     res.writeHead(200);
     res.end("yippeee");
+    Log(`I`, true, `Termination at addr 0`, ServerLog(ipc, Config.logging.serverlog))
 }
