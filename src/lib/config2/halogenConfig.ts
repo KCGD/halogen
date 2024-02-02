@@ -24,10 +24,14 @@ export type Server = {
     allowHttp1: boolString | undefined;
     acceptHosts: string | "all";
     workers: numString;
-    redirectCode: numString | undefined;
-    redirect: string | undefined;
+    redirect: redirect_config | undefined;
     ssl_config:ssl_config | undefined;
     security:securityOpts | undefined;
+}
+//redirect config
+type redirect_config = {
+    uri: string;
+    code: numString;
 }
 //ssl config
 type ssl_config = {
