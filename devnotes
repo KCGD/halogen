@@ -65,6 +65,22 @@ Current issue:
     IPC sometimes joins messages from the same worker if they come too fast leading to parse failure
     Continue building pipeline
 
+Halogen module framework:
+    Parameters are: [Request, callback(Request)]
+    Request is a class with props: req, res, streams (collection of data streams for the request)
+        This allows different modules to modify data in different ways, eg 206 --> Gzip --> 
+    Created through class HalogenModule
+        Has props:
+            isSource (boolean: can produce data)
+            isSync (boolean: can recieve data)
+            run (the main function of the module, pass in Request)
+            End (this is the callback, returns Request (possibly, if request terminates in module, then no))
+            The run/end/callback functionality allows you to easily chain runs together
+        Module defines class by:
+            <run function>
+            export default HalogenModule = new HalogenModule(run, End, {options})
+
+
 system deps:
     socat
     nano

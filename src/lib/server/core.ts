@@ -19,7 +19,7 @@ import * as constants from 'constants';
 import { Config } from "../../main";
 
 // variable to make ipc access easier within the worker
-let ipc:IPC;
+export let ipc:IPC;
 
 /**
  * Initializes the halogen server
@@ -62,7 +62,9 @@ export function CreateHalogenServer(targetServer:string, thisipc:IPC): void {
 
 //begin http request pipeline
 function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse) {
+    req.url = decodeURIComponent(req.url);
+
+
     res.writeHead(200);
     res.end("yippeee");
-    Log(`I`, true, `Termination at addr 0`, ServerLog(ipc, Config.logging.serverlog))
 }
