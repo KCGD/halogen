@@ -17,6 +17,10 @@ import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServ
 import { readFileSync } from "fs";
 import * as constants from 'constants';
 import { Config } from "../../main";
+import { Request } from "./Request";
+
+//halogen modules
+import Http2Https from './modules/http_redirect';
 
 // variable to make ipc access easier within the worker
 export let ipc:IPC;
@@ -54,17 +58,19 @@ export function CreateHalogenServer(targetServer:string, thisipc:IPC): void {
 
     //initialize the server
     ServerCreator(serverSettings, (req, res) => {
-        HttpRequestHandler(req, res);
+        HttpRequestHandler(req, res, Server);
     }).listen(Server.workerport);
 }
 
 //secureOptions: require('constants').SSL_OP_NO_TLSv1 | require('crypto').constants.SSL_OP_NO_TLSv1_1
 
 //begin http request pipeline
-function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse) {
+function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Server:Server) {
     req.url = decodeURIComponent(req.url);
+    let request = new Request(req, res, Server);
 
-
-    res.writeHead(200);
-    res.end("yippeee");
+    Http2Https.Run(request, function(request) {
+        request.res.writeHead(200);
+        request.res.end("redirected to https!");
+    });
 }
