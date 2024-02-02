@@ -1,8 +1,8 @@
 import { Request } from "./Request";
 
 
-interface End {(request:Request): void};
-interface Run {(request:Request, end:End): void};
+export interface Next {(request:Request): void};
+export interface Run {(request:Request, next:Next): void};
 
 export type halogenModuleOpts = {
     isSource: boolean;
@@ -15,12 +15,15 @@ export class HalogenModule {
     isSource: boolean;
     isSync: boolean;
 
-    constructor(runfunct:Run, callbackfunct:Run | undefined, source:boolean, sync: boolean) {
+    constructor(runfunct:Run, callbackfunct:Run | undefined, opts:halogenModuleOpts) {
         this.Run = runfunct;
         this.Callback = callbackfunct;
-        this.isSource = source;
-        this.isSync = sync;
+        this.isSource = opts.isSource;
+        this.isSync = opts.isSync;
     }
 
     //RESUME HERE: make run that calls run and passes in callback as run
+    // public run:Run = function(request:Request, end:End): void {
+    //     this.Run
+    // }
 }
