@@ -8,7 +8,7 @@ import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
 
-function HttpRedirect(request:Request, next:Next): void {
+function HttpRedirect(request:Request, next?:Next): void {
     if(request.server.redirect) {
         let host:string | undefined = request.req.headers.host;
 
@@ -23,8 +23,10 @@ function HttpRedirect(request:Request, next:Next): void {
             request.res.end("400 - Bad request (no hostname)");
         }
     } else {
-        next(request);
+        if(next) {
+            next(request);
+        }
     }
 }
 
-export default new HalogenModule(HttpRedirect, undefined, {isSource: false, isSync: false});
+export default new HalogenModule(HttpRedirect, {isSource: false, isSync: false});

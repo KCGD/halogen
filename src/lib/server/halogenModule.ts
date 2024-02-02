@@ -2,7 +2,7 @@ import { Request } from "./Request";
 
 
 export interface Next {(request:Request): void};
-export interface Run {(request:Request, next:Next): void};
+export interface Run {(request:Request, next?:Next): void};
 
 export type halogenModuleOpts = {
     isSource: boolean;
@@ -10,20 +10,23 @@ export type halogenModuleOpts = {
 }
 
 export class HalogenModule {
-    Run: Run;
-    Callback: Run | undefined;
+    runner: Run;
+    next: Run | undefined;
     isSource: boolean;
     isSync: boolean;
 
-    constructor(runfunct:Run, callbackfunct:Run | undefined, opts:halogenModuleOpts) {
-        this.Run = runfunct;
-        this.Callback = callbackfunct;
+    constructor(runfunct:Run, opts:halogenModuleOpts, nextfunc?:Run) {
+        this.runner = runfunct;
+        this.next = nextfunc;
         this.isSource = opts.isSource;
         this.isSync = opts.isSync;
     }
 
-    //RESUME HERE: make run that calls run and passes in callback as run
-    // public run:Run = function(request:Request, end:End): void {
-    //     this.Run
-    // }
+    public setNext(next:Next): void {
+        this.next = next;
+    }
+
+    public run(req:Request): void {
+        this.runner(req, this.next)
+    }
 }

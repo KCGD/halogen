@@ -69,8 +69,9 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     req.url = decodeURIComponent(req.url);
     let request = new Request(req, res, Server);
 
-    Http2Https.Run(request, function(request) {
+    Http2Https.setNext(function(request): void {
         request.res.writeHead(200);
         request.res.end("redirected to https!");
-    });
+    })
+    Http2Https.run(request);
 }
