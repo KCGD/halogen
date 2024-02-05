@@ -16,23 +16,25 @@ import IPC from "../ipc/ipc";
 import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServer } from "http2";
 import { readFileSync } from "fs";
 import * as constants from 'constants';
-import { Config } from "../../main";
+import { Config, Routes } from "../../main";
 import { Request } from "./Request";
 
 //halogen modules
 import Http2Https from './modules/http_redirect';
+import path from "path";
 
 // variable to make ipc access easier within the worker
-export let ipc:IPC;
 
 /**
  * Initializes the halogen server
  * @param config - the server configuration object
  * @param targetServer - the server to start (must exist as server object in config)
  */
-export function CreateHalogenServer(targetServer:string, thisipc:IPC): void {
-    ipc = thisipc;
-    Log(`I`, false, `Attempt to start server`, ServerLog(ipc, Config.logging.serverlog));
+export function CreateHalogenServer(targetServer:string): void {
+    let ipc = new IPC();
+    ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
+    Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog));
+
     let Server:Server = Config.servers[targetServer];
     let ServerCreator = (Server.ssl === "true")? createSecureServer : createServer; //diff between ssl enabled / disabled
 
@@ -66,12 +68,15 @@ export function CreateHalogenServer(targetServer:string, thisipc:IPC): void {
 
 //begin http request pipeline
 function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Server:Server) {
+    let testipc = new IPC();
+    testipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
     req.url = decodeURIComponent(req.url);
     let request = new Request(req, res, Server);
 
     Http2Https.setNext(function(request): void {
         request.res.writeHead(200);
         request.res.end("redirected to https!");
+        Log(`I`, false, `yippeee`, ServerLog(testipc, Config.logging.serverlog));
     })
     Http2Https.run(request);
 }
