@@ -96,15 +96,9 @@ function Main(): void {
 
         if(process.env.HALOGEN_TARGET_SERVER) {
             let targetServer:string = process.env.HALOGEN_TARGET_SERVER;
-            //Log(`I`, false, `Worker target server is: ${targetServer}`);
-            
-            //test ipc from worker
-            let ipc = new IPC();
-            ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
-            Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog));
 
             //initialize the server
-            CreateHalogenServer(targetServer, ipc);
+            CreateHalogenServer(targetServer);
         } else {
             Log(`E`, false, `variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
         }
