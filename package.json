@@ -17,7 +17,9 @@
     "@types/node": "^18.16.0",
     "cli-color": "^2.0.3",
     "pkg": "^5.8.1",
-    "typescript": "^5.0.4"
+    "typescript": "^5.0.4",
+    "webpack": "^5.90.1",
+    "webpack-cli": "^5.1.4"
   },
   "pkg": {
     "outputPath": "./Build",
