@@ -85,8 +85,8 @@ Main();
 function Main(): void {
     if(ProcessArgs.showHelpDoc) {
         //console.log(fs.readFileSync("./src/assets/helpdoc").toString());
-        rom.readFile("src/assets/helpdoc", (res:any) => {
-            console.log(res[1].toString());
+        rom.readFile("src/assets/helpdoc", (err:any, res:any) => {
+            console.log(res.toString());
             process.exit(0);
         })
     }
