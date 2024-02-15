@@ -17,6 +17,7 @@ import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConf
 import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
 import { AccessLog, ServerLog } from './lib/workers/workerlogopts';
 import { CreateHalogenServer } from './lib/server/core';
+import { Async } from './lib/async/async';
 
 //rom import
 export const rom = require('./rom.js');
@@ -142,55 +143,70 @@ function Main(): void {
 
         //perform webroot setup for each server in config
         let servers = Object.keys(Config.servers);
+        let sync = new Async();
+        sync.set(servers.length);
+        sync.setCallback(_action);
         for(let i = 0; i < servers.length; i++) {
             let thisServer:Server = Config.servers[servers[i]];
             if(!fs.existsSync(thisServer.root) && thisServer.root !== "none") {
-                WebrootSetup(thisServer);
+                WebrootSetup(thisServer, (status:boolean) => {
+                    if(status) {
+                        //webroot setup completed
+                        sync.resolve();
+                    } else {
+                        Log(`E`, false, `Webroot setup failed for: ${thisServer.root}`);
+                    }
+                });
+            } else {
+                //no webroot setup needed
+                sync.resolve();
             }
         }
 
         //determine action
-        switch (ProcessArgs.action) {
-            //continue startup (this is the default)
-            case "start": {
-                //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
-                let servers:string[] = Object.keys(Config.servers);
-                Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
+        function _action() {
+            switch (ProcessArgs.action) {
+                //continue startup (this is the default)
+                case "start": {
+                    //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
+                    let servers:string[] = Object.keys(Config.servers);
+                    Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
 
-                //set up port forwarding
-                for(let i = 0; i < servers.length; i++) {
-                    let thisServer:Server = Config.servers[servers[i]];
-                    Log(`I`, true, `[START UP]: Forwarding port ${thisServer.port} ==> ${thisServer.workerport}`);
-                    ForwardPort(["TCP", "UDP"], parseInt(thisServer.port), parseInt(thisServer.workerport));
-                }
-
-                //start up workers (pass target server through env in cluster fork method). use worker lib.
-                //worker thread picks up in cluster is primary check at start of main
-                for(let i = 0; i < servers.length; i++) {
-                    let thisServer:Server = Config.servers[servers[i]];
-                    let workeramt:number = parseInt(thisServer.workers);
-
-                    //0 translates to max threads. 
-                    if(workeramt === 0) {
-                        workeramt = cpus().length;
+                    //set up port forwarding
+                    for(let i = 0; i < servers.length; i++) {
+                        let thisServer:Server = Config.servers[servers[i]];
+                        Log(`I`, true, `[START UP]: Forwarding port ${thisServer.port} ==> ${thisServer.workerport}`);
+                        ForwardPort(["TCP", "UDP"], parseInt(thisServer.port), parseInt(thisServer.workerport));
                     }
 
-                    //spawn workers
-                    Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
-                    CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
+                    //start up workers (pass target server through env in cluster fork method). use worker lib.
+                    //worker thread picks up in cluster is primary check at start of main
+                    for(let i = 0; i < servers.length; i++) {
+                        let thisServer:Server = Config.servers[servers[i]];
+                        let workeramt:number = parseInt(thisServer.workers);
+
+                        //0 translates to max threads. 
+                        if(workeramt === 0) {
+                            workeramt = cpus().length;
+                        }
+
+                        //spawn workers
+                        Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
+                        CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
+                    }
+                } break;
+
+                //create a new site
+                case "mksite": {
+
+                } break;
+
+                //test config parsing for new parser
+                case "testparse": {
+                    console.log((ValidateSiteConfig(parseSync("/var/halogen/server/www/default/site.conf"))));
                 }
-            } break;
-
-            //create a new site
-            case "mksite": {
-
-            } break;
-
-            //test config parsing for new parser
-            case "testparse": {
-                console.log((ValidateSiteConfig(parseSync("/var/halogen/server/www/default/site.conf"))));
             }
-        }
+        }    
     }
 }
 
