@@ -5,8 +5,8 @@
   "main": "src/main.js",
   "scripts": {
     "start": "yarn run tsc && yarn run backpack-cli && echo \"--- START PROGRAM ---\" && node src/main",
-    "build": "yarn run tsc && yarn run backpack-cli && yarn run webpack && node --experimental-sea-config sea-config.json && cp -v .bin/bin/node Build/halogen && yarn run postject Build/halogen NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2",
-    "clean": "find ./src -name \"*.js\" -type f | while read file; do rm -v \"$file\"; done; rm -v Build/executable.blob;",
+    "build": "mkdir -v Build || true; yarn run tsc && yarn run backpack-cli && yarn run webpack && node --experimental-sea-config sea-config.json && cp -v .bin/bin/node Build/halogen && yarn run postject Build/halogen NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2",
+    "clean": "find ./src -name \"*.js\" -type f | while read file; do rm -v \"$file\"; done; rm -v Build/executable.blob || true;",
     "package": "yarn install && yarn run build && yarn run clean",
     "reset": "git clean -fdx && ./setup.sh --clean --build"
   },
