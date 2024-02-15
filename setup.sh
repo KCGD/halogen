@@ -14,10 +14,10 @@ else
 fi
 
 #node definitions
-NODEVER="18.5.0"
+NODEVER="21.6.1"
 NODE="v$NODEVER-linux-$ARCH"
 NODEURL="https://nodejs.org/dist/v$NODEVER/node-$NODE.tar.xz"
-YARN="1.22.19"
+YARN="1.22.21"
 YARNURL="https://yarnpkg.com/downloads/$YARN/yarn-v$YARN.tar.gz"
 
 #paths
