@@ -1,8 +1,8 @@
 import { Log } from "../util/debug";
-import { Routes } from "../../main";
+import { rom } from "../../main";
 import { dirname, join } from "path";
 import { execSync } from "child_process";
-import { copyFileSync, existsSync, mkdirSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import { GetPerms, Contains, FindClosestParent } from "../fsUtil/access";
 
 
@@ -17,12 +17,13 @@ export function ConfigFileExists(): boolean {
 
 
 //create configuration path and directory
-export function CreateConfig(): void {
+export function CreateConfig(callback:Function): void {
     Log(`I`, true, `Dropping default configuration in "${ConfigPath}"`);
     if(Contains(GetPerms(FindClosestParent(ConfigPath)), ['r', 'w'])) {
         mkdirSync(dirname(ConfigPath), {'recursive':true});
-        copyFileSync(join(Routes.snapshot, "assets/defaults/config/halogen.conf"), join(dirname(ConfigPath), "halogen.conf"));
-        return;
+        rom.copyFile("src/assets/defaults/config/halogen.conf", join(dirname(ConfigPath), "halogen.conf"), () => {
+            callback();
+        });
     } else {
         Log(`E`, false, `Cannot create config (Insufficient permissions for "${dirname(ConfigPath)}")`);
         process.exit(1);

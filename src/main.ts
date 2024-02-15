@@ -39,7 +39,6 @@ export var ProcessArgs:processArgs = {
 
 //export routes
 export const Routes = {
-    "snapshot": (__dirname)? __dirname : process.cwd(), //always targets "src" in snapshot (or real fs if not packaged)
     "tmp": "/tmp/halogen",
     "ipc": "/tmp/halogen/ipc",
 }
@@ -122,44 +121,51 @@ function Main(): void {
 
         //create halogen config
         if(!ConfigFileExists()) {
-            CreateConfig();
+            CreateConfig(() => {
+                _afterConfigCreated();
+            });
+        } else {
+            _afterConfigCreated();
         }
 
-        //edit config (moved out of switch incase fixing an error in the config)
-        //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
-        if(ProcessArgs.action === "edconfig") {
-            if(!ProcessArgs.targetSite) {
-                EditFile(ConfigPath);
-                process.exit(0);
-            } else {
-                //WIP: Per-server / site config editing (EASY)
-                Log(`E`, false, `WIP: Per-site configuration`);
+        //resume after config created (due to async)
+        function _afterConfigCreated() {
+            //edit config (moved out of switch incase fixing an error in the config)
+            //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
+            if(ProcessArgs.action === "edconfig") {
+                if(!ProcessArgs.targetSite) {
+                    EditFile(ConfigPath);
+                    process.exit(0);
+                } else {
+                    //WIP: Per-server / site config editing (EASY)
+                    Log(`E`, false, `WIP: Per-site configuration`);
+                }
             }
-        }
 
-        //load halogen config
-        Log(`I`, true, `Load configuration from "${ConfigPath}"`);
-        Config = ValidateConfig(parseSync(ConfigPath));
+            //load halogen config
+            Log(`I`, true, `Load configuration from "${ConfigPath}"`);
+            Config = ValidateConfig(parseSync(ConfigPath));
 
-        //perform webroot setup for each server in config
-        let servers = Object.keys(Config.servers);
-        let sync = new Async();
-        sync.set(servers.length);
-        sync.setCallback(_action);
-        for(let i = 0; i < servers.length; i++) {
-            let thisServer:Server = Config.servers[servers[i]];
-            if(!fs.existsSync(thisServer.root) && thisServer.root !== "none") {
-                WebrootSetup(thisServer, (status:boolean) => {
-                    if(status) {
-                        //webroot setup completed
-                        sync.resolve();
-                    } else {
-                        Log(`E`, false, `Webroot setup failed for: ${thisServer.root}`);
-                    }
-                });
-            } else {
-                //no webroot setup needed
-                sync.resolve();
+            //perform webroot setup for each server in config
+            let servers = Object.keys(Config.servers);
+            let sync = new Async();
+            sync.set(servers.length);
+            sync.setCallback(_action);
+            for(let i = 0; i < servers.length; i++) {
+                let thisServer:Server = Config.servers[servers[i]];
+                if(!fs.existsSync(thisServer.root) && thisServer.root !== "none") {
+                    WebrootSetup(thisServer, (status:boolean) => {
+                        if(status) {
+                            //webroot setup completed
+                            sync.resolve();
+                        } else {
+                            Log(`E`, false, `Webroot setup failed for: ${thisServer.root}`);
+                        }
+                    });
+                } else {
+                    //no webroot setup needed
+                    sync.resolve();
+                }
             }
         }
 
