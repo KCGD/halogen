@@ -8,7 +8,8 @@
     "build": "mkdir -v Build || true; yarn run tsc && yarn run backpack-cli && yarn run webpack && node --experimental-sea-config sea-config.json && cp -v .bin/bin/node Build/halogen && yarn run postject Build/halogen NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2",
     "clean": "find ./src -name \"*.js\" -type f | while read file; do rm -v \"$file\"; done; rm -v Build/executable.blob || true;",
     "package": "yarn install && yarn run build && yarn run clean",
-    "reset": "git clean -fdx && ./setup.sh --clean --build"
+    "reset": "git clean -fdx && ./setup.sh --clean --build",
+    "reinstall": "rm -rv ./node_modules && rm -v ./yarn.lock && yarn install"
   },
   "author": "",
   "license": "GPL-2.0-only",
@@ -16,10 +17,8 @@
     "@types/cli-color": "^2.0.2",
     "@types/node": "^18.16.0",
     "cli-color": "^2.0.3",
-    "pkg": "^5.8.1",
     "typescript": "^5.0.4",
-    "webpack": "^5.90.1",
-    "webpack-cli": "^5.1.4"
+    "webpack": "^5.90.1"
   },
   "pkg": {
     "outputPath": "./Build",
@@ -34,6 +33,7 @@
   "dependencies": {
     "backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
     "constants": "^0.0.2",
-    "postject": "^1.0.0-alpha.6"
+    "postject": "^1.0.0-alpha.6",
+    "webpack-cli": "^5.1.4"
   }
 }
