@@ -18,6 +18,8 @@ import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/conf
 import { AccessLog, ServerLog } from './lib/workers/workerlogopts';
 import { CreateHalogenServer } from './lib/server/core';
 
+//rom import
+export const rom = require('./rom.js');
 
 //define process args type
 export type processArgs = {
@@ -82,8 +84,11 @@ for(let i = 0; i < process.argv.length; i++) {
 Main();
 function Main(): void {
     if(ProcessArgs.showHelpDoc) {
-        console.log(fs.readFileSync("./src/assets/helpdoc").toString());
-        process.exit(0);
+        //console.log(fs.readFileSync("./src/assets/helpdoc").toString());
+        rom.readFile("src/assets/helpdoc", (res:any) => {
+            console.log(res[1].toString());
+            process.exit(0);
+        })
     }
 
     //split based on cluster status

@@ -4,8 +4,8 @@
   "description": "",
   "main": "src/main.js",
   "scripts": {
-    "start": "yarn run tsc && echo \"--- START PROGRAM ---\" && node src/main",
-    "build": "yarn run tsc && yarn run pkg package.json -C Brotli",
+    "start": "yarn run tsc && yarn run backpack-cli && echo \"--- START PROGRAM ---\" && node src/main",
+    "build": "yarn run tsc && yarn run backpack-cli && yarn run pkg package.json -C Brotli",
     "clean": "find ./src -name \"*.js\" -type f | while read file; do rm -v \"$file\"; done",
     "package": "yarn install && yarn run build && yarn run clean",
     "reset": "git clean -fdx && ./setup.sh --clean --build"
