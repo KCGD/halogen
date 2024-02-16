@@ -83,7 +83,7 @@ for(let i = 0; i < process.argv.length; i++) {
 //main function
 Main();
 function Main(): void {
-    if(ProcessArgs.showHelpDoc) {
+    if(ProcessArgs.showHelpDoc && !cluster.isWorker) {
         //console.log(fs.readFileSync("./src/assets/helpdoc").toString());
         rom.readFile("src/assets/helpdoc", (err:any, res:any) => {
             console.log(res.toString());
