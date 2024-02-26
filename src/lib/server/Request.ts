@@ -13,6 +13,9 @@ export class Request {
         this.res = response;
         this.server = srv;
         this.streams = {};
+
+        //initialize default stream
+        this.streams["main"] = new Stream();
     }
 
     //create stream
