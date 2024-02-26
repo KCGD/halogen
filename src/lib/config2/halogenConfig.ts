@@ -25,6 +25,7 @@ export type Server = {
     acceptHosts: string | "all";
     workers: numString;
     redirect: redirect_config | undefined;
+    ratelimit: rl_config | undefined;
     ssl_config:ssl_config | undefined;
     security:securityOpts | undefined;
 }
@@ -32,6 +33,11 @@ export type Server = {
 type redirect_config = {
     uri: string;
     code: numString;
+}
+//rate limit config
+type rl_config = {
+    window:numString;
+    limit:numString;
 }
 //ssl config
 type ssl_config = {
