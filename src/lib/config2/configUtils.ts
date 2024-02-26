@@ -2,7 +2,7 @@ import { Log } from "../util/debug";
 import { rom } from "../../main";
 import { dirname, join } from "path";
 import { execSync } from "child_process";
-import { existsSync, mkdirSync } from "fs";
+import { existsSync, mkdirSync, writeFileSync } from "fs";
 import { GetPerms, Contains, FindClosestParent } from "../fsUtil/access";
 
 
@@ -21,9 +21,10 @@ export function CreateConfig(callback:Function): void {
     Log(`I`, true, `Dropping default configuration in "${ConfigPath}"`);
     if(Contains(GetPerms(FindClosestParent(ConfigPath)), ['r', 'w'])) {
         mkdirSync(dirname(ConfigPath), {'recursive':true});
-        rom.copyFile("src/assets/defaults/config/halogen.conf", join(dirname(ConfigPath), "halogen.conf"), () => {
+        rom.readFile("src/assets/defaults/config/halogen.conf", (err:any, file:Buffer): void => {
+            writeFileSync(join(dirname(ConfigPath), "halogen.conf"), file);
             callback();
-        });
+        })
     } else {
         Log(`E`, false, `Cannot create config (Insufficient permissions for "${dirname(ConfigPath)}")`);
         process.exit(1);
