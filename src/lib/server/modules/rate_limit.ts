@@ -13,9 +13,7 @@ function RateLimit(request:Request, next?:Next): void {
     //skip if ratelimiting not enabled
     if(!request.server.ratelimit) {
         console.log("skip rate limit module");
-        if(next) {
-            next(request);
-        }
+        (next)? next(request) : null;
     }
 
     else {
@@ -47,23 +45,17 @@ function RateLimit(request:Request, next?:Next): void {
                 } else {
                     //requests are under limit - allow request
                     limitCounter[agent].count++;
-                    if(next) {
-                        next(request);
-                    }
+                    (next)? next(request) : null;
                 }
             } else {
                 //request is out of window - reset counter and allow request
                 limitCounter[agent] = {count:1, startTime: Date.now()};
-                if(next) {
-                    next(request);
-                }
+                (next)? next(request) : null;
             }
         //limit counter doesnt exist for this key. create it and approve
         } else {
             limitCounter[agent] = {count:1, startTime: Date.now()};
-            if(next) {
-                next(request);
-            }
+            (next)? next(request) : null;
         }
     }
 }

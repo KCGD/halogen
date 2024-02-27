@@ -20,17 +20,12 @@ function HttpRedirect(request:Request, next?:Next): void {
                 'accept-encoding': 'text/html'
                 
             });
-            //RESUME HERE: resolve issue where http redirect sometimes downloads a file?
-            request.res.end("redirect");
-            console.log("redirecteddd!!!");
         } else {
             request.res.writeHead(400);
             request.res.end("400 - Bad request (no hostname)");
         }
     } else {
-        if(next) {
-            next(request);
-        }
+        (next)? next(request):null;
     }
 }
 
