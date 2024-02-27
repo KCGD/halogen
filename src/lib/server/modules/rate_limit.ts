@@ -5,9 +5,11 @@
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
+
 //rate limit table
 type accessTime = {count:number; startTime: number};
 let limitCounter:{[key:string]: accessTime} = {};
+
 
 function RateLimit(request:Request, next?:Next): void {
     //skip if ratelimiting not enabled
