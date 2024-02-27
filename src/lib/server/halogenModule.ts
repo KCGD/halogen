@@ -20,9 +20,12 @@ export class HalogenModule {
         this.next = nextfunc;
         this.isSource = opts.isSource;
         this.isSync = opts.isSync;
+
+        //bind run to this to ensure context
+        this.run = this.run.bind(this);
     }
 
-    public setNext(next:Next): void {
+    public setNext(next:Run): void {
         this.next = next;
     }
 
