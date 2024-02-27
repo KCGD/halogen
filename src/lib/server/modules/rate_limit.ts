@@ -31,16 +31,11 @@ function RateLimit(request:Request, next?:Next): void {
             return;
         }
 
-        //RESUME - Create reate limiting functionality
+        //define agent string (ip-userAgent-hostname-resourcePath)
         let agent:string = `${IP}-${useragent}-${hostname}-${resource}`;
 
-        //if limit counter doesnt exist, increment and forward
-        if(!limitCounter[agent]) {
-            limitCounter[agent] = {count:1, startTime: Date.now()};
-            if(next) {
-                next(request);
-            }
-        } else {
+        //if limit counter exist, process, else increment and forward
+        if(limitCounter[agent]) {
             //if difference between now and start is within window
             if(Date.now() - limitCounter[agent].startTime < parseFloat(request.server.ratelimit?.window)) {
                 //if count is over limit
@@ -50,18 +45,24 @@ function RateLimit(request:Request, next?:Next): void {
                     request.res.writeHead(429);
                     request.res.end("429 - Too many requests");
                 } else {
-                    //allow request
+                    //requests are under limit - allow request
                     limitCounter[agent].count++;
                     if(next) {
                         next(request);
                     }
                 }
             } else {
-                //reset counter and allow request
+                //request is out of window - reset counter and allow request
                 limitCounter[agent] = {count:1, startTime: Date.now()};
                 if(next) {
                     next(request);
                 }
+            }
+        //limit counter doesnt exist for this key. create it and approve
+        } else {
+            limitCounter[agent] = {count:1, startTime: Date.now()};
+            if(next) {
+                next(request);
             }
         }
     }
