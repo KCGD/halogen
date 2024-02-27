@@ -22,6 +22,7 @@ import { Request } from "./Request";
 //halogen modules
 import Http2Https from './modules/http_redirect';
 import path from "path";
+import rate_limit from "./modules/rate_limit";
 
 // variable to make ipc access easier within the worker
 
@@ -73,10 +74,14 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     req.url = decodeURIComponent(req.url);
     let request = new Request(req, res, Server);
 
-    Http2Https.setNext(function(request): void {
-        request.res.writeHead(200);
-        request.res.end("redirected to https!");
-        Log(`I`, false, `yippeee`, ServerLog(testipc, Config.logging.serverlog));
-    })
+    Http2Https.setNext(rate_limit.run);
+    rate_limit.setNext(_success);
+
+    //root module run
     Http2Https.run(request);
+
+    function _success(request:Request): void {
+        request.res.writeHead(200);
+        request.res.end("yippeee!!");
+    }
 }
