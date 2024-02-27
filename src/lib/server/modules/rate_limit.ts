@@ -6,27 +6,65 @@ import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
 //rate limit table
-let limitCounter:{[key:string]: string} = {};
+type accessTime = {count:number; startTime: number};
+let limitCounter:{[key:string]: accessTime} = {};
 
 function RateLimit(request:Request, next?:Next): void {
     //skip if ratelimiting not enabled
     if(!request.server.ratelimit) {
+        console.log("skip rate limit module");
         if(next) {
             next(request);
         }
     }
-    const IP:string = request.req.socket.remoteAddress || '';
-    const useragent:string = request.req.headers['user-agent'] || '';
-    const hostname:string = request.req.headers['host'] || '';
 
-    //verify existance of nessicary fields (ip/hostname)
-    if(IP === '') {
-        request.res.writeHead(400);
-        request.res.end(`400 - Bad request (no IP)`);
-        return;
+    else {
+        const IP:string | null = request.req.socket.remoteAddress || null;
+        const useragent:string = request.req.headers['user-agent'] || 'unknown';
+        const hostname:string = request.req.headers['host'] || 'unknown';
+        const resource:string = request.req.url || 'unknown';
+
+        //verify existance of nessicary fields (ip/hostname)
+        if(!IP) {
+            request.res.writeHead(400);
+            request.res.end(`400 - Bad request (no IP)`);
+            return;
+        }
+
+        //RESUME - Create reate limiting functionality
+        let agent:string = `${IP}-${useragent}-${hostname}-${resource}`;
+
+        //if limit counter doesnt exist, increment and forward
+        if(!limitCounter[agent]) {
+            limitCounter[agent] = {count:1, startTime: Date.now()};
+            if(next) {
+                next(request);
+            }
+        } else {
+            //if difference between now and start is within window
+            if(Date.now() - limitCounter[agent].startTime < parseFloat(request.server.ratelimit?.window)) {
+                //if count is over limit
+                if(limitCounter[agent].count > parseInt(request.server.ratelimit.limit)) {
+                    //429 too many requests
+                    limitCounter[agent].count++;
+                    request.res.writeHead(429);
+                    request.res.end("429 - Too many requests");
+                } else {
+                    //allow request
+                    limitCounter[agent].count++;
+                    if(next) {
+                        next(request);
+                    }
+                }
+            } else {
+                //reset counter and allow request
+                limitCounter[agent] = {count:1, startTime: Date.now()};
+                if(next) {
+                    next(request);
+                }
+            }
+        }
     }
-
-    //RESUME - Create reate limiting functionality
 }
 
 
