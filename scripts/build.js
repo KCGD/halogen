@@ -1,0 +1,127 @@
+const { execSync } = require('child_process');
+const { existsSync, unlinkSync } = require('fs');
+const os = require('os');
+const { join, parse } = require('path');
+
+//executable name
+const OUTPUT_EXECUTABLE_NAME = "halogen";
+
+//version
+const NODE_VERSION = "21.6.1";
+
+
+//arch (possitilities: x64, arm64)
+const ARCH = os.arch();
+if(! (ARCH === "x64" || ARCH === "arm64")) {
+    console.error(`Unsupported arch: ${ARCH}`);
+    process.exit(1);
+}
+
+
+//platform (possitilities: linux, win, darwin)
+const PLATFORM = platformAlias(process.argv[2] || os.platform());
+if(! (PLATFORM === "linux" || PLATFORM === "win" || PLATFORM === "darwin")) {
+    console.error(`Unsupported platform: ${PLATFORM}`);
+    process.exit(1);
+}
+//define extension because windows uses .zip instead of .tar.xz like on darwin and linux (why...)
+const PLATFORM_ARCHIVE_EXTENSION = (PLATFORM === "win")? "zip" : "tar.xz";
+
+//define node paths and constants
+const NODE = `v${NODE_VERSION}-${PLATFORM}-${ARCH}`;
+const NODE_ARCHIVE_URL = `https://nodejs.org/dist/v${NODE_VERSION}/node-${NODE}.${PLATFORM_ARCHIVE_EXTENSION}`;
+const EXPECTED_NODE_PATH = (PLATFORM === "win")? parse(NODE_ARCHIVE_URL).name : parse(parse(NODE_ARCHIVE_URL).name).name;
+const BIN_PATH = join(process.cwd(), ".bin");
+const NODE_EXECUTABLE_PATH = (PLATFORM === "win")? join(BIN_PATH, EXPECTED_NODE_PATH, "node.exe") : join(BIN_PATH, EXPECTED_NODE_PATH, "bin/node");
+
+//check if node source already exists
+//NOTE: Windows archive is ALSO different. Posix systems extract to ARCHIVE/bin/node, windows is ARCHIVE/node. WHY
+if(!existsSync(join(BIN_PATH, EXPECTED_NODE_PATH))) {
+    //download archive
+    console.log(`Downloading nodejs (Platform: ${PLATFORM}, Version: ${NODE_VERSION})`);
+    if(PLATFORM === "win") {
+        execSync(`curl -sL "${NODE_ARCHIVE_URL}" -o "${join(BIN_PATH, "temp.zip")}"`);
+        execSync(`unzip "${join(BIN_PATH, "temp.zip")}" -d "${BIN_PATH}"`);
+        unlinkSync(join(BIN_PATH, "temp.zip"));
+    } else {
+        execSync(`curl -sL "${NODE_ARCHIVE_URL}" | tar -xJf - -C "${BIN_PATH}"`);
+    }
+} else {
+    console.log(`Using cached nodejs (Platform: ${PLATFORM}, Version: ${NODE_VERSION})`);
+}
+
+
+//confirm existance of node executable after extraction.
+if(!existsSync(NODE_EXECUTABLE_PATH)) {halogen
+    console.error(`Nodejs executable was not found in the expected path: ${NODE_EXECUTABLE_PATH}`);
+    console.error(`This can be due to failed extraction or a malformed archive.`);
+    process.exit(1);
+}
+
+
+//define build sequences
+//step accepts {"command": [command], "name": [step name]}
+const SEQUENCES = {
+    "LINUX": [
+        {command: "yarn run tsc", name: "Compiling TS"},
+        {command: "yarn run backpack-cli", name: "Generating ROM"},
+        {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
+        {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
+        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "Copy executable"},
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "Injecting executable blob"}
+    ]
+};
+
+//manual build linux for now
+build(SEQUENCES.LINUX);
+
+//builder function
+function build(sequence) {
+    const totalSteps = sequence.length + 1;
+    let currentStep = 1;
+    let stepname = sequence[0].name;
+    let startTime = Date.now();
+
+    //print build progress
+    let progressLoop = setInterval(function() {
+        let currentTime = Date.now();
+        let elapsed = currentTime - startTime;
+        let seconds = Math.floor(elapsed/1000);
+        let tenths = Math.floor(elapsed%1000)/100;
+        printAtBottom(`[${currentStep}/${totalSteps}]: ${stepname} (${seconds}/${tenths})`);
+    }, 100);
+    
+    for(let i = 0; i < sequence.length; i++) {
+        try {
+            execSync(sequence[i].command, {'stdio': "inherit"});
+        } catch (e) {
+            console.error(`Error occured in "${sequence[i].name}" (${currentStep}/${totalSteps})`);
+            console.error(e);
+            process.exit(1);
+        }
+    }
+}
+
+
+//prints text at bottom of screen
+function printAtBottom(text) {
+    const rows = process.stdout.rows;
+    // Move the cursor to the bottom of the terminal
+    process.stdout.cursorTo(0, rows - 1);
+    // Clear the line to ensure clean output
+    process.stdout.clearLine(0);
+    // Print the text
+    process.stdout.write(text);
+}
+
+
+//platform alias function (because windows is inconsistant between node platform detection and node archives...)
+function platformAlias(platform) {
+    switch(platform) {
+        case "win32": {
+            return "win";
+        } break;
+        default:
+            return platform;
+    }
+}
