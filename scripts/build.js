@@ -1,4 +1,4 @@
-const { execSync } = require('child_process');
+const { execSync, exec } = require('child_process');
 const { existsSync, unlinkSync } = require('fs');
 const os = require('os');
 const { join, parse } = require('path');
@@ -79,6 +79,7 @@ build(SEQUENCES.LINUX);
 function build(sequence) {
     const totalSteps = sequence.length + 1;
     let currentStep = 1;
+    let i = 0;
     let stepname = sequence[0].name;
     let startTime = Date.now();
 
@@ -88,18 +89,39 @@ function build(sequence) {
         let elapsed = currentTime - startTime;
         let seconds = Math.floor(elapsed/1000);
         let tenths = Math.floor(elapsed%1000)/100;
-        printAtBottom(`[${currentStep}/${totalSteps}]: ${stepname} (${seconds}/${tenths})`);
+        printAtBottom(`[${currentStep}/${totalSteps}]: ${stepname} (${seconds}.${tenths})`);
     }, 100);
     
-    for(let i = 0; i < sequence.length; i++) {
-        try {
-            execSync(sequence[i].command, {'stdio': "inherit"});
-        } catch (e) {
-            console.error(`Error occured in "${sequence[i].name}" (${currentStep}/${totalSteps})`);
-            console.error(e);
-            process.exit(1);
+    _step();
+    function _step() {
+        if (i >= sequence.length) {
+            console.log("\nBuild completed. All commands executed successfully.");
+            clearInterval(progressLoop);
+        } else {
+            stepname = sequence[i].name; //update step name
+            let step = exec(sequence[i].command, {'stdio':'inherit'});
+            step.on('exit', function() {
+                i++;
+                currentStep++;
+                _step();
+            })
+            step.on('error', function(e) {
+                console.error(`Error occured in "${sequence[i].name}" (${currentStep}/${totalSteps})`);
+                console.error(e);
+                process.exit(1);
+            })
         }
     }
+
+    // for(let i = 0; i < sequence.length; i++) {
+    //     try {
+    //         execSync(sequence[i].command, {'stdio':'inherit'});
+    //     } catch (e) {
+    //         console.error(`Error occured in "${sequence[i].name}" (${currentStep}/${totalSteps})`);
+    //         console.error(e);
+    //         process.exit(1);
+    //     }
+    // }
 }
 
 
