@@ -60,9 +60,10 @@ if(!existsSync(NODE_EXECUTABLE_PATH)) {halogen
 
 
 //define build sequences
-//step accepts {"command": [command], "name": [step name]}
+//step accepts {"command": [command], "name": [step name], failureAllowed: boolean}
 const SEQUENCES = {
     "LINUX": [
+        {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
         {command: "yarn run tsc --pretty", name: "Compiling TS"},
         {command: "yarn run backpack-cli", name: "Generating ROM"},
         {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
@@ -103,7 +104,13 @@ function build(sequence) {
                     stdoutFrame = [];
                     _step();
                 } else {
-                    error();
+                    if(!sequence[i].failureAllowed) {
+                        error();
+                    } else {
+                        i++;
+                        stdoutFrame = [];
+                        _step();
+                    }
                 }
             })
 
@@ -117,7 +124,13 @@ function build(sequence) {
 
             //log error on build sequence failure
             step.on('error', function(e) {
-                error();
+                if(!sequence[i].failureAllowed) {
+                    error();
+                } else {
+                    i++;
+                    stdoutFrame = [];
+                    _step();
+                }
             })
         }
     }
