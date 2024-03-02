@@ -16,6 +16,7 @@
   "devDependencies": {
     "@types/cli-color": "^2.0.2",
     "@types/node": "^18.16.0",
+    "@types/validator": "^13.11.9",
     "cli-color": "^2.0.3",
     "typescript": "^5.0.4",
     "webpack": "^5.90.1"
@@ -34,6 +35,7 @@
     "backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
     "constants": "^0.0.2",
     "postject": "^1.0.0-alpha.6",
+    "validator": "^13.11.0",
     "webpack-cli": "^5.1.4"
   }
 }
