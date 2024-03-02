@@ -52,7 +52,7 @@ if(!existsSync(join(BIN_PATH, EXPECTED_NODE_PATH))) {
 
 
 //confirm existance of node executable after extraction.
-if(!existsSync(NODE_EXECUTABLE_PATH)) {halogen
+if(!existsSync(NODE_EXECUTABLE_PATH)) {
     console.error(`Nodejs executable was not found in the expected path: ${NODE_EXECUTABLE_PATH}`);
     console.error(`This can be due to failed extraction or a malformed archive.`);
     process.exit(1);
@@ -62,7 +62,7 @@ if(!existsSync(NODE_EXECUTABLE_PATH)) {halogen
 //define build sequences
 //step accepts {"command": [command], "name": [step name], failureAllowed: boolean}
 const SEQUENCES = {
-    "LINUX": [
+    "linux": [
         {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
         {command: "yarn run tsc --pretty", name: "Compiling TS"},
         {command: "yarn run backpack-cli", name: "Generating ROM"},
@@ -70,11 +70,29 @@ const SEQUENCES = {
         {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
         {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "Copy executable"},
         {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "Injecting executable blob"}
-    ]
+    ],
+    "win": [
+        {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
+        {command: "yarn run tsc --pretty", name: "Compiling TS"},
+        {command: "yarn run backpack-cli", name: "Generating ROM"},
+        {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
+        {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
+        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}.exe`, name: "Copy executable"},
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME}.exe NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "Injecting executable blob"}
+    ],
+    "darwin": [
+        {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
+        {command: "yarn run tsc --pretty", name: "Compiling TS"},
+        {command: "yarn run backpack-cli", name: "Generating ROM"},
+        {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
+        {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
+        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "Copy executable"},
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2 --macho-segment-name NODE_SEA `, name: "Injecting executable blob"}
+    ],
 };
 
 //manual build linux for now
-build(SEQUENCES.LINUX);
+build(SEQUENCES[PLATFORM]);
 
 //builder function
 function build(sequence) {
