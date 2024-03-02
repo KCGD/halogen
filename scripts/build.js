@@ -1,4 +1,4 @@
-const { execSync, exec } = require('child_process');
+const { execSync, exec, spawn } = require('child_process');
 const { existsSync, unlinkSync } = require('fs');
 const os = require('os');
 const { join, parse } = require('path');
@@ -63,7 +63,7 @@ if(!existsSync(NODE_EXECUTABLE_PATH)) {halogen
 //step accepts {"command": [command], "name": [step name]}
 const SEQUENCES = {
     "LINUX": [
-        {command: "yarn run tsc", name: "Compiling TS"},
+        {command: "yarn run tsc --pretty", name: "Compiling TS"},
         {command: "yarn run backpack-cli", name: "Generating ROM"},
         {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
         {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
@@ -78,50 +78,72 @@ build(SEQUENCES.LINUX);
 //builder function
 function build(sequence) {
     const totalSteps = sequence.length + 1;
-    let currentStep = 1;
     let i = 0;
-    let stepname = sequence[0].name;
     let startTime = Date.now();
+    let stdoutFrame = [];
 
     //print build progress
     let progressLoop = setInterval(function() {
-        let currentTime = Date.now();
-        let elapsed = currentTime - startTime;
-        let seconds = Math.floor(elapsed/1000);
-        let tenths = Math.floor(elapsed%1000)/100;
-        printAtBottom(`[${currentStep}/${totalSteps}]: ${stepname} (${seconds}.${tenths})`);
+        printProgress();
     }, 100);
     
     _step();
     function _step() {
         if (i >= sequence.length) {
-            console.log("\nBuild completed. All commands executed successfully.");
             clearInterval(progressLoop);
+            printProgress(true);
+            console.log("\nBuild completed. All commands executed successfully.");
         } else {
-            stepname = sequence[i].name; //update step name
             let step = exec(sequence[i].command, {'stdio':'inherit'});
-            step.on('exit', function() {
-                i++;
-                currentStep++;
-                _step();
+
+            //increment i when step completes and clear stdout frame
+            step.on('exit', function(code) {
+                if(code === 0) {
+                    i++;
+                    stdoutFrame = [];
+                    _step();
+                } else {
+                    error();
+                }
             })
+
+            //log stdout/stderr data to frame
+            step.stdout.on('data', (data) => {
+                stdoutFrame.push(data);
+            })
+            step.stderr.on('data', (data) => {
+                stdoutFrame.push(data);
+            })
+
+            //log error on build sequence failure
             step.on('error', function(e) {
-                console.error(`Error occured in "${sequence[i].name}" (${currentStep}/${totalSteps})`);
-                console.error(e);
-                process.exit(1);
+                error();
             })
         }
     }
 
-    // for(let i = 0; i < sequence.length; i++) {
-    //     try {
-    //         execSync(sequence[i].command, {'stdio':'inherit'});
-    //     } catch (e) {
-    //         console.error(`Error occured in "${sequence[i].name}" (${currentStep}/${totalSteps})`);
-    //         console.error(e);
-    //         process.exit(1);
-    //     }
-    // }
+    function error() {
+        process.stdout.write("\n\n");
+        for(let i = 0; i < stdoutFrame.length; i++) {
+            process.stdout.write(stdoutFrame[i]);
+        }
+        process.stdout.write("\n\n");
+
+        console.log(`Error occured in "${sequence[i].name}" (${i+1}/${totalSteps})`);
+        process.exit(1);
+    }
+
+    function printProgress(final) {
+        let currentTime = Date.now();
+        let elapsed = currentTime - startTime;
+        let seconds = Math.floor(elapsed/1000);
+        let tenths = Math.floor(elapsed%1000)/100;
+        if(final) {
+            printAtBottom(`[${totalSteps}/${totalSteps}]: ${sequence[sequence.length-1].name} (${seconds}.${Math.round(tenths)}s)`);
+        } else {
+            printAtBottom(`[${i+1}/${totalSteps}]: ${sequence[i].name} (${seconds}.${Math.round(tenths)}s)`);
+        }
+    }
 }
 
 
