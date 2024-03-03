@@ -1,0 +1,40 @@
+/**
+ * This module is responsible for validating urls and denying ones that are malformed / malicious
+ */
+
+import isURL from "validator/lib/isURL";
+import { Log } from "../../util/debug";
+import { Request } from "../Request";
+import { HalogenModule, Next } from "../halogenModule";
+import validator from "validator";
+
+
+//consts
+const MAX_URL_SIZE:number = 2048;
+
+
+function ValidateUrl(request:Request, next?:Next): void {
+    let headers = request.req.headers;
+    if(! (headers[":scheme"] && headers[":authority"] && headers[":path"])) {
+        request.res.writeHead(400);
+        request.res.end("400 - Bad request (Malformed URL)");
+    } else {
+        let url = `${headers[":scheme"]}://${headers[":authority"]}${headers[":path"]}`;
+        let valid:boolean = validator.isURL(url, {
+            "protocols": ["http", "https", "ws", "wss", "ftp"],
+            "require_protocol": true,
+            "require_valid_protocol": true,
+            "require_host": true,
+            "allow_query_components": true
+        })
+        if(! valid) {
+            request.res.writeHead(400);
+            request.res.end(`400 - Bad request (Malformed URL 2) ${url}`);
+        } else {
+            next? next(request) : undefined;
+        }
+    }
+}
+
+
+export default new HalogenModule(ValidateUrl, {isSource: false, isSync: false});
