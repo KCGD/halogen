@@ -173,7 +173,7 @@ function build(sequence) {
 
         let name = final? `${sequence[sequence.length]-1}` : `${sequence[i].name}`
         let progress = final? `${totalSteps}/${totalSteps}` : `${i+1}/${totalSteps}`;
-        let output = `[${progress}]: ${name} (${time}})s)`;
+        let output = `[${progress}]: ${name} (${time})s)`;
 
         //print output
         process.stdout.clearLine(0);
