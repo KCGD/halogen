@@ -40,13 +40,13 @@ Each "module" has an input (the request), and can either:
     4. Logging should occur wherever request terminates.
 
     [process input]
-    http core (request parsing and URL redirects such as http ==> https (specified in server conf))
-    Rate limiting
-    Access checking (Security) at filesystem level
-    Input validation (check request for malformed / malicious aspects)
+    ✅ http core (request parsing and URL redirects such as http ==> https (specified in server conf))
+    ✅ Rate limiting
+    ✅ Input validation (check request for malformed / malicious aspects)
+    Internal forwarding (API) / TLS Termination (internally forward to APIs, internally terminate TLS to improve speed) [Before existence/access because API path might not exist]
+    Existence / Access checking (Security) at filesystem level
 
     [prepare output]
-    Internal forwarding (API) / TLS Termination (internally forward to APIs, internally terminate TLS to improve speed)
     Security headers (HSTS, CORS, SNI)
     indexing (check list in server config)
     Cache check (checks for and serves cached content)
