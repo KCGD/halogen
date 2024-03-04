@@ -3,7 +3,7 @@ import { Log } from "../util/debug";
 /* TYPE DEFINITIONS FOR SITE CONFIG */
 export type SiteConfig = {
     name:string;
-    capture:string;
+    hostname:string;
     root:string;
     default:string;
     forwards: SiteForward[];
@@ -28,8 +28,8 @@ export function ValidateSiteConfig(config:any): SiteConfig {
                 obj[prop] = propvalue;
             break;
             
-            //capture sites (split by "," or ", ")
-            case "capture": {
+            //capture sites by hostname (split by "," or ", ")
+            case "hostname": {
                 obj[prop] = propvalue.replace(/ /g, "").split(",");
             } break;
 
