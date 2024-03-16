@@ -14,16 +14,18 @@ import { HalogenConfig, Server } from "../config2/halogenConfig";
 import { ServerLog } from "../workers/workerlogopts";
 import IPC from "../ipc/ipc";
 import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServer } from "http2";
-import { readFileSync } from "fs";
+import { readFileSync, readdirSync } from "fs";
 import * as constants from 'constants';
 import { Config, Routes } from "../../main";
 import { Request } from "./Request";
 
 //halogen modules
 import Http2Https from './modules/HttpRedirect';
-import path from "path";
+import path, { join } from "path";
 import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
+import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
+import { parseSync } from "../config2/parseSync";
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
@@ -31,6 +33,9 @@ import ValidateUrl from "./modules/ValidateUrl";
 //this lets you pull relevant info like redirects from the correct site config based on the hostname
 //could also cut the middleman by doing hostname --> site, but check for redefinitions of hostname --> site links
 //this is ok because each worker will only operate on one server
+//needs to be calculated per-worker
+export let hostnameMap:{[key:string]: SiteConfig} = {};
+
 
 /**
  * Initializes the halogen server
@@ -44,6 +49,28 @@ export function CreateHalogenServer(targetServer:string): void {
 
     let Server:Server = Config.servers[targetServer];
     let ServerCreator = (Server.ssl === "true")? createSecureServer : createServer; //diff between ssl enabled / disabled
+
+    //generate hostname map
+    if(Server.root !== "none") {
+        let sites:string[] = readdirSync(join(Server.root, "www"));
+        for(let i = 0; i < sites.length; i++) {
+            //for each site, register hostname --> site config relation
+            let thisConfig:SiteConfig = ValidateSiteConfig(parseSync(join(Server.root, "www", sites[i], "site.conf")));
+
+            //iterate hostnames
+            for(let ii = 0; ii < thisConfig.hostnames.length; ii++) {
+                if(!hostnameMap[thisConfig.hostnames[ii]]) {
+                    hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
+                } else {
+                    //warn of redefenition of hostname
+                    Log(`W`, false, `Hostname ${thisConfig.hostnames[ii]} is defined multiple times. This will lead to unexpected behavior.`);
+                    hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
+                }
+            }
+        }
+    }
+    console.log(hostnameMap);
+    
 
     //define security settings
     //no tls1_3 option - no constant found SSL_OP_NO_TLSv1_3
