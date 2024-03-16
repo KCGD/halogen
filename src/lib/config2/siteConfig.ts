@@ -6,7 +6,7 @@ export type SiteConfig = {
     hostnames:string[];
     root:string;
     default:string;
-    forwards: SiteForward[];
+    forwards: SiteForward;
 }
 
 /* Site Forwards */
@@ -35,12 +35,10 @@ export function ValidateSiteConfig(config:any): SiteConfig {
 
             //forwards
             case "forwards": {
-                obj[prop] = [];
                 let forwards = Object.keys(propvalue);
+                obj[prop] = {};
                 for(let ii = 0; ii < forwards.length; ii++) {
-                    let forwardRule:SiteForward = {};
-                    forwardRule[forwards[ii]] = propvalue[forwards[ii]];
-                    obj[prop].push(forwardRule);
+                    obj[prop][forwards[ii]] = propvalue[forwards[ii]];
                 }
             } break;
 
