@@ -25,7 +25,12 @@ import path from "path";
 import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
 
-// variable to make ipc access easier within the worker
+//hostname --> server mapping
+//sites is an index of all site configs in the current webroot (SERVER.root/www)
+//sites can have multiple hostnames, map hostname --> site name and index sites objects by name. so hostname --> name --> site
+//this lets you pull relevant info like redirects from the correct site config based on the hostname
+//could also cut the middleman by doing hostname --> site, but check for redefinitions of hostname --> site links
+//this is ok because each worker will only operate on one server
 
 /**
  * Initializes the halogen server
