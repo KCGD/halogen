@@ -26,6 +26,7 @@ import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
 import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
 import { parseSync } from "../config2/parseSync";
+import HttpFwd from "./modules/HttpFwd";
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
@@ -56,6 +57,7 @@ export function CreateHalogenServer(targetServer:string): void {
         for(let i = 0; i < sites.length; i++) {
             //for each site, register hostname --> site config relation
             let thisConfig:SiteConfig = ValidateSiteConfig(parseSync(join(Server.root, "www", sites[i], "site.conf")));
+            console.log(thisConfig);
 
             //iterate hostnames
             for(let ii = 0; ii < thisConfig.hostnames.length; ii++) {
@@ -69,7 +71,6 @@ export function CreateHalogenServer(targetServer:string): void {
             }
         }
     }
-    console.log(hostnameMap);
     
 
     //define security settings
@@ -109,7 +110,8 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
 
     Http2Https.setNext(RateLimit.run);
     RateLimit.setNext(ValidateUrl.run);
-    ValidateUrl.setNext(_success)
+    ValidateUrl.setNext(HttpFwd.run);
+    HttpFwd.setNext(_success);
 
 
     //root module run
