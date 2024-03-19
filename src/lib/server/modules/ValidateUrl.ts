@@ -17,7 +17,7 @@ function ValidateUrl(request:Request, next?:Next): void {
     let headers = request.req.headers;
     if(! (headers[":scheme"] && headers[":authority"] && headers[":path"])) {
         request.res.writeHead(400);
-        request.res.end("400 - Bad request (Malformed URL)");
+        request.res.end("400 - Bad request (Malformed URL 1)");
     } else {
         let url = `${headers[":scheme"]}://${headers[":authority"]}${headers[":path"]}`;
         let valid:boolean = validator.isURL(url, {
