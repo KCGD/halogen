@@ -16,8 +16,6 @@ function HttpFwd(request:Request, next?:Next): void {
         let site:SiteConfig = hostnameMap[request.req.headers[':authority']];
 
         //check if site supports redirecting
-        console.log(request.req.url);
-        console.log(site.forwards);
         if(!site.forwards) {
             (next)? next(request) : null;
         } else {

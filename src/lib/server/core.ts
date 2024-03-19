@@ -57,7 +57,6 @@ export function CreateHalogenServer(targetServer:string): void {
         for(let i = 0; i < sites.length; i++) {
             //for each site, register hostname --> site config relation
             let thisConfig:SiteConfig = ValidateSiteConfig(parseSync(join(Server.root, "www", sites[i], "site.conf")));
-            console.log(thisConfig);
 
             //iterate hostnames
             for(let ii = 0; ii < thisConfig.hostnames.length; ii++) {
