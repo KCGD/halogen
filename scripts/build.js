@@ -4,7 +4,7 @@ const os = require('os');
 const { join, parse } = require('path');
 
 //version
-const NODE_VERSION = "21.6.1";
+const NODE_VERSION = "21.7.3";
 
 //arch (possitilities: x64, arm64)
 const ARCH = os.arch();
@@ -80,7 +80,7 @@ const SEQUENCES = {
     "linux": [
         {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
         {command: "yarn run tsc --pretty", name: "Compiling TS"},
-        {command: "yarn run backpack-cli", name: "Generating ROM"},
+        {command: "yarn run backpack-cli --use-sea", name: "Generating ROM"},
         {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
         {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
         {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "Copy executable"},
@@ -89,7 +89,7 @@ const SEQUENCES = {
     "win": [
         {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
         {command: "yarn run tsc --pretty", name: "Compiling TS"},
-        {command: "yarn run backpack-cli", name: "Generating ROM"},
+        {command: "yarn run backpack-cli --use-sea", name: "Generating ROM"},
         {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
         {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
         {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}.exe`, name: "Copy executable"},
@@ -98,7 +98,7 @@ const SEQUENCES = {
     "darwin": [
         {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
         {command: "yarn run tsc --pretty", name: "Compiling TS"},
-        {command: "yarn run backpack-cli", name: "Generating ROM"},
+        {command: "yarn run backpack-cli --use-sea", name: "Generating ROM"},
         {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
         {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
         {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "Copy executable"},

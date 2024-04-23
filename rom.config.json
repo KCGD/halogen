@@ -1,4 +1,5 @@
 {
+    "seaConfigPath": "sea-config.json",
     "files": [
         "src/assets/**/*"
     ],
