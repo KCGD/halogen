@@ -69,9 +69,9 @@ if(!existsSync(NODE_EXECUTABLE_PATH)) {
 
 //define build dependencies
 const DEPS = {
-    "linux": ["socat", "nano"],
-    "darwin": ["socat", "nano"],
-    "win": ["socat", "nano"]
+    "linux": [],
+    "darwin": [],
+    "win": []
 }
 
 //define build sequences
@@ -144,9 +144,11 @@ function build(sequence) {
             console.log("\nBuild completed. All commands executed successfully.");
         } else {
             let step = exec(sequence[i].command, {'stdio':'inherit'});
+            printProgress();
 
             //increment i when step completes and clear stdout frame
             step.on('exit', function(code) {
+                process.stdout.write('\n');
                 if(code === 0) {
                     i++;
                     stdoutFrame = [];
