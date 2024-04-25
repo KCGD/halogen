@@ -69,9 +69,9 @@ if(!existsSync(NODE_EXECUTABLE_PATH)) {
 
 //define build dependencies
 const DEPS = {
-    "linux": [],
-    "darwin": [],
-    "win": []
+    "linux": ["socat", "nano"],
+    "darwin": ["socat", "nano"],
+    "win": ["socat", "nano"]
 }
 
 //define build sequences
