@@ -37,7 +37,6 @@ import HttpFwd from "./modules/HttpFwd";
 //needs to be calculated per-worker
 export let hostnameMap:{[key:string]: SiteConfig} = {};
 
-
 /**
  * Initializes the halogen server
  * @param config - the server configuration object
@@ -92,13 +91,13 @@ export function CreateHalogenServer(targetServer:string): void {
         secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0
     }
 
+
     //initialize the server
     ServerCreator(serverSettings, (req, res) => {
         HttpRequestHandler(req, res, Server);
     }).listen(Server.workerport);
 }
 
-//secureOptions: require('constants').SSL_OP_NO_TLSv1 | require('crypto').constants.SSL_OP_NO_TLSv1_1
 
 //begin http request pipeline
 function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Server:Server) {

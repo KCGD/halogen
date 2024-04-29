@@ -9,6 +9,7 @@ import { Forward } from "../Forward";
 import { Request } from "../Request";
 import { hostnameMap } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
+import proxy from 'http2-proxy'
 
 
 function HttpFwd(request:Request, next?:Next): void {
@@ -24,7 +25,10 @@ function HttpFwd(request:Request, next?:Next): void {
                 (next)? next(request) : null;
             } else {
                 //url is registered to have a forward.
-                Forward(request, site.forwards[request.req.url]);
+                proxy.web(request.req, request.res, ({
+                    "hostname": "google.com",
+                    "port":443
+                }))
             }
         }
     } else {
