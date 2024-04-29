@@ -4,8 +4,8 @@
  * This module is responsible for handling internal redirects (http --> http)
  */
 
+import { join, normalize, relative, sep } from "path";
 import { SiteConfig } from "../../config2/siteConfig";
-import { Forward } from "../Forward";
 import { Request } from "../Request";
 import { hostnameMap } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
@@ -20,15 +20,30 @@ function HttpFwd(request:Request, next?:Next): void {
         if(!site.forwards) {
             (next)? next(request) : null;
         } else {
-            if(!site.forwards[request.req.url]) {
+            let fwds:string[] = Object.keys(site.forwards);
+            let doingFwd:boolean = false;
+            for(let i = 0; i < fwds.length; i++) {
+                if(normalize(request.req.url).startsWith(normalize(fwds[i])) && !doingFwd) {
+                    //forward match found
+                    //url is registered to have a forward.
+                    doingFwd = true;
+                    let fwdUrl = new URL(site.forwards[fwds[i]]);
+
+                    //modify url header relative to api path
+                    request.req.url = join(sep, relative(fwds[i], request.req.url));
+
+                    //apply the proxy
+                    proxy.web(request.req, request.res, ({
+                        "hostname": fwdUrl.hostname,
+                        "port": parseInt(fwdUrl.port)
+                    }))
+                }
+            }
+            
+            //if forward not initialized, passthrough
+            if(!doingFwd) {
                 //url is not registered for a redirect
                 (next)? next(request) : null;
-            } else {
-                //url is registered to have a forward.
-                proxy.web(request.req, request.res, ({
-                    "hostname": "google.com",
-                    "port":443
-                }))
             }
         }
     } else {
