@@ -27,6 +27,8 @@ import ValidateUrl from "./modules/ValidateUrl";
 import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
 import { parseSync } from "../config2/parseSync";
 import HttpFwd from "./modules/HttpFwd";
+import FileAccess from "./modules/FileAccess";
+import Success from "./modules/Success";
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
@@ -106,17 +108,19 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     req.url = decodeURIComponent(req.url);
     let request = new Request(req, res, Server);
 
-    Http2Https.setNext(RateLimit.run);
-    RateLimit.setNext(ValidateUrl.run);
-    ValidateUrl.setNext(HttpFwd.run);
-    HttpFwd.setNext(_success);
+    //FOWARDING / DEFFERAL
+    //security / defense
+    Http2Https.setNext(RateLimit);
+    RateLimit.setNext(ValidateUrl);
+    ValidateUrl.setNext(HttpFwd);
+
+    //forwarding
+    HttpFwd.setNext(FileAccess);
+
+    //LOCAL FILES
+    FileAccess.setNext(Success);
 
 
     //root module run
     Http2Https.run(request);
-
-    function _success(request:Request): void {
-        request.res.writeHead(200);
-        request.res.end("yippeee!!");
-    }
 }

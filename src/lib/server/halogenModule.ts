@@ -25,8 +25,8 @@ export class HalogenModule {
         this.run = this.run.bind(this);
     }
 
-    public setNext(next:Run): void {
-        this.next = next;
+    public setNext(module:HalogenModule): void {
+        this.next = module.run;
     }
 
     public run(req:Request): void {
