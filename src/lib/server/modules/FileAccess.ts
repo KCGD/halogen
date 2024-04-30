@@ -1,11 +1,15 @@
+import { existsSync } from "fs";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
+import { isAbsolute, join } from "path";
+import { TEMP_Serve401, TEMP_Serve404 } from "../core";
+import { Contains, GetPerms } from "../../fsUtil/access";
 
 /**
  * WORKFLOW:
  *  file exists? [404 / continue]
  *  halogen can access file? [401 / continue]
- *  file is in site's scope? [404 / continue]
+ *  file is in site's scope? [404 / continue] [IRRELEVANT, SITE FACTORS INTO PATH]
  *  other (like cookie / session)
  *  continue
  * 
@@ -13,7 +17,43 @@ import { HalogenModule, Next } from "../halogenModule";
  *  sites can provide overrides for these pages to server their own, otherwise defaults to halogen's pages
  */
 function FileAccess(request:Request, next?:Next): void {
-    (next)? next(request) : null;
+    //site must be registered in sever to access files. 
+    if(!request.site) {
+        TEMP_Serve404(request);
+    }
+
+    else {
+        //generate path and check for existance
+        let path:string;
+        //split based on if site specifies absolute root or not. if not absolute, join with: server root, www, site name, [site relative root]
+        if(isAbsolute(request.site.root)) {
+            //is absolute, join request url to site root
+            path = join(request.site.root, request.req.url);
+        } else {
+            //is relative
+            //join request url with generated root
+            path = join(request.server.root, "www", request.site.name, request.site.root, request.req.url);
+        }
+
+        console.log(path);
+
+        //check if path exists
+        if(!existsSync(path)) {
+            //path doesnt exist
+            TEMP_Serve404(request);
+        }
+
+        //check if accessable
+        else if(!Contains(GetPerms(path), ['r'])) {
+            //halogen not allowed to read resource
+            TEMP_Serve401(request);
+        }
+
+        //path is good
+        else {
+            (next)? next(request) : null;
+        }
+    }
 }
 
 
