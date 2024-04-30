@@ -78,31 +78,31 @@ const DEPS = {
 //step accepts {"command": [command], "name": [step name], failureAllowed: boolean}
 const SEQUENCES = {
     "linux": [
-        {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
-        {command: "yarn run tsc --pretty", name: "Compiling TS"},
-        {command: "yarn run backpack-cli --use-sea", name: "Generating ROM"},
-        {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
-        {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
-        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "Copy executable"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "Injecting executable blob"}
+        {command: "mkdir -v Build", name: "mkdir", failureAllowed:true},
+        {command: "yarn run tsc --pretty", name: "tsc --pretty"},
+        {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
+        {command: "yarn run webpack --progress --no-stats", name: "webpack --progress --no-stats"},
+        {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
+        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "cp"},
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"}
     ],
     "win": [
-        {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
-        {command: "yarn run tsc --pretty", name: "Compiling TS"},
-        {command: "yarn run backpack-cli --use-sea", name: "Generating ROM"},
-        {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
-        {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
-        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}.exe`, name: "Copy executable"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME}.exe NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "Injecting executable blob"}
+        {command: "mkdir -v Build", name: "mkdir", failureAllowed:true},
+        {command: "yarn run tsc --pretty", name: "tsc tsc --pretty"},
+        {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
+        {command: "yarn run webpack --progress --no-stats", name: "webpack --progress --no-stats"},
+        {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
+        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}.exe`, name: "cp"},
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME}.exe NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"}
     ],
     "darwin": [
-        {command: "mkdir -v Build", name: "Make build directory", failureAllowed:true},
-        {command: "yarn run tsc --pretty", name: "Compiling TS"},
-        {command: "yarn run backpack-cli --use-sea", name: "Generating ROM"},
-        {command: "yarn run webpack --progress --no-stats", name: "Generating bundle"},
-        {command: "node --experimental-sea-config sea-config.json", name: "Generating executable blob"},
-        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "Copy executable"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2 --macho-segment-name NODE_SEA `, name: "Injecting executable blob"}
+        {command: "mkdir -v Build", name: "mkdir", failureAllowed:true},
+        {command: "yarn run tsc --pretty", name: "tsc tsc --pretty"},
+        {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
+        {command: "yarn run webpack --progress --no-stats", name: "webpack --progress --no-stats"},
+        {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
+        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "cp"},
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2 --macho-segment-name NODE_SEA `, name: "postject"}
     ],
 };
 
