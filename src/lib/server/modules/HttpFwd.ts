@@ -13,21 +13,20 @@ import proxy from 'http2-proxy'
 
 
 function HttpFwd(request:Request, next?:Next): void {
-    if(request.req.headers[':authority'] && hostnameMap[request.req.headers[':authority']]) {
-        let site:SiteConfig = hostnameMap[request.req.headers[':authority']];
+    if(request.req.headers[':authority'] && request.site) {
 
         //check if site supports redirecting
-        if(!site.forwards) {
+        if(!request.site.forwards) {
             (next)? next(request) : null;
         } else {
-            let fwds:string[] = Object.keys(site.forwards);
+            let fwds:string[] = Object.keys(request.site.forwards);
             let doingFwd:boolean = false;
             for(let i = 0; i < fwds.length; i++) {
                 if(normalize(request.req.url).startsWith(normalize(fwds[i])) && !doingFwd) {
                     //forward match found
                     //url is registered to have a forward.
                     doingFwd = true;
-                    let fwdUrl = new URL(site.forwards[fwds[i]]);
+                    let fwdUrl = new URL(request.site.forwards[fwds[i]]);
 
                     //modify url header relative to api path
                     request.req.url = join(sep, relative(fwds[i], request.req.url));
