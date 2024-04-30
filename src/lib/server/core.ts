@@ -107,6 +107,11 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     testipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
     req.url = decodeURIComponent(req.url);
     let request = new Request(req, res, Server);
+    
+    //set site config if applicable
+    if(request.req.headers[':authority']) {
+        request.setSite(hostnameMap[request.req.headers[':authority']]);
+    }
 
     //FOWARDING / DEFFERAL
     //security / defense
@@ -123,4 +128,16 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
 
     //root module run
     Http2Https.run(request);
+}
+
+
+//temporary handlers for error pages
+export function TEMP_Serve404(request:Request): void {
+    request.res.writeHead(404);
+    request.res.end(`Error 404: No file exists at "${request.req.url}"`);
+}
+
+export function TEMP_Serve401(request:Request): void {
+    request.res.writeHead(401);
+    request.res.end(`Error 401: Not allowed to access resource at "${request.req.url}"`);
 }
