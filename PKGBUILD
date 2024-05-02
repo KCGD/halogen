@@ -10,10 +10,11 @@ makedepends=('curl' 'unzip' 'tar' 'gcc' 'python')
 
 build() {
     cd ..
-	./setup.sh --build
+	./setup.sh --build --clean
 }
 
 package() {
     cd ..
-	cp -v ./Build/halogen_linux-x64 /usr/local/bin/halogen
+    mkdir -pv "$pkgdir/usr/local/bin/"
+	cp -v ./Build/halogen_linux-x64 "$pkgdir/usr/local/bin/halogen"
 }
