@@ -23,8 +23,10 @@ if(! (PLATFORM === "linux" || PLATFORM === "win" || PLATFORM === "darwin")) {
 
 //executable name
 let OUTPUT_EXECUTABLE_NAME = null;
+let PACKAGE_NAME = null;
 try {
-    OUTPUT_EXECUTABLE_NAME = `${JSON.parse(readFileSync(join(process.cwd(), "package.json"))).name}_${PLATFORM}-${ARCH}`;
+    PACKAGE_NAME = JSON.parse(readFileSync(join(process.cwd(), "package.json"))).name;
+    OUTPUT_EXECUTABLE_NAME = `${PACKAGE_NAME}_${PLATFORM}-${ARCH}`;
     if(!OUTPUT_EXECUTABLE_NAME || OUTPUT_EXECUTABLE_NAME === "") {
         throw `Cant get package name from package.json (${join(process.cwd(), "package.json")})`;
     }
@@ -83,8 +85,9 @@ const SEQUENCES = {
         {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
         {command: "yarn run webpack --progress --no-stats", name: "webpack --progress --no-stats"},
         {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
-        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "cp"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"}
+        {command: `cp "${NODE_EXECUTABLE_PATH}" "Build/${OUTPUT_EXECUTABLE_NAME}"`, name: "cp"},
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"},
+        {command: `cp "Build/${OUTPUT_EXECUTABLE_NAME}" "Build/${PACKAGE_NAME}"`, name: "cp final"}
     ],
     "win": [
         {command: "mkdir -v Build", name: "mkdir", failureAllowed:true},
@@ -93,7 +96,8 @@ const SEQUENCES = {
         {command: "yarn run webpack --progress --no-stats", name: "webpack --progress --no-stats"},
         {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
         {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}.exe`, name: "cp"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME}.exe NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"}
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME}.exe NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"},
+        {command: `cp "Build/${OUTPUT_EXECUTABLE_NAME}" "Build/${PACKAGE_NAME}"`, name: "cp final"}
     ],
     "darwin": [
         {command: "mkdir -v Build", name: "mkdir", failureAllowed:true},
@@ -102,7 +106,8 @@ const SEQUENCES = {
         {command: "yarn run webpack --progress --no-stats", name: "webpack --progress --no-stats"},
         {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
         {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "cp"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2 --macho-segment-name NODE_SEA `, name: "postject"}
+        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2 --macho-segment-name NODE_SEA `, name: "postject"},
+        {command: `cp "Build/${OUTPUT_EXECUTABLE_NAME}" "Build/${PACKAGE_NAME}"`, name: "cp final"}
     ],
 };
 
