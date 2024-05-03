@@ -16,5 +16,5 @@ build() {
 package() {
     cd ..
     mkdir -pv "$pkgdir/usr/local/bin/"
-	cp -v ./Build/halogen_linux-x64 "$pkgdir/usr/local/bin/halogen"
+	cp -v ./Build/halogen "$pkgdir/usr/local/bin/halogen"
 }
