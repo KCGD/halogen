@@ -8,11 +8,6 @@ depends=('socat' 'nano')
 options=(!strip)
 makedepends=('curl' 'unzip' 'tar' 'gcc' 'python')
 
-build() {
-    cd ..
-	./setup.sh --build --clean
-}
-
 package() {
     cd ..
     mkdir -pv "$pkgdir/usr/local/bin/"
