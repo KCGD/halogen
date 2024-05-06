@@ -63,6 +63,10 @@ echo "Apply changes to PATH"
 echo "Install dependencies"
 yarn install
 
+#install native modules
+echo "Install native modules"
+cd .native && yarn install && cd ..
+
 #gyp rebuild
 #echo "Running node-pty rebuild"
 #yarn run gyp-rebuild > /dev/null 2>&1
