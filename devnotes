@@ -44,7 +44,7 @@ Each "module" has an input (the request), and can either:
     ✅ Rate limiting
     ✅ Input validation (check request for malformed / malicious aspects)
     ✅ Internal forwarding (API) / TLS Termination (internally forward to APIs, internally terminate TLS to improve speed) [Before existence/access because API path might not exist]
-    Existence / Access checking (Security) at filesystem level
+    ✅ Existence / Access checking (Security) at filesystem level
 
     [prepare output]
     Security headers (HSTS, CORS, SNI)
