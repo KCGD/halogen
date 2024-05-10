@@ -108,6 +108,11 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     req.url = decodeURIComponent(req.url);
     let request = new Request(req, res, Server);
     
+    /*******************
+            ISSUE
+    *******************/
+   //Request pipeline might be being re-defined every request. LOTS of overhead.
+
     //set site config if applicable
     if(request.req.headers[':authority']) {
         request.setSite(hostnameMap[request.req.headers[':authority']]);

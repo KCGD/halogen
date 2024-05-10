@@ -13,6 +13,13 @@ function HttpRedirect(request:Request, next?:Next): void {
     if(request.server.redirect) {
         let host:string | undefined = request.req.headers.host;
 
+        /******************
+                ISSUE
+        ******************/
+       //On redirect, 'accept-encoding' is always set to 'text/html'. This probably gets redefined later in the pipeline but it should be done explicitly
+       //request is never explicitly ended?
+       //make own module ?
+
         //check if host is defined
         if(host) {
             request.res.writeHead(302, {
