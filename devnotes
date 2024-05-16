@@ -47,7 +47,7 @@ Each "module" has an input (the request), and can either:
     ✅ Existence / Access checking (Security) at filesystem level
 
     [prepare output]
-    Security headers (HSTS, CORS, SNI)
+    ✅ Security headers (HSTS, CORS, SNI)
     indexing (check list in server config)
     Cache check (checks for and serves cached content)
     Content negotiation (Different data types and encodings, mostly used to figure out what to do in the next part, Content-Type)

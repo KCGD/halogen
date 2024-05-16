@@ -29,6 +29,7 @@ import { parseSync } from "../config2/parseSync";
 import HttpFwd from "./modules/HttpFwd";
 import FileAccess from "./modules/FileAccess";
 import Success from "./modules/Success";
+import HSTS from "./modules/HSTS";
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
@@ -128,7 +129,10 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     HttpFwd.setNext(FileAccess);
 
     //LOCAL FILES
-    FileAccess.setNext(Success);
+    FileAccess.setNext(HSTS);
+
+    //HSTS
+    HSTS.setNext(Success)
 
 
     //root module run

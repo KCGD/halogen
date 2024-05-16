@@ -1,0 +1,26 @@
+
+
+/**
+ * This module is responsible for handling HSTS headers (specified in server conf)
+ */
+import { Request } from "../Request";
+import { HalogenModule, Next } from "../halogenModule";
+
+
+function HSTS(request:Request, next?:Next): void {
+    if(!request.server.security?.["Strict-Transport-Security"]) {
+        /**
+         * dont modify request
+         */
+        (next)? next(request) : null;
+    } else {
+        /**
+         * Apply HSTS header and forward
+         */
+        request.res.setHeader('Strict-Transport-Security', request.server.security["Strict-Transport-Security"]);
+        (next)? next(request) : null;
+    }
+}
+
+
+export default new HalogenModule(HSTS, {isSource: false, isSync: false});
