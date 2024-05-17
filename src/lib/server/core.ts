@@ -129,6 +129,8 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     //forwarding
     HttpFwd.setNext(FileAccess);
 
+    //INDEX ASSUMPTION - given directory as request: look for default files (index.html, etc). If found append to path internally
+
     //LOCAL FILES
     FileAccess.setNext(HSTS);
 
