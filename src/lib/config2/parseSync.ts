@@ -13,7 +13,7 @@ export function parseSync(path:string): any {
     let propertyline:string[] = [];
 
     //switches
-    let parsingArray:boolean = false;
+    let parsingArrayDepth:number = 0;
 
     let file:string[] = readFileSync(path).toString().split('\n');
     for(let i = 0; i < file.length; i++){
@@ -52,7 +52,7 @@ export function parseSync(path:string): any {
             let prop:RegExpMatchArray | null = line.match(/(\w+)\s*\[/);
             if(prop && prop[1]) {
                 propertyline.push(prop[1]);
-                parsingArray = true;
+                parsingArrayDepth++;
             } else {
                 throwParseError("Parsing error", path, i, line);
             }
@@ -62,14 +62,14 @@ export function parseSync(path:string): any {
         else if (line.endsWith("]")) {
             if(propertyline.length > 0) {
                 propertyline.pop();
-                parsingArray = false;
+                parsingArrayDepth--;
             } else {
                 throwParseError("Unexpexted array closure", path, i, line);
             }
         }
 
         //add to array
-        else if (parsingArray) {
+        else if (parsingArrayDepth > 0) {
             let split:string[] = lineSepatare(line);
             propertyline.reduce((nested, prop, index, arr) => {
                 if (index === arr.length - 1) {
