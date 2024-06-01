@@ -7,6 +7,7 @@ export type SiteConfig = {
     root:string;
     default:string;
     forwards: SiteForward;
+    AllowIndexing: string[];
 }
 
 /* Site Forwards */
@@ -25,6 +26,7 @@ export function ValidateSiteConfig(config:any): SiteConfig {
             case "name":
             case "root":
             case "default":
+            case "AllowIndexing":
                 obj[prop] = propvalue;
             break;
             
@@ -44,6 +46,7 @@ export function ValidateSiteConfig(config:any): SiteConfig {
 
             default:
                 Log(`W`, false, `Unknown property "${prop}" in site config`);
+                obj[prop] = config[prop];
         }   
     }
 
