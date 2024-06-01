@@ -48,7 +48,8 @@ Each "module" has an input (the request), and can either:
 
     [prepare output]
     ✅ Security headers (HSTS, CORS, SNI)
-    indexing (list files in directory, site config)
+    ⚠️ indexing (list files in directory, site config)
+        works, but paths in index page map to parent, file names need to be converted to url syntax to avoid malformed url error
     RequestAssumption (internally mapping open directory to index.html, others define in order) (in site config, not server)
     Cache check (checks for and serves cached content)
     Content negotiation (Different data types and encodings, mostly used to figure out what to do in the next part, Content-Type)
