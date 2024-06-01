@@ -31,6 +31,7 @@ import FileAccess from "./modules/FileAccess";
 import Success from "./modules/Success";
 import HSTS from "./modules/HSTS";
 import MimeType from "./modules/MimeType";
+import Indexing from "./modules/Indexing";
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
@@ -138,7 +139,9 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     HSTS.setNext(MimeType);
 
     //TESTING - Mimes
-    MimeType.setNext(Success);
+    MimeType.setNext(Indexing);
+
+    Indexing.setNext(Success);
 
     //root module run
     Http2Https.run(request);
