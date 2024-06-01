@@ -2,6 +2,7 @@
  * Module handles mime-type (content-type header)
  */
 
+import { parse } from "path";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
@@ -12,7 +13,7 @@ function MimeType(request:Request, next?:Next): void {
     /**
      * get mime type
      */
-    let mimeheader = mime.contentType(request.req.url.toString());
+    let mimeheader = mime.contentType(parse(request.req.url).ext);
 
     /**
      * Check if header found, otherwise leave blank

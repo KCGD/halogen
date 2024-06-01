@@ -141,6 +141,7 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     //TESTING - Mimes
     MimeType.setNext(Indexing);
 
+    //Indexing
     Indexing.setNext(Success);
 
     //root module run
