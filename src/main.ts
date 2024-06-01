@@ -66,10 +66,14 @@ for(let i = 0; i < process.argv.length; i++) {
             ProcessArgs.showHelpDoc = true;
         } break;
 
+        case "testparse": {
+            console.log(ValidateConfig(parseSync(ConfigPath)));
+            process.exit(0);
+        } break;
+
         //action
         case "start":
         case "mksite":
-        case "testparse":
         case "edconfig": {
             ProcessArgs.action = process.argv[i] as "start" | "mksite" | "edconfig";
             if(process.argv[i+1]) {
