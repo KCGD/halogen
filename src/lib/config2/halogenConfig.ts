@@ -115,6 +115,7 @@ export function ValidateConfig(config:any): HalogenConfig {
 
             default:
                 Log(`W`, false, `Unknown property "${prop}" in config`);
+                obj[prop] = config[prop];
         }
     }
 
