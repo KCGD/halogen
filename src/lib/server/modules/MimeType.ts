@@ -8,8 +8,6 @@ import { HalogenModule, Next } from "../halogenModule";
 import * as mime from 'mime-types';
 
 function MimeType(request:Request, next?:Next): void {
-    console.log(request.res.getHeaders());
-    console.log('-----------------------------');
 
     /**
      * get mime type
@@ -23,10 +21,8 @@ function MimeType(request:Request, next?:Next): void {
         (next)? next(request) : null;
     } else if(!request.res.getHeaderNames().includes('content-type')){
         request.res.appendHeader('content-type', mimeheader);
-        console.log(request.res.getHeaders());
         (next)? next(request) : null;
     } else {
-        console.log(request.res.getHeaders());
         (next)? next(request) : null;
     }
 }
