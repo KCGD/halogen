@@ -35,8 +35,6 @@ function FileAccess(request:Request, next?:Next): void {
             path = join(request.server.root, "www", request.site.name, request.site.root, request.req.url);
         }
 
-        console.log(path);
-
         //check if path exists
         if(!existsSync(path)) {
             //path doesnt exist
