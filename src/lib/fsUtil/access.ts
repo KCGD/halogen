@@ -64,6 +64,7 @@ export function WebrootSetup(server:Server, callback:Function): void {
         //default site
         mkdirSync(join(server.root, "www", "default"));
         mkdirSync(join(server.root, "www", "default", "root"));
+        mkdirSync(join(server.root, "www", "default", "root", "shared"));
 
         //setup sync for the async copyFile events
         let sync = new Async();
