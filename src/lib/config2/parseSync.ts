@@ -12,6 +12,9 @@ export function parseSync(path:string): any {
     let config:any = {};
     let propertyline:string[] = [];
 
+    //switches
+    let parsingArray:boolean = false;
+
     let file:string[] = readFileSync(path).toString().split('\n');
     for(let i = 0; i < file.length; i++){
         let line:string = file[i].replace('\n', '');
@@ -42,6 +45,42 @@ export function parseSync(path:string): any {
             } else {
                 throwParseError("Unexpexted closure", path, i, line);
             }
+        }
+
+        //start parsing array
+        else if (line.endsWith("[")) {
+            let prop:RegExpMatchArray | null = line.match(/(\w+)\s*\[/);
+            if(prop && prop[1]) {
+                propertyline.push(prop[1]);
+                parsingArray = true;
+            } else {
+                throwParseError("Parsing error", path, i, line);
+            }
+        }
+
+        //end parsing array
+        else if (line.endsWith("]")) {
+            if(propertyline.length > 0) {
+                propertyline.pop();
+                parsingArray = false;
+            } else {
+                throwParseError("Unexpexted array closure", path, i, line);
+            }
+        }
+
+        //add to array
+        else if (parsingArray) {
+            let split:string[] = lineSepatare(line);
+            propertyline.reduce((nested, prop, index, arr) => {
+                if (index === arr.length - 1) {
+                    // If it's the last property in the line
+                    nested[prop] = nested[prop] || [];
+                    nested[prop].push(split[0]);
+                } else {
+                    nested[prop] = nested[prop] || [];
+                    return nested[prop];
+                }
+            }, config);
         }
 
         //property parse
