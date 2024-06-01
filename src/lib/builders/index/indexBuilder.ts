@@ -8,6 +8,7 @@ import { createInterface } from "readline";
 import { Stream, Writable } from "stream";
 import { rom } from "../../../main";
 import { Http2ServerResponse } from "http2";
+import { basename } from "path";
 
 /**
  * Consts denote what variable names to look for in template (replaced with passed in data)
@@ -18,6 +19,7 @@ const TEMPLATE_PATH = "src/assets/templates/index/index.html"
 
 
 export function BuildIndexPage(directory:string, files:string[], res:Http2ServerResponse): void {
+    let currentLocation = basename(directory);
 
     const rl = createInterface({
         input: rom.readStreamSync(TEMPLATE_PATH)
@@ -28,7 +30,7 @@ export function BuildIndexPage(directory:string, files:string[], res:Http2Server
         if(line.includes("$lst")) {
             //special behavior for list
             for(let i = 0; i < files.length; i++) {
-                res.write(`\t<a href="./${files[i]}">${files[i]}</a><br>\n`);
+                res.write(`\t<a href="${currentLocation}/${files[i]}">${files[i]}</a><br>\n`);
             }
             // res.end();
         } else {
