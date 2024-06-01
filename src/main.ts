@@ -71,6 +71,11 @@ for(let i = 0; i < process.argv.length; i++) {
             process.exit(0);
         } break;
 
+        case "testsiteparse": {
+            console.log((ValidateSiteConfig(parseSync("/var/halogen/server/www/default/site.conf"))));
+            process.exit(0);
+        } break;
+
         //action
         case "start":
         case "mksite":
@@ -210,11 +215,6 @@ function Main(): void {
                 case "mksite": {
 
                 } break;
-
-                //test config parsing for new parser
-                case "testparse": {
-                    console.log((ValidateSiteConfig(parseSync("/var/halogen/server/www/default/site.conf"))));
-                }
             }
         }    
     }
