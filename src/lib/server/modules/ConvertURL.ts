@@ -1,0 +1,19 @@
+
+
+/**
+ * This module is responsible for converting urls out of encoded url form to a normal file path
+ */
+import { Request } from "../Request";
+import { HalogenModule, Next } from "../halogenModule";
+
+
+function URLConv(request:Request, next?:Next): void {
+    if(request.req.url) {
+        request.req.url = decodeURI(request.req.url);
+    }
+
+    next? next(request) : null;
+}
+
+
+export default new HalogenModule(URLConv, {isSource: false, isSync: false});

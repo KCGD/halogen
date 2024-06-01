@@ -32,6 +32,7 @@ import Success from "./modules/Success";
 import HSTS from "./modules/HSTS";
 import MimeType from "./modules/MimeType";
 import Indexing from "./modules/Indexing";
+import ConvertURL from "./modules/ConvertURL";
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
@@ -128,7 +129,10 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     ValidateUrl.setNext(HttpFwd);
 
     //forwarding
-    HttpFwd.setNext(FileAccess);
+    HttpFwd.setNext(ConvertURL);
+
+    //convert url out of url form
+    ConvertURL.setNext(FileAccess);
 
     //INDEX ASSUMPTION - given directory as request: look for default files (index.html, etc). If found append to path internally
 
