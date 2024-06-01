@@ -5,13 +5,13 @@
 import { join, normalize, parse, relative } from "path";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
-import { statSync } from "fs";
+import { readdirSync, statSync } from "fs";
+import { BuildIndexPage } from "../../builders/index/indexBuilder";
 
 
 function Indexing(request:Request, next?:Next): void {
     //forward if no site specified (cannot determine indexing rules)
     if(!request.site || !request.site.AllowIndexing) {
-        console.log(`[FROM INDEXING]: No site or no AllowIndexing property in site config`);
         (next)? next(request) : null;
     } else {
         let root:string = join(request.server.root, "www", request.site.name, "root");
@@ -33,10 +33,8 @@ function Indexing(request:Request, next?:Next): void {
                     /**
                      * Wildcard match, approve based on sub directory
                      */
-                    console.log(`${indexPath} vs ${request.req.url}`);
                     if(!relative(parse(indexPath).dir, request.req.url).startsWith("..")) {
                         indexingAllowed = true;
-                        console.log(`[INDEXING]: Allowed (is subdirectory): ${request.req.url} of ${parse(indexPath).dir}`);
                     }
                 } else {
                     /**
@@ -44,7 +42,6 @@ function Indexing(request:Request, next?:Next): void {
                      */
                     if(normalize(request.req.url) === normalize(indexPath)) {
                         indexingAllowed = true;
-                        console.log(`[INDEXING]: Allowed (exact match): ${normalize(request.req.url)} of ${normalize(indexPath)}`);
                     }
                 }
             }
@@ -54,9 +51,8 @@ function Indexing(request:Request, next?:Next): void {
              */
             if(indexingAllowed) {
                 request.res.writeHead(200);
-                request.res.end("Indexing allowed!");
+                BuildIndexPage(request.req.url, readdirSync(join(root, request.req.url)), request.res);
             } else {
-                console.log(`[INDEXING]: No matches for: ${request.req.url}`);
                 (next)? next(request) : null;
             }
         }
