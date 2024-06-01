@@ -5,10 +5,9 @@
  */
 
 import { createInterface } from "readline";
-import { Stream, Writable } from "stream";
 import { rom } from "../../../main";
 import { Http2ServerResponse } from "http2";
-import { basename } from "path";
+import { basename, join } from "path";
 
 /**
  * Consts denote what variable names to look for in template (replaced with passed in data)
@@ -30,9 +29,8 @@ export function BuildIndexPage(directory:string, files:string[], res:Http2Server
         if(line.includes("$lst")) {
             //special behavior for list
             for(let i = 0; i < files.length; i++) {
-                res.write(`\t<a href="${currentLocation}/${files[i]}">${files[i]}</a><br>\n`);
+                res.write(`\t<a href="${encodeURI(join(currentLocation, files[i]))}">${files[i]}</a><br>\n`);
             }
-            // res.end();
         } else {
             //replace vars
             line = line.replace(/\$dir/g, directory);
