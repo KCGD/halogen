@@ -6,7 +6,7 @@ arch=('x86_64' 'arm64' 'aarch64')
 license=('GPLv2')
 depends=('socat' 'nano')
 options=(!strip)
-makedepends=('curl' 'unzip' 'tar' 'gcc' 'python')
+makedepends=('curl' 'tar' 'gcc' 'python')
 
 package() {
     cd ..
