@@ -7,7 +7,7 @@ set -e;
 EXE_NAME="halogen"
 CONTROL_SRC="./src/packaging/PKGBUILD"
 CONTROL_DEST="./Dist/.tmp/PKGBUILD"
-PKG_EXT="*.zst"
+PKG_EXT="*.pkg*"
 
 
 function do_dep_checks() {
