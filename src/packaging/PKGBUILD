@@ -11,5 +11,5 @@ makedepends=('curl' 'tar' 'gcc' 'python')
 package() {
     cd ..
     mkdir -pv "$pkgdir/usr/local/bin/"
-	cp -v ./Build/halogen "$pkgdir/usr/local/bin/halogen"
+	cp -v ./halogen "$pkgdir/usr/local/bin/halogen"
 }

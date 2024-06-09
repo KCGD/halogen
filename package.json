@@ -10,7 +10,10 @@
     "clean": "find ./src -name \"*.js\" -type f | while read file; do rm -v \"$file\"; done; rm -v Build/executable.blob || true;",
     "package": "yarn install && yarn run build && yarn run clean",
     "reset": "git clean -fdx && ./setup.sh --clean --build",
-    "reinstall": "rm -rv ./node_modules && rm -v ./yarn.lock && yarn install"
+    "reinstall": "rm -rv ./node_modules && rm -v ./yarn.lock && yarn install",
+    "pkg-arch": "./scripts/package_arch.sh",
+    "pkg-debian": "./scripts/package_debian.sh",
+    "pkg-all": "yarn pkg-arch && yarn pkg-debian"
   },
   "author": "",
   "license": "GPL-2.0-only",

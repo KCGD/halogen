@@ -1,0 +1,10 @@
+Package: halogen
+Version: 0.0.2-2
+Section: base
+Priority: optional
+Architecture: arm64
+Depends: nano (>= 7.2-1), socat (>= 1.7.4.4-2)
+Maintainer: Your Name <you@email.com>
+Description: Halogen web server
+ A modular webserver written in node!
+ 

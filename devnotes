@@ -87,5 +87,7 @@ system deps:
     nano
 
 PACKAGING:
-	arch: use makepkg
-	deb: follow https://ubuntuforums.org/showthread.php?t=910717
+	Arch:
+
+    Deb:
+        https://ubuntuforums.org/showthread.php?t=910717

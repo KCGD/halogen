@@ -83,4 +83,21 @@ if [[ $* == *--clean* ]]; then
     yarn run clean
 fi
 
+
+#packaging flags
+if [[ $* == *--pkgarch* ]]; then
+    echo "Packaging for arch"
+    yarn pkg-arch
+fi
+
+if [[ $* == *--pkgdeb* ]]; then
+    echo "Packaging for debian"
+    yarn pkg-debian
+fi
+
+if [[ $* == *--pkgall* ]]; then
+    echo "Packaging for all platforms"
+    yarn pkg-all
+fi
+
 echo "Done"
