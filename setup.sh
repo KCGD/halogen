@@ -85,17 +85,17 @@ fi
 
 
 #packaging flags
-if [[ $* == *--pkgarch* ]]; then
+if [[ $* == *--pkg-arch* ]]; then
     echo "Packaging for arch"
     yarn pkg-arch
 fi
 
-if [[ $* == *--pkgdeb* ]]; then
+if [[ $* == *--pkg-deb* ]]; then
     echo "Packaging for debian"
     yarn pkg-debian
 fi
 
-if [[ $* == *--pkgall* ]]; then
+if [[ $* == *--pkg-all* ]]; then
     echo "Packaging for all platforms"
     yarn pkg-all
 fi
