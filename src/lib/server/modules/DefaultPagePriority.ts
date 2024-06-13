@@ -1,0 +1,33 @@
+import { existsSync } from "fs";
+import { Request } from "../Request";
+import { HalogenModule, Next } from "../halogenModule";
+import { join } from "path";
+
+
+function DefaultPagePriority(request:Request, next?:Next): void {
+    if(!request.site?.defaultPagePriority) {
+        next? next(request) : null;
+    } else {
+        /**
+         * Iterate all default pages, if found break and forward
+         */
+        for(let i = 0; i < request.site.defaultPagePriority.length; i++) {
+            let thisPage:string = request.site.defaultPagePriority[i];
+
+            if(existsSync(join(request.server.root, "www", request.site.name, request.site.root, request.req.url, thisPage))) {
+                /**
+                 * default page exists, append to url and break loop
+                 */
+                request.req.url = join(request.req.url, thisPage);
+                break;
+            }
+        }
+
+        /**
+         * Loop done, forward from here
+         */
+        next? next(request) : null;
+    }
+}
+
+export default new HalogenModule(DefaultPagePriority, {isSource: false, isSync: false});

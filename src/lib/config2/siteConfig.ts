@@ -4,6 +4,7 @@ import { Log } from "../util/debug";
 export type SiteConfig = {
     name:string;
     hostnames:string[];
+    defaultPagePriority:string[];
     root:string;
     default:string;
     forwards: SiteForward;
@@ -24,6 +25,8 @@ export function ValidateSiteConfig(config:any): SiteConfig {
 
         switch(prop) {
             case "name":
+            case "hostnames":
+            case "defaultPagePriority":
             case "root":
             case "default":
             case "AllowIndexing":
@@ -31,9 +34,9 @@ export function ValidateSiteConfig(config:any): SiteConfig {
             break;
             
             //capture sites by hostname (split by "," or ", ")
-            case "hostnames": {
-                obj[prop] = propvalue.replace(/ /g, "").split(",");
-            } break;
+            // case "hostnames": {
+            //     obj[prop] = propvalue.replace(/ /g, "").split(",");
+            // } break;
 
             //forwards
             case "forwards": {

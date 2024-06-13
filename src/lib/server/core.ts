@@ -33,6 +33,7 @@ import HSTS from "./modules/HSTS";
 import MimeType from "./modules/MimeType";
 import Indexing from "./modules/Indexing";
 import ConvertURL from "./modules/ConvertURL";
+import DefaultPagePriority from "./modules/DefaultPagePriority";
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
@@ -146,7 +147,10 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     MimeType.setNext(Indexing);
 
     //Indexing
-    Indexing.setNext(Success);
+    Indexing.setNext(DefaultPagePriority);
+
+    //Default page
+    DefaultPagePriority.setNext(Success);
 
     //root module run
     Http2Https.run(request);
