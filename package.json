@@ -7,7 +7,7 @@
     "start": "yarn run tsc && yarn run backpack-cli && echo \"--- START PROGRAM ---\" && node src/main",
     "build": "node scripts/build",
     "build-all": "yarn build linux && yarn build darwin && yarn build win",
-    "clean": "find ./src -name \"*.js\" -type f | while read file; do rm -v \"$file\"; done; rm -v Build/executable.blob || true;",
+    "clean": "find ./src -name \"*.js\" -type f | while read file; do rm -v \"$file\"; done; rm -v Build/executable.blob || true; rm -v src/bundle.js.LICENSE.txt || true;",
     "package": "yarn install && yarn run build && yarn run clean",
     "reset": "git clean -fdx && ./setup.sh --clean --build",
     "reinstall": "rm -rv ./node_modules && rm -v ./yarn.lock && yarn install",
