@@ -1,7 +1,8 @@
 {
     "seaConfigPath": "sea-config.json",
     "files": [
-        "src/assets/**/*"
+        "src/assets/**/*",
+        "LICENSE"
     ],
     "output": "src/rom.js"
 }

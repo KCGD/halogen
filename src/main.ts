@@ -25,6 +25,7 @@ export const rom = require('./rom.js');
 //define process args type
 export type processArgs = {
     showHelpDoc:boolean;
+    printLicense:boolean;
     debug:boolean;
     action: "start" | "mksite" | "edconfig" | "testparse";
     targetSite: string | undefined;
@@ -32,6 +33,7 @@ export type processArgs = {
 //define object for process arguments
 export var ProcessArgs:processArgs = {
     "showHelpDoc":false,
+    "printLicense":false,
     "debug":true,
     action: "start",
     targetSite: undefined
@@ -66,6 +68,10 @@ for(let i = 0; i < process.argv.length; i++) {
             ProcessArgs.showHelpDoc = true;
         } break;
 
+        case "--license": {
+            ProcessArgs.printLicense = true;
+        } break;
+
         case "testparse": {
             console.log(ValidateConfig(parseSync(ConfigPath)));
             process.exit(0);
@@ -95,6 +101,16 @@ function Main(): void {
     if(ProcessArgs.showHelpDoc && !cluster.isWorker) {
         //console.log(fs.readFileSync("./src/assets/helpdoc").toString());
         rom.readFile("src/assets/helpdoc", (err:any, res:any) => {
+            console.log(res.toString());
+            process.exit(0);
+        })
+    }
+
+    /**
+     * Print license if --license flag passed
+     */
+    if(ProcessArgs.printLicense && !cluster.isWorker) {
+        rom.readFile("LICENSE", (err:any, res:any) => {
             console.log(res.toString());
             process.exit(0);
         })
