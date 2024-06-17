@@ -3,18 +3,30 @@ import { Stream } from "stream";
 import { Server } from "../config2/halogenConfig";
 import { SiteConfig } from "../config2/siteConfig";
 
+type Range = {
+    start:number;
+    end:number;
+}
+
 export class Request {
     req: Http2ServerRequest;
     res: Http2ServerResponse;
     server: Server;
+    range: Range;
     site: SiteConfig | undefined;
     streams: {[key:string]: Stream};
+    statusCode:number;
 
     constructor(request:Http2ServerRequest, response: Http2ServerResponse, srv:Server) {
         this.req = request;
         this.res = response;
         this.server = srv;
         this.streams = {};
+        this.statusCode = 0;
+        this.range = {
+            start:0,
+            end:0
+        }
 
         //initialize default stream
         this.streams["main"] = new Stream();

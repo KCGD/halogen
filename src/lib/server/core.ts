@@ -35,6 +35,9 @@ import Indexing from "./modules/Indexing";
 import ConvertURL from "./modules/ConvertURL";
 import DefaultPagePriority from "./modules/DefaultPagePriority";
 
+//CONSTANTS
+export const RESPONSE_DATA_STREAM_NAME:string = "res";
+
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
 //sites can have multiple hostnames, map hostname --> site name and index sites objects by name. so hostname --> name --> site
