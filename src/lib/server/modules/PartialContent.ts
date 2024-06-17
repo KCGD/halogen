@@ -1,4 +1,4 @@
-import { statSync } from "fs";
+import { createReadStream, statSync } from "fs";
 import { Request } from "../Request";
 import { RESPONSE_DATA_STREAM_NAME } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
@@ -12,6 +12,9 @@ import { join } from "path";
 
 //FOLLOW: https://medium.com/the-curious-noob/streaming-206-partial-content-and-vainilla-nodejs-part-iii-final-6272ba409686
 
+// Define constants
+const CHUNK_SIZE:number = 1024 * 1000;
+
 function PartialContent(request:Request, next?:Next): void {
     let out = request.createStream(RESPONSE_DATA_STREAM_NAME);
     let range = request.req.headers['range'];
@@ -24,11 +27,38 @@ function PartialContent(request:Request, next?:Next): void {
     let stats = statSync(path);
 
     if(!range) {
-        request.range.start = 0;
-        request.range.end = stats.size;
+        /**
+         * Range header not specified, specify entire file and set code as 200
+         */
+        request.res.appendHeader('Accept-Ranges', "bytes");
+        request.res.appendHeader('Content-Range', `bytes ${0}-${stats.size-1}/${stats.size}`);
+        request.res.appendHeader('Content-Length', String(CHUNK_SIZE));
         request.statusCode = 200;
     } else {
+        /**
+         * Range present. Parse and set code as 206
+         */
 
+        //remove bytes prefix and split by "-"
+        let array = range.replace('bytes=', "").split("-");
+
+        //store starting byte
+        let start = parseInt(array[0], 10);
+
+        //if no end present, sebd total size of file
+        //Total size is total-1 due to start byte being 0
+        //stat size returns the size (from fs.statSync)
+        let end = array[1]? parseInt(array[1],10) : stats.size - 1;
+
+        //append headers
+        request.res.appendHeader('Accept-Ranges', "bytes");
+        request.res.appendHeader('Content-Range', `bytes ${start}-${end}/${stats.size}`);
+        request.res.appendHeader('Content-Length', String(CHUNK_SIZE));
+        request.res.appendHeader('Cache-Control', 'no-cache'); //disable cache for partial responses
+
+        //serve content to stream
+        //FIX: createStream uses internal stream which isnt compatible with readStreams, use writeableStream instead
+        //createReadStream(path, {start: start, end: end}).pipe(out);
     }
 }
 

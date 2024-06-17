@@ -33,8 +33,9 @@ export class Request {
     }
 
     //create stream
-    public createStream(name:string): void {
+    public createStream(name:string): Stream {
         this.streams[name] = new Stream();
+        return this.streams[name];
     }
 
     //setter for site config. Does not include in constructor. Sitemap is made in core
