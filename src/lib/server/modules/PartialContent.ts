@@ -76,6 +76,9 @@ function PartialContent(request:Request, next?:Next): void {
             end = isNaN(end)? (stats.size-1) : end;
         }
 
+        //log next and request
+
+
         //append headers
         request.res.appendHeader('Accept-Ranges', "bytes");
         request.res.appendHeader('Content-Range', `bytes ${start}-${end}/${stats.size}`);

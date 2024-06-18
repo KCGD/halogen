@@ -13,9 +13,11 @@ export class StreamTransformer extends Transform {
 
     //define transform function
     _transform(chunk:any, encoding:any, callback:any) {
+        // this.push(chunk);
+        //callback(null, chunk);
         this.transformer(chunk, encoding, (transformChunk) => {
             this.push(transformChunk);
+            callback();
         })
-        callback();
     }
 }
