@@ -62,6 +62,8 @@ Partial content notes:
     Weird issue where browser will just make the same request over and over, need to figure out why
     Consider pulling legacy 206 function from old server. It works perfectly.
 
+    Problem is in the transformer. 206 works when served directly from module but NOT when from end of pipeline
+
 Some things to still consider: strict SNI support, IPv6, better cypher suites
 Remember that cache needs to be cleaned of stale data regularly. Figure out expiration dates for files
 

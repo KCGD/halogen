@@ -30,46 +30,73 @@ function PartialContent(request:Request, next?:Next): void {
         /**
          * Range header not specified, specify entire file and set code as 200
          */
-        request.res.appendHeader('Accept-Ranges', "bytes");
-        request.res.appendHeader('Content-Range', `bytes ${0}-${stats.size-1}/${stats.size}`);
+        // request.res.appendHeader('Accept-Ranges', "bytes");
+        // request.res.appendHeader('Content-Range', `bytes ${0}-${stats.size-1}/${stats.size}`);
         request.res.appendHeader('Content-Length', String(stats.size));
         request.statusCode = 200;
 
         //start readstream of whole file
         createReadStream(path).pipe(request.streamTransformers[0]);
         console.log(`whole file read`);
+
+        //temporary end
+        next? next(request) : null;
     } else {
         /**
          * Range present. Parse and set code as 206
          */
 
         //remove bytes prefix and split by "-"
-        let array = range.replace('bytes=', "").split("-");
+        let array = range.split(/bytes=([0-9]*)-([0-9]*)/);
 
         //store starting byte
-        let start = parseInt(array[0], 10);
+        let start = parseInt(array[1]);
 
         //if no end present, sebd total size of file
         //Total size is total-1 due to start byte being 0
         //stat size returns the size (from fs.statSync)
-        let end = array[1]? parseInt(array[1],10) : stats.size - 1;
+        let end = parseInt(array[2]);
+
+        /**
+         * Begin the black magic that is partial content header generation
+         */
+        if(!isNaN(start) && isNaN(end)) {
+            end = stats.size-1;
+        }
+
+        else if(isNaN(start) && !isNaN(end)) {
+            start = stats.size - end;
+            end = stats.size - 1;
+        }
+
+        else {
+            start = isNaN(start)? 0 : start;
+            end = isNaN(end)? (stats.size-1) : end;
+        }
 
         //append headers
         request.res.appendHeader('Accept-Ranges', "bytes");
         request.res.appendHeader('Content-Range', `bytes ${start}-${end}/${stats.size}`);
-        request.res.appendHeader('Content-Length', String(stats.size));
+        request.res.appendHeader('Content-Length', String(start == end? 0 : (end - start + 1)));
         request.res.appendHeader('Cache-Control', 'no-cache'); //disable cache for partial responses
+        request.res.appendHeader('Connection', "keep-alive");
+        request.statusCode = 206;
 
         //serve content to stream
         //FIX: createStream uses internal stream which isnt compatible with readStreams, use writeableStream instead
         console.log(`partial: ${start}-${end}`);
-        createReadStream(path, {start: start, end: end}).pipe(request.streamTransformers[0]);
+
+        //temporary end - THIS WORKS????
+        //problem is in the transformer???
+        //what??????
+        request.res.writeHead(206);
+        createReadStream(path, {start: start, end: end}).pipe(request.res);
     }
 
     /**
      * Forward request
      */
-    next? next(request) : null;
+    //next? next(request) : null;
 }
 
 export default new HalogenModule(PartialContent, {isSource: false, isSync: false});
