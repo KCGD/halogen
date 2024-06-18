@@ -64,6 +64,8 @@ Partial content notes:
 
     Problem is in the transformer. 206 works when served directly from module but NOT when from end of pipeline
 
+    No difference in headers at all between transformed and direct. Still fails.
+
 Some things to still consider: strict SNI support, IPv6, better cypher suites
 Remember that cache needs to be cleaned of stale data regularly. Figure out expiration dates for files
 

@@ -30,12 +30,14 @@ function PartialContent(request:Request, next?:Next): void {
         /**
          * Range header not specified, specify entire file and set code as 200
          */
-        // request.res.appendHeader('Accept-Ranges', "bytes");
-        // request.res.appendHeader('Content-Range', `bytes ${0}-${stats.size-1}/${stats.size}`);
+        request.res.appendHeader('Accept-Ranges', "bytes");
+        request.res.appendHeader('Content-Range', `bytes ${0}-${stats.size-1}/${stats.size}`);
         request.res.appendHeader('Content-Length', String(stats.size));
         request.statusCode = 200;
 
         //start readstream of whole file
+        request.res.writeHead(200);
+        //createReadStream(path).pipe(request.res);
         createReadStream(path).pipe(request.streamTransformers[0]);
         console.log(`whole file read`);
 
@@ -91,6 +93,8 @@ function PartialContent(request:Request, next?:Next): void {
         //what??????
         request.res.writeHead(206);
         createReadStream(path, {start: start, end: end}).pipe(request.res);
+        //createReadStream(path, {start: start, end: end}).pipe(request.streamTransformers[0]);
+        //next? next(request) : null;
     }
 
     /**

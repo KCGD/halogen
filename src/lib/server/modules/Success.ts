@@ -12,7 +12,7 @@ function success(request:Request, next?:Next): void {
 
     //pipe end of transformer array to request
     console.log("writehead", request.statusCode);
-    request.res.writeHead(request.statusCode);
+    //request.res.writeHead(request.statusCode);
     request.streamTransformers[request.streamTransformers.length - 1].pipe(request.res);
 
 
