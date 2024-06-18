@@ -3,8 +3,22 @@ import { HalogenModule, Next } from "../halogenModule";
 
 
 function success(request:Request, next?:Next): void {
-    request.res.writeHead(200);
-    request.res.end(`serve: ${request.req.url}`);
+    //consolodate transformers
+    for(let i = 0; i < request.streamTransformers.length; i++) {
+        if(request.streamTransformers[i+1]) {
+            request.streamTransformers[i].pipe(request.streamTransformers[i+1]);
+        }
+    }
+
+    //pipe end of transformer array to request
+    console.log("writehead");
+    request.res.writeHead(206);
+    request.streamTransformers[request.streamTransformers.length - 1].pipe(request.res);
+
+
+    /**
+     * REQUEST FINISH
+     */
 }
 
 export default new HalogenModule(success, {isSource: false, isSync: false});

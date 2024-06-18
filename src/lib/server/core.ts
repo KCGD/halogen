@@ -34,6 +34,7 @@ import MimeType from "./modules/MimeType";
 import Indexing from "./modules/Indexing";
 import ConvertURL from "./modules/ConvertURL";
 import DefaultPagePriority from "./modules/DefaultPagePriority";
+import PartialContent from "./modules/PartialContent";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -138,8 +139,6 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     //convert url out of url form
     ConvertURL.setNext(FileAccess);
 
-    //INDEX ASSUMPTION - given directory as request: look for default files (index.html, etc). If found append to path internally
-
     //LOCAL FILES
     FileAccess.setNext(HSTS);
 
@@ -153,7 +152,10 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     Indexing.setNext(DefaultPagePriority);
 
     //Default page
-    DefaultPagePriority.setNext(Success);
+    DefaultPagePriority.setNext(PartialContent);
+
+    //Partial content
+    PartialContent.setNext(Success);
 
     //root module run
     Http2Https.run(request);

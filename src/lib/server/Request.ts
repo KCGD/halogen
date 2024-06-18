@@ -2,6 +2,8 @@ import { Http2ServerRequest, Http2ServerResponse } from "http2";
 import { Stream } from "stream";
 import { Server } from "../config2/halogenConfig";
 import { SiteConfig } from "../config2/siteConfig";
+import { StreamTransformer } from "../streamTransform/streamTransform";
+import start from "./transformers/start";
 
 type Range = {
     start:number;
@@ -15,6 +17,7 @@ export class Request {
     range: Range;
     site: SiteConfig | undefined;
     streams: {[key:string]: Stream};
+    streamTransformers: StreamTransformer[];
     statusCode:number;
 
     constructor(request:Http2ServerRequest, response: Http2ServerResponse, srv:Server) {
@@ -22,6 +25,7 @@ export class Request {
         this.res = response;
         this.server = srv;
         this.streams = {};
+        this.streamTransformers = [] as StreamTransformer[];
         this.statusCode = 0;
         this.range = {
             start:0,
@@ -30,6 +34,9 @@ export class Request {
 
         //initialize default stream
         this.streams["main"] = new Stream();
+
+        //initialize default transformer
+        this.streamTransformers.push(start);
     }
 
     //create stream

@@ -32,8 +32,12 @@ function PartialContent(request:Request, next?:Next): void {
          */
         request.res.appendHeader('Accept-Ranges', "bytes");
         request.res.appendHeader('Content-Range', `bytes ${0}-${stats.size-1}/${stats.size}`);
-        request.res.appendHeader('Content-Length', String(CHUNK_SIZE));
+        request.res.appendHeader('Content-Length', String(stats.size));
         request.statusCode = 200;
+
+        //start readstream of whole file
+        createReadStream(path).pipe(request.streamTransformers[0]);
+        console.log(`whole file read`);
     } else {
         /**
          * Range present. Parse and set code as 206
@@ -53,13 +57,19 @@ function PartialContent(request:Request, next?:Next): void {
         //append headers
         request.res.appendHeader('Accept-Ranges', "bytes");
         request.res.appendHeader('Content-Range', `bytes ${start}-${end}/${stats.size}`);
-        request.res.appendHeader('Content-Length', String(CHUNK_SIZE));
+        request.res.appendHeader('Content-Length', String(stats.size));
         request.res.appendHeader('Cache-Control', 'no-cache'); //disable cache for partial responses
 
         //serve content to stream
         //FIX: createStream uses internal stream which isnt compatible with readStreams, use writeableStream instead
-        //createReadStream(path, {start: start, end: end}).pipe(out);
+        console.log(`partial: ${start}-${end}`);
+        createReadStream(path, {start: start, end: end}).pipe(request.streamTransformers[0]);
     }
+
+    /**
+     * Forward request
+     */
+    next? next(request) : null;
 }
 
 export default new HalogenModule(PartialContent, {isSource: false, isSync: false});

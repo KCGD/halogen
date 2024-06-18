@@ -56,6 +56,12 @@ Each "module" has an input (the request), and can either:
     [EASY] GZip compression
     [DEFER] [HARD] Cache population (determine if data is appropriate for caching, and if so, add to cache)
 
+Partial content notes:
+    To NO ONE'S supprise, partial content is causing problems.
+    Sometimes it works, sometimes it doenst.
+    Weird issue where browser will just make the same request over and over, need to figure out why
+    Consider pulling legacy 206 function from old server. It works perfectly.
+
 Some things to still consider: strict SNI support, IPv6, better cypher suites
 Remember that cache needs to be cleaned of stale data regularly. Figure out expiration dates for files
 
