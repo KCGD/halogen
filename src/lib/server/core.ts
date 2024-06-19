@@ -35,6 +35,7 @@ import Indexing from "./modules/Indexing";
 import ConvertURL from "./modules/ConvertURL";
 import DefaultPagePriority from "./modules/DefaultPagePriority";
 import PartialContent from "./modules/PartialContent";
+import { WsProxy } from "./wsProxy";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -104,9 +105,13 @@ export function CreateHalogenServer(targetServer:string): void {
 
 
     //initialize the server
-    ServerCreator(serverSettings, (req, res) => {
+    const HTTP_SERVER = ServerCreator(serverSettings, (req, res) => {
         HttpRequestHandler(req, res, Server);
     }).listen(Server.workerport);
+
+
+    //set up websocket forwarding
+    WsProxy(HTTP_SERVER, Server);
 }
 
 

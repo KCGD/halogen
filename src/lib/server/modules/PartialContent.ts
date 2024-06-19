@@ -37,12 +37,12 @@ function PartialContent(request:Request, next?:Next): void {
 
         //start readstream of whole file
         request.res.writeHead(200);
-        //createReadStream(path).pipe(request.res);
-        createReadStream(path).pipe(request.streamTransformers[0]);
+        createReadStream(path).pipe(request.res);
+        //createReadStream(path).pipe(request.streamTransformers[0]);
         console.log(`whole file read`);
 
         //temporary end
-        next? next(request) : null;
+        //next? next(request) : null;
     } else {
         /**
          * Range present. Parse and set code as 206

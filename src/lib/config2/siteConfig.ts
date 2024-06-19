@@ -8,10 +8,11 @@ export type SiteConfig = {
     root:string;
     default:string;
     forwards: SiteForward;
+    forwards_ws: SiteForward;
     AllowIndexing: string[];
 }
 
-/* Site Forwards */
+/* Site (and websocket) Forwards */
 export type SiteForward = { [key: string]: string; }
 
 export function ValidateSiteConfig(config:any): SiteConfig {
@@ -32,14 +33,18 @@ export function ValidateSiteConfig(config:any): SiteConfig {
             case "AllowIndexing":
                 obj[prop] = propvalue;
             break;
-            
-            //capture sites by hostname (split by "," or ", ")
-            // case "hostnames": {
-            //     obj[prop] = propvalue.replace(/ /g, "").split(",");
-            // } break;
 
             //forwards
             case "forwards": {
+                let forwards = Object.keys(propvalue);
+                obj[prop] = {};
+                for(let ii = 0; ii < forwards.length; ii++) {
+                    obj[prop][forwards[ii]] = propvalue[forwards[ii]];
+                }
+            } break;
+
+            //websocket forwards
+            case "forwards_ws": {
                 let forwards = Object.keys(propvalue);
                 obj[prop] = {};
                 for(let ii = 0; ii < forwards.length; ii++) {
