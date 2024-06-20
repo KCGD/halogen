@@ -39,7 +39,7 @@ function PartialContent(request:Request, next?:Next): void {
         request.res.writeHead(200);
         createReadStream(path).pipe(request.res);
         //createReadStream(path).pipe(request.streamTransformers[0]);
-        console.log(`whole file read`);
+        //console.log(`whole file read`);
 
         //temporary end
         //next? next(request) : null;
@@ -89,7 +89,7 @@ function PartialContent(request:Request, next?:Next): void {
 
         //serve content to stream
         //FIX: createStream uses internal stream which isnt compatible with readStreams, use writeableStream instead
-        console.log(`partial: ${start}-${end}`);
+        //console.log(`partial: ${start}-${end}`);
 
         //temporary end - THIS WORKS????
         //problem is in the transformer???
