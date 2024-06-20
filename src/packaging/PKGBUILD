@@ -1,6 +1,6 @@
 pkgname=halogen
-pkgver=0.0.2
-pkgrel=4
+pkgver=0.0.3
+pkgrel=0
 pkgdesc="Halogen web server"
 arch=('x86_64' 'arm64' 'aarch64')
 license=('GPLv2')
