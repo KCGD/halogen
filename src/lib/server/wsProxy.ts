@@ -1,6 +1,6 @@
 import { Http2SecureServer, Http2Server } from "http2";
 import { Server } from "../config2/halogenConfig";
-import { WebSocketServer } from 'ws';
+import { MessageEvent, WebSocket, WebSocketServer } from 'ws';
 import { SiteConfig } from "../config2/siteConfig";
 import { hostnameMap } from "./core";
 import { join, normalize, relative, sep } from "path";
@@ -16,37 +16,74 @@ export function WsProxy(HttpServer:Http2SecureServer | Http2Server, Server:Serve
      * Handle http1.1 (upgrade) to ws
      */
     HttpServer.on('upgrade', (req, socket, head): void => {
+        console.log("upgrade");
         wss.handleUpgrade(req, socket, head, (ws): void => {
             wss.emit("connection", ws, req);
 
-            if(!req.headers[":authority"] || !hostnameMap[req.headers[':authority']]) {
+            if(!req.headers["host"] || !hostnameMap[req.headers["host"]]) {
+                console.log("dont forward ws", req.headers["host"], hostnameMap[req.headers["host"]]);
+                console.log(req.headers);
                 ws.close();
             } else {
-                let site:SiteConfig = hostnameMap[req.headers[':authority']];
-                let fwds:string[] = Object.keys(site.forwards);
+                console.log("try forward");
+                console.log(req.headers);
+                let site:SiteConfig = hostnameMap[req.headers["host"]];
+                let fwds:string[] = Object.keys(site.forwards_ws);
                 let doingFwd:boolean = false;
 
                 for(let i = 0; i < fwds.length; i++) {
-                    if(normalize(req.url).startsWith(normalize(fwds[i])) && !doingFwd) {
+                    console.log(`${normalize(req.url)} starts ${normalize(fwds[i])}: ${normalize(req.url).startsWith(normalize(fwds[i]))}`);
+                    if((normalize(req.url).startsWith(normalize(fwds[i])) || fwds[i] == '*') && !doingFwd) {
                         //forward match found
                         //url is registered to have a forward.
                         doingFwd = true;
-                        let fwdUrl = new URL(site.forwards[fwds[i]]);
+                        let fwdUrl = new URL(site.forwards_ws[fwds[i]]);
     
                         //modify url header relative to api path
                         req.url = join(sep, relative(fwds[i], req.url));
-    
-                        //apply the proxy
-                        // proxy.web(request.req, request.res, ({
-                        //     "hostname": fwdUrl.hostname,
-                        //     "port": parseInt(fwdUrl.port)
-                        // }))
-                        proxy.ws(req, socket, head, {
-                            hostname: fwdUrl.hostname,
-                            port:parseInt(fwdUrl.port)
-                        })
 
-                        req
+                        console.log("forward ws");
+                        console.log(`fwd to: ${site.forwards_ws[fwds[i]]}`);
+
+                        let messageBacklog:MessageEvent[] = [] as MessageEvent[];
+
+                        let proxy = new WebSocket(site.forwards_ws[fwds[i]]);
+                        proxy.onopen = function() {
+                            console.log("proxy connected");
+                            /**
+                             * forward
+                             */
+
+                            //flush message backlog to proxy
+                            for(let ii = 0; ii < messageBacklog.length; ii++) {
+                                proxy.send(messageBacklog[ii].data);
+                            }
+
+                            ws.onmessage = function(message) {
+                                console.log(`to proxy: ${message.data}`);
+                                proxy.send(message.data);
+                            }
+                            ws.onclose = function() {
+                                proxy.close();
+                            }
+    
+                            proxy.onmessage = function(message) {
+                                console.log(`to client: ${message.data}`);
+                                ws.send(message.data);
+                            }
+                            proxy.onclose = function() {
+                                ws.close();
+                            }
+                        }
+
+                        /**
+                         * Proxy socket can take time to connect, which causes error if message is sent immidiately
+                         * ws onmessage is redefined when proxy is connected. Before that event, messages go here.
+                         * Store in message backlog till proxy is connected
+                         */
+                        ws.onmessage = function(message) {
+                            messageBacklog.push(message);
+                        }
                     }
                 }
             }
