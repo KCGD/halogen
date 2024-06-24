@@ -63,16 +63,26 @@ export function WsProxy(HttpServer:Http2SecureServer | Http2Server, Server:Serve
                                 console.log(`to proxy: ${message.data}`);
                                 proxy.send(message.data);
                             }
-                            ws.onclose = function() {
-                                proxy.close();
-                            }
-    
+
                             proxy.onmessage = function(message) {
                                 console.log(`to client: ${message.data}`);
                                 ws.send(message.data);
                             }
+
+                            //handle websocket closing
+                            ws.onclose = function() {
+                                proxy.close();
+                            }
                             proxy.onclose = function() {
                                 ws.close();
+                            }
+
+                            //handle errors
+                            ws.onerror = function(event) {
+                                proxy.close(1);
+                            }
+                            proxy.onerror = function(e) {
+                                ws.close(1);
                             }
                         }
 
