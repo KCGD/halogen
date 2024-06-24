@@ -66,6 +66,8 @@ Partial content notes:
 
     No difference in headers at all between transformed and direct. Still fails.
 
+    Problem was the transformer. Removing it makes all requests work!
+
 Some things to still consider: strict SNI support, IPv6, better cypher suites
 Remember that cache needs to be cleaned of stale data regularly. Figure out expiration dates for files
 
@@ -73,8 +75,7 @@ Remember that cache needs to be cleaned of stale data regularly. Figure out expi
 there's a weird problem with process.on events. They cause the workers to crash (process.on is not a function. handle later as standard process quitting works)
 
 Current issue:
-    IPC sometimes joins messages from the same worker if they come too fast leading to parse failure
-    Continue building pipeline
+    Move edconfig to it's own module cause it clutters main
 
 Halogen module framework:
     Parameters are: [Request, callback(Request)]
