@@ -29,6 +29,7 @@ export type processArgs = {
     debug:boolean;
     action: "start" | "mksite" | "edconfig" | "testparse";
     targetSite: string | undefined;
+    targetServer: string | undefined;
 }
 //define object for process arguments
 export var ProcessArgs:processArgs = {
@@ -36,7 +37,8 @@ export var ProcessArgs:processArgs = {
     "printLicense":false,
     "debug":true,
     action: "start",
-    targetSite: undefined
+    targetSite: undefined,
+    targetServer: undefined
 }
 
 //export routes
@@ -87,8 +89,9 @@ for(let i = 0; i < process.argv.length; i++) {
         case "mksite":
         case "edconfig": {
             ProcessArgs.action = process.argv[i] as "start" | "mksite" | "edconfig";
-            if(process.argv[i+1]) {
-                ProcessArgs.targetSite = process.argv[i+1];
+            if(process.argv[i+1] && process.argv[i+2]) {
+                ProcessArgs.targetServer = process.argv[i+1];
+                ProcessArgs.targetSite = process.argv[i+2];
             }
         } break;
     }
@@ -154,21 +157,55 @@ function Main(): void {
 
         //resume after config created (due to async)
         function _afterConfigCreated() {
-            //edit config (moved out of switch incase fixing an error in the config)
-            //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
-            if(ProcessArgs.action === "edconfig") {
-                if(!ProcessArgs.targetSite) {
-                    EditFile(ConfigPath);
-                    process.exit(0);
-                } else {
-                    //WIP: Per-server / site config editing (EASY)
-                    Log(`E`, false, `WIP: Per-site configuration`);
-                }
-            }
-
             //load halogen config
             Log(`I`, true, `Load configuration from "${ConfigPath}"`);
             Config = ValidateConfig(parseSync(ConfigPath));
+
+            //edit config (moved out of switch incase fixing an error in the config)
+            //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
+            if(ProcessArgs.action === "edconfig") {
+                if(!ProcessArgs.targetSite && !ProcessArgs.targetServer) {
+                    EditFile(ConfigPath);
+                    process.exit(0);
+                } else {
+                    /**
+                     * make sure target site and server are defined
+                     */
+                    if(!ProcessArgs.targetServer || !ProcessArgs.targetSite) {
+                        Log(`E`, false, `Missing parameter for edconfig. Use edconfig <server> <site>`);
+                        process.exit(1);
+                    } else {
+                        /**
+                         * Make sure server exists
+                         */
+                        if(!Config.servers[ProcessArgs.targetServer]) {
+                            Log(`E`, false, `No server defined with name "${ProcessArgs.targetServer}"`);
+                            process.exit(1);
+                        } else {
+                            /**
+                             * Make sure server has a root
+                             */
+                            if(Config.servers[ProcessArgs.targetServer].root === "none") {
+                                Log(`E`, false, `Server "${ProcessArgs.targetServer}" has no root path`);
+                                process.exit(1);
+                            } else {
+                                /**
+                                 * Make sure site config exists
+                                 */
+                                if(!fs.existsSync(path.join(Config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite))) {
+                                    Log(`E`, false, `Site "${ProcessArgs.targetSite}" does not exist in server "${ProcessArgs.targetServer}"`);
+                                    process.exit(1);
+                                } else {
+                                    /**
+                                     * Site can be edited
+                                     */
+                                    EditFile(path.join(Config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite, "site.conf"));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             //perform webroot setup for each server in config
             let servers = Object.keys(Config.servers);
