@@ -18,6 +18,7 @@ import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/conf
 import { AccessLog, ServerLog } from './lib/workers/workerlogopts';
 import { CreateHalogenServer } from './lib/server/core';
 import { Async } from './lib/async/async';
+import { EditConfig } from './lib/EditConfig';
 
 //rom import
 export const rom = require('./rom.js');
@@ -168,42 +169,7 @@ function Main(): void {
                     EditFile(ConfigPath);
                     process.exit(0);
                 } else {
-                    /**
-                     * make sure target site and server are defined
-                     */
-                    if(!ProcessArgs.targetServer || !ProcessArgs.targetSite) {
-                        Log(`E`, false, `Missing parameter for edconfig. Use edconfig <server> <site>`);
-                        process.exit(1);
-                    } else {
-                        /**
-                         * Make sure server exists
-                         */
-                        if(!Config.servers[ProcessArgs.targetServer]) {
-                            Log(`E`, false, `No server defined with name "${ProcessArgs.targetServer}"`);
-                            process.exit(1);
-                        } else {
-                            /**
-                             * Make sure server has a root
-                             */
-                            if(Config.servers[ProcessArgs.targetServer].root === "none") {
-                                Log(`E`, false, `Server "${ProcessArgs.targetServer}" has no root path`);
-                                process.exit(1);
-                            } else {
-                                /**
-                                 * Make sure site config exists
-                                 */
-                                if(!fs.existsSync(path.join(Config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite))) {
-                                    Log(`E`, false, `Site "${ProcessArgs.targetSite}" does not exist in server "${ProcessArgs.targetServer}"`);
-                                    process.exit(1);
-                                } else {
-                                    /**
-                                     * Site can be edited
-                                     */
-                                    EditFile(path.join(Config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite, "site.conf"));
-                                }
-                            }
-                        }
-                    }
+                    EditConfig(Config, ProcessArgs);
                 }
             }
 
