@@ -19,13 +19,13 @@ function ValidateUrl(request:Request, next?:Next): void {
         request.res.writeHead(400);
         request.res.end("400 - Bad request (Malformed URL 1)");
     } else {
-        let url = `${headers[":scheme"]}://${headers[":authority"]}${headers[":path"]}`;
+        let url = `${headers[":scheme"]}://${headers[":authority"]}${encodeURI(headers[":path"])}`;
         let valid:boolean = validator.isURL(url, {
             "protocols": ["http", "https", "ws", "wss", "ftp"],
             "require_protocol": true,
             "require_valid_protocol": true,
             "require_host": true,
-            "allow_query_components": true
+            "allow_query_components": true,
         })
         if(! valid) {
             request.res.writeHead(400);
