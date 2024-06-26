@@ -75,6 +75,7 @@ Remember that cache needs to be cleaned of stale data regularly. Figure out expi
 there's a weird problem with process.on events. They cause the workers to crash (process.on is not a function. handle later as standard process quitting works)
 
 Current issue:
+    Accessing directories with spaces (mostly from indexing) results in malformed url 2. Somethings off with url handling
     Move edconfig to it's own module cause it clutters main
 
 Halogen module framework:
