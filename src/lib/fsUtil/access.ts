@@ -61,10 +61,6 @@ export function WebrootSetup(server:Server, callback:Function): void {
         mkdirSync(join(server.root, "ssl"));
         mkdirSync(join(server.root, "log"));
         mkdirSync(join(server.root, "www"));
-        //default site
-        mkdirSync(join(server.root, "www", "default"));
-        mkdirSync(join(server.root, "www", "default", "root"));
-        mkdirSync(join(server.root, "www", "default", "root", "shared"));
 
         //setup sync for the async copyFile events
         let sync = new Async();
@@ -73,16 +69,38 @@ export function WebrootSetup(server:Server, callback:Function): void {
         sync.add(rom.copyFile("src/assets/dummyssl/dummy-cert.crt", join(server.root, "ssl", "dummy-cert.crt"), () => {sync.resolve()}));
         sync.add(rom.copyFile("src/assets/dummyssl/dummy-key.key", join(server.root, "ssl", "dummy-key.key"), () => {sync.resolve()}));
         sync.add(rom.copyFile("src/assets/dummyssl/dummy-ca.pem", join(server.root, "ssl", "dummy-ca.pem"), () => {sync.resolve()}));
-
-        //setup default site
-        sync.add(rom.copyFile("src/assets/defaults/www/default.conf", join(server.root, "www", "default", "site.conf"), () => {sync.resolve()}));
-        sync.add(rom.copyFile("src/defaults/www/root/index.html", join(server.root, "www", "default", "root", "index.html"), () => {sync.resolve()}));
         
         sync.setCallback(function() {
-            callback(true);
+            //create default site
+            SiteSetup(server, "default", (res:boolean) => {
+                callback(res);
+            });
         })
     } else {
         Log(`E`, false, `Could not create server in "${server.root}" (Permission denied)`);
+        callback(false);
+    }
+}
+
+
+export function SiteSetup(server:Server, name:string, callback:Function): void {
+    if(Contains(GetPerms(FindClosestParent(server.root)), ['r', 'w'])) {
+        let sync = new Async();
+
+        //default site
+        mkdirSync(join(server.root, "www", name));
+        mkdirSync(join(server.root, "www", name, "root"));
+        mkdirSync(join(server.root, "www", name, "root", "shared"));
+
+        //setup default site
+        sync.add(rom.copyFile("src/assets/defaults/www/default.conf", join(server.root, "www", name, "site.conf"), () => {sync.resolve();}));
+        sync.add(rom.copyFile("src/defaults/www/root/index.html", join(server.root, "www", name, "root", "index.html"), () => {sync.resolve()}));
+
+        sync.setCallback(() => {
+            callback(true);
+        })
+    } else {
+        Log(`E`, false, `Could not create site in "${server.root}" (Permission denied)`);
         callback(false);
     }
 }

@@ -75,6 +75,10 @@ Remember that cache needs to be cleaned of stale data regularly. Figure out expi
 there's a weird problem with process.on events. They cause the workers to crash (process.on is not a function. handle later as standard process quitting works)
 
 Current issue:
+    Cypher suites: https://nodejs.org/api/tls.html#modifying-the-default-tls-cipher-suite
+    list sites
+    list servers
+    helpdoc
 
 Halogen module framework:
     Parameters are: [Request, callback(Request)]

@@ -19,6 +19,7 @@ import { AccessLog, ServerLog } from './lib/workers/workerlogopts';
 import { CreateHalogenServer } from './lib/server/core';
 import { Async } from './lib/async/async';
 import { EditConfig } from './lib/EditConfig';
+import { Mksite } from './lib/mksite';
 
 //rom import
 export const rom = require('./rom.js');
@@ -31,6 +32,7 @@ export type processArgs = {
     action: "start" | "mksite" | "edconfig" | "testparse";
     targetSite: string | undefined;
     targetServer: string | undefined;
+    skipEdit: boolean;
 }
 //define object for process arguments
 export var ProcessArgs:processArgs = {
@@ -39,7 +41,8 @@ export var ProcessArgs:processArgs = {
     "debug":true,
     action: "start",
     targetSite: undefined,
-    targetServer: undefined
+    targetServer: undefined,
+    skipEdit: false
 }
 
 //export routes
@@ -73,6 +76,14 @@ for(let i = 0; i < process.argv.length; i++) {
 
         case "--license": {
             ProcessArgs.printLicense = true;
+        } break;
+
+        /**
+         * Skip edit flag
+         * used in mksite
+         */
+        case "--noedit": {
+            ProcessArgs.skipEdit = true;
         } break;
 
         case "testparse": {
@@ -229,9 +240,11 @@ function Main(): void {
                     }
                 } break;
 
-                //create a new site
+                /**
+                 * Create a new site (in specified server root (www))
+                 */
                 case "mksite": {
-
+                    Mksite(Config);
                 } break;
             }
         }    
