@@ -1,9 +1,9 @@
 import { join } from "path";
-import { ProcessArgs, processArgs } from "../main";
-import { HalogenConfig } from "./config2/halogenConfig";
-import { Log } from "./util/debug";
-import { EditFile } from "./config2/configUtils";
 import { existsSync } from "fs";
+import { HalogenConfig } from "../config2/halogenConfig";
+import { ProcessArgs, processArgs } from "../../main";
+import { Log } from "./debug";
+import { EditFile } from "../config2/configUtils";
 
 
 export function EditConfig(config:HalogenConfig, args:processArgs): void {
