@@ -18,8 +18,8 @@ import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/conf
 import { AccessLog, ServerLog } from './lib/workers/workerlogopts';
 import { CreateHalogenServer } from './lib/server/core';
 import { Async } from './lib/async/async';
-import { EditConfig } from './lib/EditConfig';
-import { Mksite } from './lib/mksite';
+import { EditConfig } from './lib/util/EditConfig';
+import { Mksite } from './lib/util/site';
 
 //rom import
 export const rom = require('./rom.js');

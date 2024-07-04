@@ -1,12 +1,12 @@
 import { existsSync, statSync } from "fs";
-import { Config, ProcessArgs, processArgs } from "../main";
-import { HalogenConfig } from "./config2/halogenConfig";
-import { Log } from "./util/debug";
+import { Config, ProcessArgs, processArgs } from "../../main";
+import { HalogenConfig } from "../config2/halogenConfig";
+import { Log } from "./debug";
 import { join } from "path";
-import { SiteSetup } from "./fsUtil/access";
-import { EditFile } from "./config2/configUtils";
+import { SiteSetup } from "../fsUtil/access";
+import { EditFile } from "../config2/configUtils";
 import { EditConfig } from "./EditConfig";
-import { Spinlock } from "./util/spinlock";
+import { Spinlock } from "./spinlock";
 
 
 export function Mksite(config:HalogenConfig): void {
@@ -57,6 +57,38 @@ export function Mksite(config:HalogenConfig): void {
                         Log(`I`, false, `Created site "${ProcessArgs.targetSite}" in "${ProcessArgs.targetServer}"`);
                     });
                 }
+            }
+        }
+    }
+}
+
+
+/**
+ * List sites per server
+ */
+export function ListSites(config:HalogenConfig): void {
+        /**
+     * make sure target site and server are defined
+     */
+    if(!ProcessArgs.targetServer) {
+        Log(`E`, false, `Missing parameter for site list. Use mksite <server> <site name>`);
+        process.exit(1);
+    } else {
+        /**
+         * Make sure server exists
+         */
+        if(!config.servers[ProcessArgs.targetServer]) {
+            Log(`E`, false, `No server defined with name "${ProcessArgs.targetServer}"`);
+            process.exit(1);
+        } else {
+            /**
+             * Make sure server has a root
+             */
+            if(config.servers[ProcessArgs.targetServer].root === "none") {
+                Log(`E`, false, `Server "${ProcessArgs.targetServer}" has no root path`);
+                process.exit(1);
+            } else {
+
             }
         }
     }
