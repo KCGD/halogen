@@ -33,6 +33,7 @@ export type processArgs = {
     targetSite: string | undefined;
     targetServer: string | undefined;
     skipEdit: boolean;
+    printVer: boolean;
 }
 //define object for process arguments
 export var ProcessArgs:processArgs = {
@@ -42,7 +43,8 @@ export var ProcessArgs:processArgs = {
     action: "start",
     targetSite: undefined,
     targetServer: undefined,
-    skipEdit: false
+    skipEdit: false,
+    printVer: false
 }
 
 //export routes
@@ -76,6 +78,10 @@ for(let i = 0; i < process.argv.length; i++) {
 
         case "--license": {
             ProcessArgs.printLicense = true;
+        } break;
+
+        case "--version": {
+            ProcessArgs.printVer = true;
         } break;
 
         /**
@@ -113,7 +119,7 @@ for(let i = 0; i < process.argv.length; i++) {
 //main function
 Main();
 function Main(): void {
-    if(ProcessArgs.showHelpDoc && !cluster.isWorker) {
+    if(ProcessArgs.showHelpDoc && cluster.isPrimary) {
         rom.readFile("src/assets/helpdoc", (err:any, res:any) => {
             console.log(res.toString());
             process.exit(0);
@@ -123,9 +129,19 @@ function Main(): void {
     /**
      * Print license if --license flag passed
      */
-    if(ProcessArgs.printLicense && !cluster.isWorker) {
+    if(ProcessArgs.printLicense && cluster.isPrimary) {
         rom.readFile("LICENSE", (err:any, res:any) => {
             console.log(res.toString());
+            process.exit(0);
+        })
+    }
+
+    /**
+     * Print version
+     */
+    if(ProcessArgs.printVer && cluster.isPrimary) {
+        rom.readFile("src/assets/helpdoc", (err:any, file:Buffer) => {
+            console.log(file.toString().split("\n")[0]);
             process.exit(0);
         })
     }
