@@ -105,3 +105,7 @@ PACKAGING:
 
     Deb:
         https://ubuntuforums.org/showthread.php?t=910717
+
+Web proxy note:
+    It is redirecting client to destination (301) instead of proxying
+    Use incognito for accurate
