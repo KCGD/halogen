@@ -272,6 +272,9 @@ function platformAlias(platform) {
         case "win32": {
             return "win";
         } break;
+        case "auto": {
+            return os.platform();
+        } break;
         default:
             return platform;
     }
