@@ -1,7 +1,7 @@
 node_modules/
 Build/
 Dist/
-src/**/*.js
+src/.tsOut
 .vars
 .bin
 yarn.lock
