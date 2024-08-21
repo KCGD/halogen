@@ -32,7 +32,7 @@ export type logOpts = {
 }
 
 export function Log(type:LogType, debug:boolean, message:any, options:logOpts={}): void {
-    let _typeText:string = {"I":green("INFO"), "W":yellow("WARNING"), "E":red("ERROR")}[type];
+    let _typeText:string = {"I":green("I"), "W":yellow("W"), "E":red("E")}[type];
     let debugText:string = (debug && ProcessArgs.debug)? `(${yellow("DEBUG")})` : "";
     let workerText:string = (options.worker)? `[${cyanBright(`WORKER ${options.worker}`)}]` : "";
 
