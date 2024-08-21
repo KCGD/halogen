@@ -1,17 +1,9 @@
 {
-  "main": "src/bundle.js",
+  "main": "src/.tsOut/bundle.js",
   "output": "Build/executable.blob",
   "disableExperimentalSEAWarning": true,
   "useSnapshot": false,
   "useCodeCache": true,
   "assets": {
-    "src/assets/helpdoc": "/home/b/halogen/src/assets/helpdoc",
-    "src/assets/dummyssl/ssl note": "/home/b/halogen/src/assets/dummyssl/ssl note",
-    "src/assets/dummyssl/dummy-key.key": "/home/b/halogen/src/assets/dummyssl/dummy-key.key",
-    "src/assets/dummyssl/dummy-cert.crt": "/home/b/halogen/src/assets/dummyssl/dummy-cert.crt",
-    "src/assets/dummyssl/dummy-ca.pem": "/home/b/halogen/src/assets/dummyssl/dummy-ca.pem",
-    "src/assets/defaults/www/default.conf": "/home/b/halogen/src/assets/defaults/www/default.conf",
-    "src/assets/defaults/www/root/index.html": "/home/b/halogen/src/assets/defaults/www/root/index.html",
-    "src/assets/defaults/config/halogen.conf": "/home/b/halogen/src/assets/defaults/config/halogen.conf"
   }
 }

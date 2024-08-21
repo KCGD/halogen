@@ -6,14 +6,13 @@
   "scripts": {
     "start": "yarn run tsc && yarn run backpack-cli && echo \"--- START PROGRAM ---\" && node src/main",
     "build": "node scripts/build",
-    "build-all": "yarn build linux && yarn build darwin && yarn build win",
-    "clean": "find ./src -name \"*.js\" -type f | while read file; do rm -v \"$file\"; done; rm -v Build/executable.blob || true; rm -v src/bundle.js.LICENSE.txt || true; git checkout sea-config.json || true",
-    "package": "yarn install && yarn run build && yarn run clean",
+    "clean": "rm -rv src/.tsOut; rm -v Build/executable.blob || true; git checkout sea-config.json || true",
     "reset": "git clean -fdx && ./setup.sh --clean --build",
     "reinstall": "rm -rv ./node_modules && rm -v ./yarn.lock && yarn install",
     "pkg-arch": "./scripts/package_arch.sh",
     "pkg-debian": "./scripts/package_debian.sh",
-    "pkg-all": "yarn pkg-arch && yarn pkg-debian"
+    "pkg-all": "yarn pkg-arch && yarn pkg-debian",
+    "dev": "yarn run nodemon --watch src -e ts --exec \"node scripts/build linux --dev && sudo node src/.tsOut/main\""
   },
   "author": "",
   "license": "GPL-2.0-only",
@@ -25,6 +24,7 @@
     "@types/ws": "^8.5.10",
     "backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
     "cli-color": "^2.0.3",
+    "nodemon": "^3.1.4",
     "postject": "^1.0.0-alpha.6",
     "typescript": "^5.0.4",
     "webpack": "^5.90.1",

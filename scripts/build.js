@@ -111,11 +111,12 @@ if(!existsSync(NODE_EXECUTABLE_PATH)) {
 
 /**
  * Define build sequences for each platform
- * follow definition: {"command": [command], "name": [step name], failureAllowed: boolean}
+ * follow definition: {"command": [command], "name": [step name], failureAllowed: boolean, view: boolean}
  */
 const SEQUENCES = {
     "linux": [
-        {command: "mkdir -v Build", name: "mkdir", failureAllowed:true},
+        {command: "mkdir -v Build", name: "mkdir", failureAllowed: true},
+        {command: "mkdir -v src/.tsOut", name: "mkdir", failureAllowed: true},
         {command: "yarn run tsc --pretty", name: "tsc --pretty"},
         {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
         {command: "yarn run webpack", name: "webpack"},
@@ -124,25 +125,10 @@ const SEQUENCES = {
         {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"},
         {command: `cp "Build/${OUTPUT_EXECUTABLE_NAME}" "Build/${PACKAGE_NAME}"`, name: "cp final"}
     ],
-    "win": [
-        {command: "mkdir -v Build", name: "mkdir", failureAllowed:true},
-        {command: "yarn run tsc --pretty", name: "tsc tsc --pretty"},
-        {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
-        {command: "yarn run webpack", name: "webpack"},
-        {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
-        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}.exe`, name: "cp"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME}.exe NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"},
-        {command: `cp "Build/${OUTPUT_EXECUTABLE_NAME}" "Build/${PACKAGE_NAME}"`, name: "cp final"}
-    ],
-    "darwin": [
-        {command: "mkdir -v Build", name: "mkdir", failureAllowed:true},
-        {command: "yarn run tsc --pretty", name: "tsc tsc --pretty"},
-        {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
-        {command: "yarn run webpack", name: "webpack"},
-        {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
-        {command: `cp "${NODE_EXECUTABLE_PATH}" Build/${OUTPUT_EXECUTABLE_NAME}`, name: "cp"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2 --macho-segment-name NODE_SEA `, name: "postject"},
-        {command: `cp "Build/${OUTPUT_EXECUTABLE_NAME}" "Build/${PACKAGE_NAME}"`, name: "cp final"}
+    "linux-dev": [
+        {command: "mkdir -v src/.tsOut", name: "mkdir", failureAllowed: true},
+        {command: "yarn run tsc --pretty", name: "tsc --pretty"},
+        {command: "yarn run backpack-cli --use-sea --passthrough", name: "backpack-cli --use-sea --passthrough"},
     ],
 };
 
@@ -168,7 +154,7 @@ for(let i = 0; i < DEPS[PLATFORM].length; i++) {
 /**
  * Initialize the build sequence
  */
-build(SEQUENCES[PLATFORM]);
+build(SEQUENCES[PLATFORM + (process.argv.includes("--dev")? "-dev" : "")]);
 
 
 /**
