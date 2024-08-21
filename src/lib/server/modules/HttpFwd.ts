@@ -32,7 +32,6 @@ function HttpFwd(request:Request, next?:Next): void {
                     request.req.url = join(sep, relative(fwds[i], request.req.url));
 
                     //apply the proxy
-                    console.log("forward web");
                     proxy.web(request.req, request.res, ({
                         "hostname": fwdUrl.hostname,
                         "port": parseInt(fwdUrl.port),
