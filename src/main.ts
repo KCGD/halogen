@@ -164,16 +164,6 @@ function Main(): void {
         }
     //process is primary process
     } else {
-        //create temporary paths
-        if(fs.existsSync(Routes.tmp)) {
-            fs.rmSync(Routes.tmp, {'recursive':true});
-        }
-        if(fs.existsSync(Routes.ipc)) {
-            fs.rmSync(Routes.ipc, {'recursive':true});
-        }
-        fs.mkdirSync(Routes.tmp);
-        fs.mkdirSync(Routes.ipc);
-
         //create halogen config
         if(!ConfigFileExists()) {
             CreateConfig(() => {
@@ -199,6 +189,16 @@ function Main(): void {
                     EditConfig(Config, ProcessArgs);
                 }
             }
+
+            //create temporary paths
+            if(fs.existsSync(Routes.tmp)) {
+                fs.rmSync(Routes.tmp, {'recursive':true});
+            }
+            if(fs.existsSync(Routes.ipc)) {
+                fs.rmSync(Routes.ipc, {'recursive':true});
+            }
+            fs.mkdirSync(Routes.tmp);
+            fs.mkdirSync(Routes.ipc);
 
             //perform webroot setup for each server in config
             let servers = Object.keys(Config.servers);
