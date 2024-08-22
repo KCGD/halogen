@@ -11,7 +11,7 @@
     "pkg-arch": "./scripts/package_arch.sh",
     "pkg-debian": "./scripts/package_debian.sh",
     "pkg-all": "yarn pkg-arch && yarn pkg-debian",
-    "dev": "yarn run nodemon --watch src -e ts --exec \"node scripts/build auto --dev && yarn start:run\"",
+    "dev": "yarn run nodemon --watch src -e ts --exec \"yarn start\"",
     "start": "yarn build auto --dev && yarn start:run",
     "start:run": "sudo node src/.tsOut/main"
   },
