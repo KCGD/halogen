@@ -4,6 +4,7 @@ import { dirname, join } from "path";
 import { execSync } from "child_process";
 import { existsSync, mkdirSync, writeFileSync } from "fs";
 import { GetPerms, Contains, FindClosestParent } from "../fsUtil/access";
+import { suCommand } from "../util/suCommand";
 
 
 //export consts
@@ -40,7 +41,15 @@ export function EditFile(path:string): void {
     if(Contains(GetPerms(path), ['r', 'w'])) {
         execSync(`nano "${path}"`, {'stdio':"inherit"});
     } else {
-        Log(`E`, false, `Could not access "${path}" (Not permitted).`);
-        process.exit(1);
+        Log(`I`, false, `This action requires elevated permissions`);
+
+        try {
+            suCommand('halogen', process.argv.slice(2));
+            process.exit(0);
+        } catch (e) {
+            Log(`E`, false, `Encountered errors when running elevated command`);
+            console.log(e);
+            process.exit(1);
+        }
     }
 }
