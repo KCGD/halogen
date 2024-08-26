@@ -4,6 +4,7 @@ import { dirname, join } from "path";
 import { Server } from "../config2/halogenConfig";
 import { accessSync, constants, copyFileSync, existsSync, mkdirSync } from "fs";
 import { Async } from "../async/async";
+import { RequestRoot } from "../util/suCommand";
 
 
 //test rwx permissions, returns string array
@@ -77,8 +78,14 @@ export function WebrootSetup(server:Server, callback:Function): void {
             });
         })
     } else {
-        Log(`E`, false, `Could not create server in "${server.root}" (Permission denied)`);
-        callback(false);
+        Log(`I`, false, `This action requires elevated permissions`);
+        try {
+            RequestRoot();
+            process.exit(0);
+        } catch (e) {
+            Log(`E`, false, `Could not create server in "${server.root}" (Permission denied)`);
+            callback(false);
+        }
     }
 }
 
@@ -93,14 +100,22 @@ export function SiteSetup(server:Server, name:string, callback:Function): void {
         mkdirSync(join(server.root, "www", name, "root", "shared"));
 
         //setup default site
-        sync.add(rom.copyFile("src/assets/defaults/www/default.conf", join(server.root, "www", name, "site.conf"), () => {sync.resolve();}));
-        sync.add(rom.copyFile("src/defaults/www/root/index.html", join(server.root, "www", name, "root", "index.html"), () => {sync.resolve()}));
+        try {
+            rom.copyFileSync("src/assets/defaults/www/default.conf", join(server.root, "www", name, "site.conf"))
+            rom.copyFileSync("src/assets/defaults/www/root/index.html", join(server.root, "www", name, "root", "index.html"))
+        } catch (e) {
+            callback(false);
+        }
 
-        sync.setCallback(() => {
-            callback(true);
-        })
+        callback(true);
     } else {
-        Log(`E`, false, `Could not create site in "${server.root}" (Permission denied)`);
-        callback(false);
+        Log(`I`, false, `This action requires elevated permissions`);
+        try {
+            RequestRoot();
+            process.exit(0);
+        } catch (e) {
+            Log(`E`, false, `Could not create site in "${server.root}" (Permission denied)`);
+            callback(false);
+        }
     }
 }
