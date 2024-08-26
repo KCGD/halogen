@@ -41,20 +41,25 @@ export function Mksite(config:HalogenConfig): void {
                     /**
                      * Site can be created
                      */
-                    SiteSetup(config.servers[ProcessArgs.targetServer], ProcessArgs.targetSite, (res:boolean): void => {
-                        if(!ProcessArgs.skipEdit) {
-                            /**
-                             * ProcessArgs loses context in ts compiler in the SiteSetup callback
-                             * target[Site/Server] are verified earlier in this module
-                             */
-                            let waitTillFileEditable = new Spinlock(
-                                //@ts-ignore
-                                (): boolean => {return statSync(join(config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite, "site.conf")).size > 0},
-                                () => {EditConfig(Config, ProcessArgs)},
-                                200
-                            )
+                    SiteSetup(config.servers[ProcessArgs.targetServer], ProcessArgs.targetSite, (ok:boolean): void => {
+                        if(!ok) {
+                            Log(`E`, false, `Failed to create site "${ProcessArgs.targetSite}" in "${ProcessArgs.targetServer}"`);
+                            process.exit(1);
+                        } else {
+                            if(!ProcessArgs.skipEdit) {
+                                /**
+                                 * ProcessArgs loses context in ts compiler in the SiteSetup callback
+                                 * target[Site/Server] are verified earlier in this module
+                                 */
+                                let waitTillFileEditable = new Spinlock(
+                                    //@ts-ignore
+                                    (): boolean => {return statSync(join(config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite, "site.conf")).size > 0},
+                                    () => {EditConfig(Config, ProcessArgs)},
+                                    200
+                                )
+                            }
+                            Log(`I`, false, `Created site "${ProcessArgs.targetSite}" in "${ProcessArgs.targetServer}"`);
                         }
-                        Log(`I`, false, `Created site "${ProcessArgs.targetSite}" in "${ProcessArgs.targetServer}"`);
                     });
                 }
             }
