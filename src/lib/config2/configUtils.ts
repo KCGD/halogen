@@ -4,7 +4,7 @@ import { dirname, join } from "path";
 import { execSync } from "child_process";
 import { existsSync, mkdirSync, writeFileSync } from "fs";
 import { GetPerms, Contains, FindClosestParent } from "../fsUtil/access";
-import { suCommand } from "../util/suCommand";
+import { RequestRoot } from "../util/suCommand";
 
 
 //export consts
@@ -44,7 +44,7 @@ export function EditFile(path:string): void {
         Log(`I`, false, `This action requires elevated permissions`);
 
         try {
-            suCommand('halogen', process.argv.slice(2));
+            RequestRoot();
             process.exit(0);
         } catch (e) {
             Log(`E`, false, `Encountered errors when running elevated command`);
