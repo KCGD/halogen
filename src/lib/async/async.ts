@@ -22,7 +22,7 @@ export class Async {
         if(this.total === 0) {
             this.callback();
         } else if (this.total < 0) {
-            console.log("async resolved below zero. Make sure resolve is called only once per event");
+            throw "async resolved below zero. Make sure resolve is called only once per event";
         }
     }
 
