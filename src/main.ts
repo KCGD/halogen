@@ -190,16 +190,6 @@ function Main(): void {
                 }
             }
 
-            //create temporary paths
-            if(fs.existsSync(Routes.tmp)) {
-                fs.rmSync(Routes.tmp, {'recursive':true});
-            }
-            if(fs.existsSync(Routes.ipc)) {
-                fs.rmSync(Routes.ipc, {'recursive':true});
-            }
-            fs.mkdirSync(Routes.tmp);
-            fs.mkdirSync(Routes.ipc);
-
             //perform webroot setup for each server in config
             let servers = Object.keys(Config.servers);
             let sync = new Async();
@@ -238,6 +228,16 @@ function Main(): void {
                         Log(`I`, true, `[START UP]: Forwarding port ${thisServer.port} ==> ${thisServer.workerport}`);
                         ForwardPort(["TCP", "UDP"], parseInt(thisServer.port), parseInt(thisServer.workerport));
                     }
+
+                    //create temporary paths
+                    if(fs.existsSync(Routes.tmp)) {
+                        fs.rmSync(Routes.tmp, {'recursive':true});
+                    }
+                    if(fs.existsSync(Routes.ipc)) {
+                        fs.rmSync(Routes.ipc, {'recursive':true});
+                    }
+                    fs.mkdirSync(Routes.tmp);
+                    fs.mkdirSync(Routes.ipc);
 
                     //start up workers (pass target server through env in cluster fork method). use worker lib.
                     //worker thread picks up in cluster is primary check at start of main
