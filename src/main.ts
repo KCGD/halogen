@@ -24,6 +24,9 @@ import { Mksite } from './lib/util/site';
 //rom import
 export const rom = require('./rom.js');
 
+//source map support
+require('source-map-support').install();
+
 //define process args type
 export type processArgs = {
     showHelpDoc:boolean;
