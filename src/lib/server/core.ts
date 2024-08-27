@@ -69,14 +69,16 @@ export function CreateHalogenServer(targetServer:string): void {
             //for each site, register hostname --> site config relation
             let thisConfig:SiteConfig = ValidateSiteConfig(parseSync(join(Server.root, "www", sites[i], "site.conf")));
 
-            //iterate hostnames
-            for(let ii = 0; ii < thisConfig.hostnames.length; ii++) {
-                if(!hostnameMap[thisConfig.hostnames[ii]]) {
-                    hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
-                } else {
-                    //warn of redefenition of hostname
-                    Log(`W`, false, `Hostname ${thisConfig.hostnames[ii]} is defined multiple times. This will lead to unexpected behavior.`);
-                    hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
+            //iterate hostnames if site enabled
+            if(thisConfig.enabled === "true") {
+                for(let ii = 0; ii < thisConfig.hostnames.length; ii++) {
+                    if(!hostnameMap[thisConfig.hostnames[ii]]) {
+                        hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
+                    } else {
+                        //warn of redefenition of hostname
+                        Log(`W`, false, `Hostname ${thisConfig.hostnames[ii]} is defined multiple times. This will lead to unexpected behavior.`);
+                        hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
+                    }
                 }
             }
         }
