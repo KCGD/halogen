@@ -17,6 +17,7 @@ export type Halogencfg = {
 
 //server options
 export type Server = {
+    enabled: boolString;
     root:string | "none";
     port: numString;
     workerport: numString;
@@ -73,8 +74,8 @@ export type Http = {
     signature: string | undefined;
 }
 
-type boolString = "true" | "false";
-type numString = string;
+export type boolString = "true" | "false";
+export type numString = string;
 /* ------------- END TYPEDEFS -------------*/
 
 

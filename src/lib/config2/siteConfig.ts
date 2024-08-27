@@ -1,8 +1,10 @@
 import { Log } from "../util/debug";
+import { boolString } from "./halogenConfig";
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
 export type SiteConfig = {
     name:string;
+    enabled: boolString
     hostnames:string[];
     defaultPagePriority:string[];
     root:string;
@@ -26,6 +28,7 @@ export function ValidateSiteConfig(config:any): SiteConfig {
 
         switch(prop) {
             case "name":
+            case "enabled":
             case "hostnames":
             case "defaultPagePriority":
             case "root":
