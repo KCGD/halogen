@@ -101,8 +101,8 @@ export function SiteSetup(server:Server, name:string, callback:Function): void {
 
         //setup default site
         try {
-            rom.copyFileSync("src/assets/defaults/www/default.conf", join(server.root, "www", name, "site.conf"))
-            rom.copyFileSync("src/assets/defaults/www/root/index.html", join(server.root, "www", name, "root", "index.html"))
+            rom.copyFileSync("src/assets/defaults/www/default.conf", join(server.root, "www", name, "site.conf"));
+            rom.copyDirectorySync("src/assets/defaults/www/root/", join(server.root, "www", name, "root"));
         } catch (e) {
             callback(false);
         }
