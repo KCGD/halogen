@@ -27,27 +27,43 @@ export const rom = require('./rom.js');
 //source map support
 require('source-map-support').install();
 
+export enum Action {
+    Start = "start",
+    Mksite = "mksite",
+    Edconfig = "edconfig",
+    Query = "query"
+}
+
+export enum Query {
+    Server = "server",
+    Site = "site"
+}
+
 //define process args type
 export type processArgs = {
     showHelpDoc:boolean;
     printLicense:boolean;
     debug:boolean;
-    action: "start" | "mksite" | "edconfig" | "testparse";
+    action: Action;
     targetSite: string | undefined;
     targetServer: string | undefined;
     skipEdit: boolean;
     printVer: boolean;
+    queryType: Query;
+    query: string;
 }
 //define object for process arguments
 export var ProcessArgs:processArgs = {
     "showHelpDoc":false,
     "printLicense":false,
     "debug":true,
-    action: "start",
+    action: Action.Start,
     targetSite: undefined,
     targetServer: undefined,
     skipEdit: false,
-    printVer: false
+    printVer: false,
+    queryType: Query.Server,
+    query: "",
 }
 
 //export routes
@@ -109,12 +125,48 @@ for(let i = 0; i < process.argv.length; i++) {
         case "start":
         case "mksite":
         case "edconfig": {
-            ProcessArgs.action = process.argv[i] as "start" | "mksite" | "edconfig";
+            ProcessArgs.action = process.argv[i] as Action;
             if(process.argv[i+1] && process.argv[i+2]) {
                 ProcessArgs.targetServer = process.argv[i+1];
                 ProcessArgs.targetSite = process.argv[i+2];
             }
         } break;
+
+        //query
+        case "query": {
+            ProcessArgs.action = Action.Query;
+
+            /**
+             * Determine query type
+             */
+            if(process.argv[i+1]) {
+                switch(process.argv[i+1]) {
+                    case Query.Server: {
+                        ProcessArgs.queryType = Query.Server;
+                    } break;
+
+                    case Query.Site: {
+                        ProcessArgs.queryType = Query.Site;
+                    } break;
+
+                    default:
+                        Log(`E`, false, `Unknown query type "${process.argv[i+1]}"`);
+                        process.exit(1);
+                }
+            } else {
+                Log(`E`, false, `No query type provided`);
+                process.exit(1);
+            }
+
+            /**
+             * Determine query
+             */
+            if(!process.argv[i+2]) {
+                ProcessArgs.query = "all";
+            } else {
+                ProcessArgs.query = process.argv[i+2];
+            }
+        }
     }
 }
 
@@ -184,7 +236,7 @@ function Main(): void {
 
             //edit config (moved out of switch incase fixing an error in the config)
             //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
-            if(ProcessArgs.action === "edconfig") {
+            if(ProcessArgs.action === Action.Edconfig) {
                 if(!ProcessArgs.targetSite && !ProcessArgs.targetServer) {
                     EditFile(ConfigPath);
                     process.exit(0);
@@ -220,7 +272,7 @@ function Main(): void {
         function _action() {
             switch (ProcessArgs.action) {
                 //continue startup (this is the default)
-                case "start": {
+                case Action.Start: {
                     //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
                     let servers:string[] = Object.keys(Config.servers);
                     Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
@@ -264,8 +316,15 @@ function Main(): void {
                 /**
                  * Create a new site (in specified server root (www))
                  */
-                case "mksite": {
+                case Action.Mksite: {
                     Mksite(Config);
+                } break;
+
+                /**
+                 * Query
+                 */
+                case Action.Query: {
+                    //switch on query type (server or site), 
                 } break;
             }
         }    
