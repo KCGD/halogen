@@ -1,5 +1,5 @@
 Package: halogen
-Version: 0.0.6-3
+Version: 0.0.7
 Section: base
 Priority: optional
 Architecture: arm64
