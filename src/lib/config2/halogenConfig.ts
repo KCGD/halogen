@@ -51,6 +51,7 @@ type securityOpts = {
     TLS: Sec_TLS_opts | undefined;
     SSL: Sec_SSL_opts | undefined;
     "Strict-Transport-Security": string | undefined;
+    CYPHERSUITES: string[];
 }
 type Sec_TLS_opts = {
     "1.3": boolString;

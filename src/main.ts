@@ -112,7 +112,7 @@ for(let i = 0; i < process.argv.length; i++) {
         } break;
 
         case "testparse": {
-            console.log(ValidateConfig(parseSync(ConfigPath)));
+            console.log(JSON.stringify(ValidateConfig(parseSync(ConfigPath)), null, 2));
             process.exit(0);
         } break;
 
