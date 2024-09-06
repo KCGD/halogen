@@ -5,7 +5,7 @@
   "main": "src/main.js",
   "scripts": {
     "build": "node scripts/build",
-    "clean": "rm -rv src/.tsOut; rm -v Build/executable.blob || true; git checkout sea-config.json || true",
+    "clean": "rm -r src/.tsOut; rm Build/executable.blob || true; git checkout sea-config.json || true",
     "reset": "git clean -fdx && ./setup.sh --clean --build",
     "reinstall": "rm -rv ./node_modules && rm -v ./yarn.lock && yarn install",
     "pkg-arch": "./scripts/package_arch.sh",
