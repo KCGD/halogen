@@ -331,6 +331,11 @@ function Main(): void {
                  */
                 case Action.Query: {
                     //switch on query type (server or site), 
+                    switch(ProcessArgs.queryType) {
+                        case Query.Server: {
+                            
+                        } break;
+                    }
                 } break;
             }
         }    
