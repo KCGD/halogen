@@ -314,7 +314,8 @@ function Main(): void {
                         //spawn workers if enabled
                         if(thisServer.enabled === "true") {
                             Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
-                            CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i], 'NODE_OPTIONS':`--tls-cipher-list='${(cipherSuiteString)? cipherSuiteString : ""}'`}, {keepAlive:true, label:servers[i]});
+                            //ADD BACK WHEN WORKING ON CIPHER SUITES: 'NODE_OPTIONS':`--tls-cipher-list='${(cipherSuiteString)? cipherSuiteString : ""}'`
+                            CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
                         }
                     }
                 } break;
