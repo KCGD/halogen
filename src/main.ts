@@ -305,16 +305,9 @@ function Main(): void {
                             workeramt = cpus().length;
                         }
 
-                        //assemble tls suites string
-                        let cipherSuiteString:string | undefined;
-                        if(thisServer.security?.CIPHERSUITES) {
-                            //cipherSuiteString = `:${thisServer.security.CIPHERSUITES.join(":")}`;
-                        }
-
                         //spawn workers if enabled
                         if(thisServer.enabled === "true") {
                             Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
-                            //ADD BACK WHEN WORKING ON CIPHER SUITES: 'NODE_OPTIONS':`--tls-cipher-list='${(cipherSuiteString)? cipherSuiteString : ""}'`
                             CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
                         }
                     }

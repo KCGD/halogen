@@ -102,6 +102,8 @@ export function CreateHalogenServer(targetServer:string): void {
         cert: (Server.ssl && Server.ssl_config?.cert)? readFileSync(Server.ssl_config?.cert) : undefined,
         ca: (Server.ssl && Server.ssl_config?.ca)? readFileSync(Server.ssl_config?.ca) : undefined,
         allowHTTP1: (Server.allowHttp1 === "true"),
+        ciphers: (Server.security?.useCipherList && Server.security.ciphers) ? Server.security.ciphers.join(":") : undefined,
+        honorCipherOrder: (Server.security?.useCipherList && Server.security.ciphers) ? true : false,
         secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0
     }
 
