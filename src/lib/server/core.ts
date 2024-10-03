@@ -109,6 +109,10 @@ export function CreateHalogenServer(targetServer:string): void {
 
 
     //initialize the server
+    /**
+     * PROBLEM - FIXME
+     * ServerCreator no longer accepts serverSettings? recent change in http2 lib maybe. Prevents build.
+     */
     const HTTP_SERVER = ServerCreator(serverSettings, (req, res) => {
         HttpRequestHandler(req, res, Server);
     }).listen(Server.workerport);
