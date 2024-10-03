@@ -4,5 +4,4 @@ Dist/
 src/.tsOut
 .vars
 .bin
-yarn.lock
 package-lock.json
