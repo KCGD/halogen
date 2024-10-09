@@ -1,7 +1,6 @@
 <!DOCTYPE html>
     <head>
         <title>Halogen - It Works!</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
     </head>
 
     <style>
@@ -10,7 +9,7 @@
         }
 
         .background {
-            position: absolute;
+            position: fixed;
             z-index: 0;
             left:0;
             top:0;
@@ -65,6 +64,7 @@
             overflow: hidden;
             margin-top:5vh;
             min-height:50vh;
+            height:1000px;
         }
         .topsegmentColorbar {
             position: absolute;
@@ -86,6 +86,13 @@
             font-size: large;
             text-wrap:stable;
         }
+
+        pre {
+            background-color: white;
+            border-radius: 10px;
+            padding: 10px;
+            border: 1px solid gray;
+        }
     </style>
 
     <body>
@@ -96,17 +103,26 @@
                 <img class="halogenLogo" src="./logo.png" alt="logo">
             </div>
 
-            <div class="segment topSegment" style="background-color: rgb(232, 232, 232);">
+            <div class="segment topSegment" style="background-color: rgb(236, 236, 236);">
                 <div class="topsegmentColorbar"></div>
                 <div class="segment">
                     <div class="bodyText">
-                        <h2>It works!</h2>
-                        This is the default page used to test the functionality of Halogen after installation. If you are reading this page, it means that Halogen was installed correctly and is serving content. Before putting your HTTP server into use, please <b>replace this file</b>, as well as the <b>currently installed (dummy) SSL certificate.</b>
-                        <br>
-                        <br>
-                        If you are a normal user and do not know what this page is, this likely means the owner of this website has not yet configured the server or is performing maintenance. If this problem continues, please contact the owners of this site.
+<h1 id="itworks">It Works!</h1>
+<p>This is the default page used to test the functionality of Halogen after installation. If you are reading this page, it means that Halogen was installed correctly and is serving content. Before putting your HTTP server into use, please <strong>replace this file</strong>, as well as the <strong>currently installed (dummy) SSL certificate</strong>.</p>
+<p>If you are a normal user and do not know what this page is, this likely means the owner of this website has not yet configured the server or is performing maintenance. If this problem continues, please contact the owners of this site.</p>
+<h1 id="configuration">Configuration</h1>
+<p>The primary configuration for halogen is stored in<code>/etc/halogen/halogen.conf</code></p>
+<pre><code>objectName {
+    property        value
+}
+
+array [
+    item 1
+    item 2
+    etc
+]
+</code></pre>
                     </div>
                 </div>
             </div>
         </div>
-    </body>
