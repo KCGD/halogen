@@ -2,12 +2,9 @@
   "name": "halogen",
   "version": "0.0.7-2",
   "description": "",
-  "main": "src/main.js",
   "scripts": {
     "build": "node scripts/build",
     "clean": "rm -r src/.tsOut; rm Build/executable.blob || true; git checkout sea-config.json || true",
-    "reset": "git clean -fdx && ./setup.sh --clean --build",
-    "reinstall": "rm -rv ./node_modules && rm -v ./yarn.lock && yarn install",
     "pkg-arch": "./scripts/package_arch.sh",
     "pkg-debian": "./scripts/package_debian.sh",
     "pkg-all": "yarn pkg-arch && yarn pkg-debian",
@@ -32,16 +29,6 @@
     "webpack": "^5.90.1",
     "webpack-cli": "^5.1.4"
   },
-  "pkg": {
-    "outputPath": "./Build",
-    "targets": [
-      "linux"
-    ],
-    "assets": [
-      "./src/**/*"
-    ]
-  },
-  "bin": "./src/bundle.js",
   "dependencies": {
     "constants": "^0.0.2",
     "http2-proxy": "^5.0.53",
