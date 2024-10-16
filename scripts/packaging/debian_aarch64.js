@@ -7,5 +7,4 @@ Architecture: arm64
 Depends: ${package.depends}
 Maintainer: ${package.maintainer}
 Description: ${package.description}
- 
 `}

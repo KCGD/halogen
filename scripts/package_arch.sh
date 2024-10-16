@@ -47,6 +47,9 @@ function prepare() {
 
     #copy executable
     cp -v "./Build/$EXE_NAME" "./Dist/.tmp/$EXE_NAME";
+
+	#move control file
+	mv -v "./Dist/CONTROL" "./Dist/.tmp/PKGBUILD"
 }
 
 

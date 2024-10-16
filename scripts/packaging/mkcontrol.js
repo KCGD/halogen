@@ -7,6 +7,7 @@ const { readFileSync, existsSync, mkdirSync, writeFileSync } = require("fs");
 const { join } = require('path');
 const arch_any = require("./arch_any");
 const debian_aarch64 = require("./debian_aarch64");
+const debian_x86_64 = require("./debian_x86_64");
 
 /**
  *  name            halogen
@@ -30,6 +31,11 @@ Main();
 function Main() {
     let packageOptions = {};
     let pkg;
+
+    if(process.argv.length-2 < 1) {
+        console.error("missing control target (must be arch_any, debian-aarch64, debian-x86_64");
+        process.exit(1);
+    }
 
     //load package.json
     try {
@@ -59,5 +65,23 @@ function Main() {
 
     //output to Dist/CONTROL
     //TODO: HAS TO RUN THE APPROPRIATE CONVERTER FIRST
-    writeFileSync(join(process.cwd(), "Dist/CONTROL"), )
+    let converter;
+    switch(process.argv[2]) {
+        case "arch_any": {
+            converter = arch_any;
+        } break;
+
+        case "debian_aarch64": {
+            converter = debian_aarch64;
+        } break;
+
+        case "debian_x86_64": {
+            converter = debian_x86_64;
+        } break;
+
+        default:
+            console.error(`Unknown control target: ${process.argv[2]}`);
+            process.exit(1);
+    }
+    writeFileSync(join(process.cwd(), "Dist/CONTROL"), converter(packageOptions));
 }
