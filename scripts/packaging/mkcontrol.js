@@ -5,9 +5,9 @@
 
 const { readFileSync, existsSync, mkdirSync, writeFileSync } = require("fs");
 const { join } = require('path');
-const arch_any = require("./arch_any");
-const debian_aarch64 = require("./debian_aarch64");
-const debian_x86_64 = require("./debian_x86_64");
+const arch_any = require("./arch_any.template");
+const debian_aarch64 = require("./debian_aarch64.template");
+const debian_x86_64 = require("./debian_x86_64.template");
 
 /**
  *  name            halogen
