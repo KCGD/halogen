@@ -1,7 +1,9 @@
 module.exports = {
     //convert [x, y, z] to ['x' 'y' 'z']
     "delim_pkgbuild": (s) => {
-        return s.split(", ").map((i) => {return `'${i}'`}).join(" ")
+        return s.split(",")
+            .map((i) => {return i.trim()})
+            .map((i) => {return `'${i}'`}).join(" ")
     },
 
     //remove parenthesized versioning in package names.
