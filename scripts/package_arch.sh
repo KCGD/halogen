@@ -4,7 +4,7 @@
 set -e;
 
 #Constant names
-EXE_NAME="halogen"
+EXE_NAME="$1"
 PKG_EXT="*.pkg*"
 
 
