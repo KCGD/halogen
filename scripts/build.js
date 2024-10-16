@@ -2,6 +2,7 @@ const os = require('os');
 const { execSync, exec } = require('child_process');
 const { existsSync, unlinkSync, readFileSync } = require('fs');
 const { join, parse } = require('path');
+const buildsequencesTemplate = require('./buildsequences.template');
 
 /**
  * Defineable fields at initialization
@@ -116,24 +117,11 @@ if(!existsSync(NODE_EXECUTABLE_PATH)) {
  * Define build sequences for each platform
  * follow definition: {"command": [command], "name": [step name], failureAllowed: boolean, view: boolean}
  */
-const SEQUENCES = {
-    "linux": [
-        {command: "mkdir -v Build", name: "mkdir", failureAllowed: true},
-        {command: "mkdir -v src/.tsOut", name: "mkdir", failureAllowed: true},
-        {command: "yarn run tsc --pretty", name: "tsc --pretty"},
-        {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
-        {command: "yarn run webpack", name: "webpack"},
-        {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
-        {command: `cp "${NODE_EXECUTABLE_PATH}" "Build/${OUTPUT_EXECUTABLE_NAME}"`, name: "cp"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"},
-        {command: `cp "Build/${OUTPUT_EXECUTABLE_NAME}" "Build/${PACKAGE_NAME}"`, name: "cp final"}
-    ],
-    "linux-dev": [
-        {command: "mkdir -v src/.tsOut", name: "mkdir", failureAllowed: true},
-        {command: "yarn run tsc --pretty", name: "tsc --pretty"},
-        {command: "yarn run backpack-cli --use-sea --passthrough", name: "backpack-cli --use-sea --passthrough"},
-    ],
-};
+const SEQUENCES = buildsequencesTemplate({
+    NODE_EXECUTABLE_PATH,
+    OUTPUT_EXECUTABLE_NAME,
+    PACKAGE_NAME
+})
 
 
 /**
