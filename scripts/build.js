@@ -29,15 +29,18 @@ let OUTPUT_EXECUTABLE_NAME = null;
 let PACKAGE_NAME = null;
 let PLATFORM_ARCHIVE_EXTENSION = null;
 
+//load package.json
+let pkg;
+try {
+    pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json")));
+} catch (e) {
+    console.error(`Failed to read package.json from: ${join(process.cwd(), "package.json")}`);
+}
+
 /**
  * Define build dependencies
  */
-const DEPS = {
-    "linux": ["socat", "nano"],
-    "darwin": ["socat", "nano"],
-    "win": ["socat", "nano"]
-}
-
+const DEPS = pkg.packageOpts.builddepends.split(",").map((i) => {return i.trim()});
 
 /**
  * Validate arch
@@ -59,7 +62,7 @@ if(! (PLATFORM === "linux" || PLATFORM === "win" || PLATFORM === "darwin")) {
  * Define package and executable name
  */
 try {
-    PACKAGE_NAME = JSON.parse(readFileSync(join(process.cwd(), "package.json"))).name;
+    PACKAGE_NAME = pkg.name;
     OUTPUT_EXECUTABLE_NAME = `${PACKAGE_NAME}_${PLATFORM}-${ARCH}`;
     if(!OUTPUT_EXECUTABLE_NAME || OUTPUT_EXECUTABLE_NAME === "") {
         throw `Cant get package name from package.json (${join(process.cwd(), "package.json")})`;
@@ -136,16 +139,16 @@ const SEQUENCES = {
 /**
  * Perform dependency checks
  */
-if(DEPS[PLATFORM].length < 1) {
+if(DEPS.length < 1) {
     console.warn(`WARNING: No dependencies specified for ${PLATFORM}. Skipping dependency checks.`);
 }
-for(let i = 0; i < DEPS[PLATFORM].length; i++) {
-    process.stdout.write(`Checking for ${DEPS[PLATFORM][i]} ... `);
-    if(FindInPath(DEPS[PLATFORM][i])) {
+for(let i = 0; i < DEPS.length; i++) {
+    process.stdout.write(`Checking for ${DEPS[i]} ... `);
+    if(FindInPath(DEPS[i])) {
         process.stdout.write(`FOUND\n`);
     } else {
         process.stdout.write(`NOT FOUND\n`);
-        console.error(`Error: could not find dependency ${DEPS[PLATFORM][i]}\nIs it installed and accessable in the PATH variable?`);
+        console.error(`Error: could not find dependency ${DEPS[i]}\nIs it installed and accessable in the PATH variable?`);
         process.exit(1);
     }
 }
