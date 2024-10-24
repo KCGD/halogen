@@ -1,6 +1,7 @@
 <!DOCTYPE html>
     <head>
         <title>Halogen - It Works!</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
     </head>
 
     <style>
@@ -22,12 +23,6 @@
             background-image:  linear-gradient(#000000 2px, transparent 2px), linear-gradient(90deg, #000000 2px, transparent 2px), linear-gradient(#000000 1px, transparent 1px), linear-gradient(90deg, #000000 1px, #dbdbdb 1px);
             background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
             background-position: -2px -2px, -2px -2px, -1px -1px, -1px -1px;
-
-            /* diagonal pattern */ /*
-            background-color: #f1f1f1;
-            opacity: 0.1;
-            background-size: 10px 10px;
-            background-image: repeating-linear-gradient(45deg, #000000 0, #000000 1px, #f1f1f1 0, #f1f1f1 50%); */
         }
 
         .wrapper {
@@ -111,17 +106,25 @@
 <p>This is the default page used to test the functionality of Halogen after installation. If you are reading this page, it means that Halogen was installed correctly and is serving content. Before putting your HTTP server into use, please <strong>replace this file</strong>, as well as the <strong>currently installed (dummy) SSL certificate</strong>.</p>
 <p>If you are a normal user and do not know what this page is, this likely means the owner of this website has not yet configured the server or is performing maintenance. If this problem continues, please contact the owners of this site.</p>
 <h1 id="configuration">Configuration</h1>
-<p>The primary configuration for halogen is stored in<code>/etc/halogen/halogen.conf</code></p>
-<pre><code>objectName {
-    property        value
-}
+<p>The primary configuration for halogen is stored in<code>/etc/halogen/halogen.conf</code>. Site configurations are stored in their respective servers webroots in the format <code>[server webroot]/www/[site name]/site.conf</code>. Each server can specify it's own individual webroot, or no webroot if the server does not serve content that is locally stored.</p>
+<pre><code>Primary configuration:
+/etc/halogen/halogen.conf
 
-array [
-    item 1
-    item 2
-    etc
-]
+Site-level configurations:
+[webroot]/www/[site name]
+| - - site1/site.conf
 </code></pre>
+<h2 id="configurationbreakdown">Configuration breakdown</h2>
+<p><details>
+    <summary> Server configuration </summary>
+    * yippee
+    * wahooo
+</details></p>
+<p><details>
+    <summary> Site configuration </summary>
+    * oh no
+    * it exploded
+</details></p>
                     </div>
                 </div>
             </div>
