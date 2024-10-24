@@ -2,6 +2,7 @@ const os = require('os');
 const { execSync, exec } = require('child_process');
 const { existsSync, unlinkSync, readFileSync } = require('fs');
 const { join, parse } = require('path');
+const buildsequencesTemplate = require('./buildsequences.template');
 
 /**
  * Defineable fields at initialization
@@ -29,15 +30,18 @@ let OUTPUT_EXECUTABLE_NAME = null;
 let PACKAGE_NAME = null;
 let PLATFORM_ARCHIVE_EXTENSION = null;
 
+//load package.json
+let pkg;
+try {
+    pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json")));
+} catch (e) {
+    console.error(`Failed to read package.json from: ${join(process.cwd(), "package.json")}`);
+}
+
 /**
  * Define build dependencies
  */
-const DEPS = {
-    "linux": ["socat", "nano"],
-    "darwin": ["socat", "nano"],
-    "win": ["socat", "nano"]
-}
-
+const DEPS = pkg.packageOpts.builddepends.split(",").map((i) => {return i.trim()});
 
 /**
  * Validate arch
@@ -59,7 +63,7 @@ if(! (PLATFORM === "linux" || PLATFORM === "win" || PLATFORM === "darwin")) {
  * Define package and executable name
  */
 try {
-    PACKAGE_NAME = JSON.parse(readFileSync(join(process.cwd(), "package.json"))).name;
+    PACKAGE_NAME = pkg.name;
     OUTPUT_EXECUTABLE_NAME = `${PACKAGE_NAME}_${PLATFORM}-${ARCH}`;
     if(!OUTPUT_EXECUTABLE_NAME || OUTPUT_EXECUTABLE_NAME === "") {
         throw `Cant get package name from package.json (${join(process.cwd(), "package.json")})`;
@@ -113,39 +117,26 @@ if(!existsSync(NODE_EXECUTABLE_PATH)) {
  * Define build sequences for each platform
  * follow definition: {"command": [command], "name": [step name], failureAllowed: boolean, view: boolean}
  */
-const SEQUENCES = {
-    "linux": [
-        {command: "mkdir -v Build", name: "mkdir", failureAllowed: true},
-        {command: "mkdir -v src/.tsOut", name: "mkdir", failureAllowed: true},
-        {command: "yarn run tsc --pretty", name: "tsc --pretty"},
-        {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
-        {command: "yarn run webpack", name: "webpack"},
-        {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
-        {command: `cp "${NODE_EXECUTABLE_PATH}" "Build/${OUTPUT_EXECUTABLE_NAME}"`, name: "cp"},
-        {command: `yarn run postject Build/${OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"},
-        {command: `cp "Build/${OUTPUT_EXECUTABLE_NAME}" "Build/${PACKAGE_NAME}"`, name: "cp final"}
-    ],
-    "linux-dev": [
-        {command: "mkdir -v src/.tsOut", name: "mkdir", failureAllowed: true},
-        {command: "yarn run tsc --pretty", name: "tsc --pretty"},
-        {command: "yarn run backpack-cli --use-sea --passthrough", name: "backpack-cli --use-sea --passthrough"},
-    ],
-};
+const SEQUENCES = buildsequencesTemplate({
+    NODE_EXECUTABLE_PATH,
+    OUTPUT_EXECUTABLE_NAME,
+    PACKAGE_NAME
+})
 
 
 /**
  * Perform dependency checks
  */
-if(DEPS[PLATFORM].length < 1) {
+if(DEPS.length < 1) {
     console.warn(`WARNING: No dependencies specified for ${PLATFORM}. Skipping dependency checks.`);
 }
-for(let i = 0; i < DEPS[PLATFORM].length; i++) {
-    process.stdout.write(`Checking for ${DEPS[PLATFORM][i]} ... `);
-    if(FindInPath(DEPS[PLATFORM][i])) {
+for(let i = 0; i < DEPS.length; i++) {
+    process.stdout.write(`Checking for ${DEPS[i]} ... `);
+    if(FindInPath(DEPS[i])) {
         process.stdout.write(`FOUND\n`);
     } else {
         process.stdout.write(`NOT FOUND\n`);
-        console.error(`Error: could not find dependency ${DEPS[PLATFORM][i]}\nIs it installed and accessable in the PATH variable?`);
+        console.error(`Error: could not find dependency ${DEPS[i]}\nIs it installed and accessable in the PATH variable?`);
         process.exit(1);
     }
 }

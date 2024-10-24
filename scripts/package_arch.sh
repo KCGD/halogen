@@ -4,9 +4,7 @@
 set -e;
 
 #Constant names
-EXE_NAME="halogen"
-CONTROL_SRC="./src/packaging/PKGBUILD"
-CONTROL_DEST="./Dist/.tmp/PKGBUILD"
+EXE_NAME="$1"
 PKG_EXT="*.pkg*"
 
 
@@ -14,6 +12,7 @@ function do_dep_checks() {
 	MISSING_DEP=0;
 	echo "[!] Checking dependencies... "
 	#DEPS DEFINED HERE
+	# make this dynamic in the future
 	for name in socat nano makepkg
 	do
 		echo -n "Checking for $name... "
@@ -49,8 +48,8 @@ function prepare() {
     #copy executable
     cp -v "./Build/$EXE_NAME" "./Dist/.tmp/$EXE_NAME";
 
-    #copy control
-    cp -v "$CONTROL_SRC" "$CONTROL_DEST";
+	#move control file
+	mv -v "./Dist/CONTROL" "./Dist/.tmp/PKGBUILD"
 }
 
 
