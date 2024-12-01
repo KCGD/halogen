@@ -55,12 +55,12 @@ export let hostnameMap:{[key:string]: SiteConfig} = {};
  * @param targetServer - the server to start (must exist as server object in config)
  */
 export function CreateHalogenServer(targetServer:string): void {
-    let ipc = new IPC();
-    ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
-    Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog));
-
     let Server:Server = Config.servers[targetServer];
     let ServerCreator = (Server.ssl === "true")? createSecureServer : createServer; //diff between ssl enabled / disabled
+
+    let ipc = new IPC();
+    ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
+    Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
 
     //generate hostname map
     if(Server.root !== "none") {

@@ -66,9 +66,14 @@ type Sec_SSL_opts = {
 }
 
 //logging opts
+export type LogParameters = {
+    format: string | "any";
+    path: string;
+    fileFormat: string;
+}
 export type Logging = {
-    accesslog:string;
-    serverlog:string;
+    accesslog:LogParameters;
+    serverlog:LogParameters;
 }
 
 //http opts

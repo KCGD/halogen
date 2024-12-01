@@ -6,7 +6,6 @@ import * as process from "process";
 //debug lib imports
 import { cpus } from 'os';
 import cluster from 'cluster';
-import IPC from './lib/ipc/ipc';
 import { Log } from './lib/util/debug';
 import { WebrootSetup } from './lib/fsUtil/access';
 import { parseSync } from './lib/config2/parseSync';
@@ -15,7 +14,6 @@ import { CreateWorkers } from './lib/workers/workers';
 import { ValidateSiteConfig } from './lib/config2/siteConfig';
 import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConfig';
 import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
-import { AccessLog, ServerLog } from './lib/workers/workerlogopts';
 import { CreateHalogenServer } from './lib/server/core';
 import { Async } from './lib/async/async';
 import { EditConfig } from './lib/util/EditConfig';
