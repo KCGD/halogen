@@ -118,6 +118,46 @@ function lineSepatare(line:string): string[] {
     return line.replace(/\t+/g, '\t').split('\t');
 }
 
+function parseVars(str:string) {
+    const activator:string = "$";
+    let activated:boolean = false;
+    let vartmp:string = "";
+    let vars:string[] = [];
+    for(let i=0; i < str.length; i++) {
+        if(activated) {
+            if(isAlphaNumeric(str[i])) {
+                vartmp += str[i];
+            } else {
+                vars.push(vartmp);
+                vartmp = "";
+                activated = false;
+            }
+        }
+        if(str[i] === activator) {
+            activated = true;
+        }
+    }
+
+    // push unterminated var
+    if(vartmp.length) {
+        vars.push(vartmp);
+    }
+
+    return vars;
+}
+
+function isAlphaNumeric(char:string): boolean {
+    let specialChars:string[] = [".", "_"];
+    let code:number = char.charCodeAt(0);
+    if(
+        (code > 47 && code < 58) ||        // 0-9
+        (code > 64 && code < 91) ||        // A-Z
+        (code > 96 && code < 123) || specialChars.includes(char)       // a-z
+    ) {
+        return true;
+    }
+    return false;
+}
 
 //parse error
 /**

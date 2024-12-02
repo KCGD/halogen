@@ -1,5 +1,3 @@
-import { Config } from "../../main";
-import { HalogenConfig, Server } from "../config2/halogenConfig"
 import IPC from "../ipc/ipc"
 import { logOpts } from "../util/debug";
 
