@@ -2,6 +2,9 @@ import { basename } from "path";
 import { readFileSync } from "fs";
 import { Log } from "../util/debug";
 
+const VAR_PATH_DELIM = ".";
+const STRING_FORMAT_KEYWORD = "fmt ";
+const VAR_INITIATOR = "$";
 
 /**
  * parseSync - synchronously parse through a config file
@@ -91,6 +94,20 @@ export function parseSync(path:string): any {
             } else if (!split[1]) {
                 throwParseError("Expected property value", path, i, line);
             } else {
+                // sub in variables
+                // if format string not specified
+                if(!split[1].startsWith(STRING_FORMAT_KEYWORD) && split[1].includes(VAR_INITIATOR)){
+                    try {
+                        split[1] = pullInVariables(split[1], config);
+                    } catch (e) {
+                        throwParseError(String(e), path, i+1 ,split[1]);
+                    }
+                } else if(split[1].startsWith(STRING_FORMAT_KEYWORD)) {
+                    let propfmtsplit = split[1].split(STRING_FORMAT_KEYWORD);
+                    propfmtsplit.shift(); //remove first occurence
+                    split[1] = propfmtsplit.join(STRING_FORMAT_KEYWORD);
+                }
+
                 propertyline.reduce((nested, prop, index, arr) => {
                     if (index === arr.length - 1) {
                         // If it's the last property in the line
@@ -118,8 +135,34 @@ function lineSepatare(line:string): string[] {
     return line.replace(/\t+/g, '\t').split('\t');
 }
 
-function parseVars(str:string) {
-    const activator:string = "$";
+function pullInVariables(line:string, config:any): string {
+    // get vars from string
+    let vars:string[] = parseVars(line);
+    let data = {};
+
+    //iterate vars and pull to data object
+    for(let i=0; i < vars.length; i++) {
+        let thisvar = vars[i];
+        let path = thisvar.split(VAR_PATH_DELIM);
+        let currentObject = config;
+
+        for(let ii=0; ii<path.length; ii++) {
+            if(currentObject[path[ii]]) {
+                currentObject = currentObject[path[ii]];
+            } else {
+                throw `variable ${vars[i]} not found in config object. (was it defined yet?)`;
+            }
+        }
+
+        // currentObject should be the desired value (position in config) at this point.
+        line = line.split(`${VAR_INITIATOR}${thisvar}`).join(currentObject);
+    }
+
+    return line;
+}
+
+function parseVars(str:string): string[] {
+    const activator:string = VAR_INITIATOR;
     let activated:boolean = false;
     let vartmp:string = "";
     let vars:string[] = [];
