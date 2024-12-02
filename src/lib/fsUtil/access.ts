@@ -1,5 +1,5 @@
 import { Log } from "../util/debug";
-import { Routes, rom } from "../../main";
+import { rom } from "../../main";
 import { dirname, join } from "path";
 import { Server } from "../config2/halogenConfig";
 import { accessSync, constants, copyFileSync, existsSync, mkdirSync } from "fs";

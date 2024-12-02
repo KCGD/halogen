@@ -1,10 +1,9 @@
 import { existsSync, statSync } from "fs";
-import { Config, ProcessArgs, processArgs } from "../../main";
+import { Config, ProcessArgs } from "../../main";
 import { HalogenConfig } from "../config2/halogenConfig";
 import { Log } from "./debug";
 import { join } from "path";
 import { SiteSetup } from "../fsUtil/access";
-import { EditFile } from "../config2/configUtils";
 import { EditConfig } from "./EditConfig";
 import { Spinlock } from "./spinlock";
 

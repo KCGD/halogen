@@ -10,7 +10,7 @@
  */
 
 import { Log } from "../util/debug";
-import { HalogenConfig, Server } from "../config2/halogenConfig";
+import { Server } from "../config2/halogenConfig";
 import { ServerLog } from "../workers/workerlogopts";
 import IPC from "../ipc/ipc";
 import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServer } from "http2";
