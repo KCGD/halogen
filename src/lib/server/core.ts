@@ -36,6 +36,7 @@ import ConvertURL from "./modules/ConvertURL";
 import DefaultPagePriority from "./modules/DefaultPagePriority";
 import PartialContent from "./modules/PartialContent";
 import { WsProxy } from "./wsProxy";
+import { HalogenModule } from "./halogenModule";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -107,41 +108,7 @@ export function CreateHalogenServer(targetServer:string): void {
         secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0
     }
 
-
-    //initialize the server
-    /**
-     * PROBLEM - FIXME
-     * ServerCreator no longer accepts serverSettings? recent change in http2 lib maybe. Prevents build.
-     */
-    const HTTP_SERVER = ServerCreator(serverSettings, (req, res) => {
-        HttpRequestHandler(req, res, Server);
-    }).listen(Server.workerport);
-
-
-    //set up websocket forwarding
-    WsProxy(HTTP_SERVER, Server);
-}
-
-
-//begin http request pipeline
-function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Server:Server) {
-    let testipc = new IPC();
-    testipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
-    req.url = decodeURIComponent(req.url);
-    let request = new Request(req, res, Server);
-    
-    /*******************
-            ISSUE
-    *******************/
-   //Request pipeline might be being re-defined every request. LOTS of overhead.
-
-    //set site config if applicable
-    if(request.req.headers[':authority']) {
-        request.setSite(hostnameMap[request.req.headers[':authority']]);
-    }
-
-    
-
+    //establish pipeline
     //FOWARDING / DEFFERAL
     //security / defense
     Http2Https.setNext(RateLimit);
@@ -172,8 +139,40 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     //Partial content
     PartialContent.setNext(Success);
 
-    //root module run
-    Http2Https.run(request);
+
+    //initialize the server
+    /**
+     * PROBLEM - FIXME
+     * ServerCreator no longer accepts serverSettings? recent change in http2 lib maybe. Prevents build.
+     */
+    const HTTP_SERVER = ServerCreator(serverSettings, (req, res) => {
+        HttpRequestHandler(req, res, Server, Http2Https);
+    }).listen(Server.workerport);
+
+
+    //set up websocket forwarding
+    WsProxy(HTTP_SERVER, Server);
+}
+
+
+//begin http request pipeline
+function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Server:Server, pipelineStart:HalogenModule) {
+    let testipc = new IPC();
+    testipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
+    req.url = decodeURIComponent(req.url);
+    let request = new Request(req, res, Server);
+    
+    /*******************
+            ISSUE
+    *******************/
+   //Request pipeline might be being re-defined every request. LOTS of overhead.
+
+    //set site config if applicable
+    if(request.req.headers[':authority']) {
+        request.setSite(hostnameMap[request.req.headers[':authority']]);
+    }
+
+    pipelineStart.run(request);
 }
 
 
