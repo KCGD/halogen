@@ -65,6 +65,10 @@ ln -s "$BIN/yarn-v$YARN/bin/yarn" "$BIN/bin/yarn"
 echo "Apply changes to PATH"
 . ./.env
 
+#strip node debug symbols
+echo "Strip unneeded symbols from node"
+strip "$BIN/bin/node"
+
 #yarn test
 echo "Install dependencies"
 yarn install
