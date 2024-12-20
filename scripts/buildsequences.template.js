@@ -7,6 +7,7 @@ module.exports = (build) => {return {
             {command: "yarn run webpack", name: "webpack"},
             {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
             {command: `cp "${build.NODE_EXECUTABLE_PATH}" "Build/${build.OUTPUT_EXECUTABLE_NAME}"`, name: "cp"},
+            {command: `strip "Build/${build.OUTPUT_EXECUTABLE_NAME}"`, name: "stripping executable"},
             {command: `yarn run postject Build/${build.OUTPUT_EXECUTABLE_NAME} NODE_SEA_BLOB Build/executable.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2`, name: "postject"},
             {command: `cp "Build/${build.OUTPUT_EXECUTABLE_NAME}" "Build/${build.PACKAGE_NAME}"`, name: "cp final"}
         ],
