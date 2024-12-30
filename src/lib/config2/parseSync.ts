@@ -132,7 +132,11 @@ export function parseSync(path:string): any {
  * @returns array of [property, value]
  */
 function lineSepatare(line:string): string[] {
-    return line.replace(/\t+/g, '\t').split('\t');
+    let split = line.replace(/\t+/g, '\t').split('\t');
+    for(let i=0; i < split.length; i++) {
+        split[i] = split[i].trim();
+    }
+    return split;
 }
 
 function pullInVariables(line:string, config:any): string {
