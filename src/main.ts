@@ -268,6 +268,10 @@ function Main(): void {
 
         //determine action
         function _action() {
+            // initialize log files
+            Log(`I`, false, `[--- BEGIN LOG ---]`, {"file": Config.logging.accesslog.path, "silent": true});
+            Log(`I`, false, `[--- BEGIN LOG ---]`, {"file": Config.logging.serverlog.path, "silent": true});
+
             switch (ProcessArgs.action) {
                 //continue startup (this is the default)
                 case Action.Start: {
