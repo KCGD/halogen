@@ -160,7 +160,16 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     let testipc = new IPC();
     testipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
     req.url = decodeURIComponent(req.url);
-    let request = new Request(req, res, Server);
+
+    let request = new Request(req, res, Server, (info): void => {
+        //Logging callback
+    });
+
+    request.res.on("finish", (): void => {
+        console.log("request done");
+    })
+
+    // TESTING AREA
     
     /*******************
             ISSUE
