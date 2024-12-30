@@ -26,7 +26,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
             //handle incoming messages from workers
             try {
                 let log = JsonToLog(String(data));
-                log.options.worker = String(thisenv.WORKER_NUM);                    //add worker flag
+                log.options.worker = String(thisenv.WORKER_NUM);        //add worker flag
                 log.options.forward = undefined;                        //strip forward flag
                 Log(log.type, log.debug, log.message, log.options);     //log message
             } catch (e) {
