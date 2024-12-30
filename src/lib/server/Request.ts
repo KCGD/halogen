@@ -4,11 +4,14 @@ import { Server } from "../config2/halogenConfig";
 import { SiteConfig } from "../config2/siteConfig";
 import { StreamTransformer } from "../streamTransform/streamTransform";
 import start from "./transformers/start";
+import { logFormatInfo } from "../util/logFormatter";
 
 type Range = {
     start:number;
     end:number;
 }
+
+interface LogFunction {(info:logFormatInfo): void}
 
 export class Request {
     req: Http2ServerRequest;
@@ -19,14 +22,16 @@ export class Request {
     streams: {[key:string]: Stream};
     streamTransformers: StreamTransformer[];
     statusCode:number;
+    logger: LogFunction;
 
-    constructor(request:Http2ServerRequest, response: Http2ServerResponse, srv:Server) {
+    constructor(request:Http2ServerRequest, response: Http2ServerResponse, srv:Server, logger:LogFunction) {
         this.req = request;
         this.res = response;
         this.server = srv;
         this.streams = {};
         this.streamTransformers = [] as StreamTransformer[];
         this.statusCode = 0;
+        this.logger = logger;
         this.range = {
             start:0,
             end:0
