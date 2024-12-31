@@ -47,7 +47,7 @@ export function Log(type:LogType, debug:boolean, message:any, options:logOpts={}
     if(options && options.file && !options.forward) {
         //optimized with streaming
         if(!LogStreamCollection[options.file]) {
-            LogStreamCollection[options.file] = createWriteStream(options.file);
+            LogStreamCollection[options.file] = createWriteStream(options.file, {"flags": 'a', "mode": 666});
         }
         LogStreamCollection[options.file].write(`${messageText}\n`);
     }
