@@ -11,7 +11,7 @@
 
 import { Log } from "../util/debug";
 import { Server } from "../config2/halogenConfig";
-import { ServerLog } from "../workers/workerlogopts";
+import { AccessLog, ServerLog } from "../workers/workerlogopts";
 import IPC from "../ipc/ipc";
 import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServer } from "http2";
 import { readFileSync, readdirSync } from "fs";
@@ -26,6 +26,11 @@ import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
 import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
 import { parseSync } from "../config2/parseSync";
+
+//TESTING
+import LOGTEST from "./modules/TESTLOGGER";
+//TESTING
+
 import HttpFwd from "./modules/HttpFwd";
 import FileAccess from "./modules/FileAccess";
 import Success from "./modules/Success";
@@ -37,6 +42,7 @@ import DefaultPagePriority from "./modules/DefaultPagePriority";
 import PartialContent from "./modules/PartialContent";
 import { WsProxy } from "./wsProxy";
 import { HalogenModule } from "./halogenModule";
+import { LogFormat } from "../util/logFormatter";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -111,7 +117,12 @@ export function CreateHalogenServer(targetServer:string): void {
     //establish pipeline
     //FOWARDING / DEFFERAL
     //security / defense
+
+    //TESTING AREA
+    LOGTEST.setNext(Http2Https);
     Http2Https.setNext(RateLimit);
+    //TESTING AREA
+
     RateLimit.setNext(ValidateUrl);
     ValidateUrl.setNext(HttpFwd);
 
@@ -146,7 +157,7 @@ export function CreateHalogenServer(targetServer:string): void {
      * ServerCreator no longer accepts serverSettings? recent change in http2 lib maybe. Prevents build.
      */
     const HTTP_SERVER = ServerCreator(serverSettings, (req, res) => {
-        HttpRequestHandler(req, res, Server, Http2Https);
+        HttpRequestHandler(req, res, Server, LOGTEST);
     }).listen(Server.workerport);
 
 
@@ -161,15 +172,13 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
     testipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
     req.url = decodeURIComponent(req.url);
 
+    /**
+     * DEFINE REQUEST AND SET LOGGING FUNCTION
+     */
     let request = new Request(req, res, Server, (info): void => {
         //Logging callback
+        Log(`I`, false, LogFormat(Config.logging.accesslog.format, info), AccessLog(testipc, Config.logging.accesslog.path, Server.root))
     });
-
-    request.res.on("finish", (): void => {
-        console.log("request done");
-    })
-
-    // TESTING AREA
     
     /*******************
             ISSUE
