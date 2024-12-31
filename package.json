@@ -1,6 +1,6 @@
 {
   "name": "halogen",
-  "version": "0.0.9",
+  "version": "0.0.9-1",
   "description": "Halogen web server",
   "packageOpts": {
     "section": "base",
@@ -15,16 +15,17 @@
     "pkg-arch": "node scripts/packaging/mkcontrol arch_any && ./scripts/package_arch.sh $(cat package.json | jq -r .name)",
     "pkg-debian": "yarn pkg-debian:$(uname -m)",
     "pkg-debian:aarch64": "node scripts/packaging/mkcontrol debian_aarch64 && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
-    "pkg-debian:x86_64":  "node scripts/packaging/mkcontrol debian_x86_64  && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
+    "pkg-debian:x86_64": "node scripts/packaging/mkcontrol debian_x86_64  && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
     "pkg-all": "yarn pkg-arch && yarn pkg-debian",
     "dev": "yarn run nodemon --watch src -e ts --exec \"yarn start\"",
-    "start": "yarn build auto --dev && yarn start:run", 
+    "start": "yarn build auto --dev && yarn start:run",
     "start:run": "sudo node src/.tsOut/main"
   },
   "author": "",
   "license": "GPL-2.0-only",
   "devDependencies": {
     "@types/cli-color": "^2.0.2",
+    "@types/http-proxy": "^1.17.15",
     "@types/mime-types": "^2.1.4",
     "@types/node": "^20.12.7",
     "@types/validator": "^13.11.9",
@@ -40,6 +41,7 @@
   },
   "dependencies": {
     "constants": "^0.0.2",
+    "http-proxy": "^1.18.1",
     "http2-proxy": "^5.0.53",
     "mime-types": "^2.1.35",
     "validator": "^13.11.0",
