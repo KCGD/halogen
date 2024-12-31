@@ -1,7 +1,6 @@
 export type logFormatInfo = {
     host?: string;
     username?: string;
-    time?: string;
     request?: string;
     rescode?: string;
     resbytes?: string;
@@ -11,7 +10,6 @@ export type logFormatInfo = {
 let expectedFields = [
     "host",
     "username",
-    "time",
     "request",
     "rescode",
     "resbytes",
@@ -19,19 +17,37 @@ let expectedFields = [
     "forward",
 ]
 
-export function LogFormat(fmtstring:string, logInfo:logFormatInfo): string {
+export function LogFormat(fmtstring:string, logInfo:logFormatInfo, ignoreFormatting?:boolean): string {
+    let outstring = fmtstring;
     let keys = Object.keys(logInfo);
-    for(let i=0; i < expectedFields.length; i++) {
-        let field = expectedFields[i];
 
-        if(keys.includes(field)) {
-            //performed manual check here
-            //@ts-ignore
-            fmtstring.replace(`$${field}`, absString(logInfo[field]));
-        } else {
-            fmtstring.replace(`$${field}`, '-');
-        } 
+    // if format type is "any", just go in order
+    if(ignoreFormatting) {
+        outstring = "";
+        for(let i=0; i < expectedFields.length; i++) {
+            let field = expectedFields[i];
+    
+            if(keys.includes(field)) {
+                //performed manual check here
+                //@ts-ignore
+                outstring += logInfo[field];
+            } else {
+                outstring += '-';
+            } 
+        }
+    } else {
+        for(let i=0; i < expectedFields.length; i++) {
+            let field = expectedFields[i];
+    
+            if(keys.includes(field)) {
+                //performed manual check here
+                //@ts-ignore
+                outstring = outstring.replace(`$${field}`, logInfo[field]);
+            } else {
+                outstring = outstring.replace(`$${field}`, '-');
+            } 
+        }
     }
 
-    return fmtstring;
+    return outstring;
 }
