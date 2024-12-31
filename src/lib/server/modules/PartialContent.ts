@@ -21,7 +21,7 @@ function PartialContent(request:Request, next?:Next): void {
 
     //ignore is safe. Site has been confirmed to exist by this point
     //@ts-ignore
-    let path = join(request.server.root, "www", request.site.name, request.site.root, request.req.url);
+    let path = join(request.server.root, "www", request.site.name, request.site.root, request.explicitHeaders.url);
 
     //get file stats
     let stats = statSync(path);

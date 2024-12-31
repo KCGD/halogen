@@ -21,7 +21,7 @@ function RateLimit(request:Request, next?:Next): void {
         const IP:string | null = request.req.socket.remoteAddress || null;
         const useragent:string = request.req.headers['user-agent'] || 'unknown';
         const hostname:string = request.req.headers['host'] || 'unknown';
-        const resource:string = request.req.url || 'unknown';
+        const resource:string = request.explicitHeaders.url || 'unknown';
 
         //verify existance of nessicary fields (ip/hostname)
         if(!IP) {

@@ -23,7 +23,7 @@ function HttpRedirect(request:Request, next?:Next): void {
         //check if host is defined
         if(host) {
             request.res.writeHead(302, {
-                'location': request.server.redirect.uri.replace("$host", host).replace("$path", request.req.url),
+                'location': request.server.redirect.uri.replace("$host", host).replace("$path", request.explicitHeaders.url),
                 'accept-encoding': 'text/html'
                 
             });
