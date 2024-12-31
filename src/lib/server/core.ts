@@ -162,13 +162,10 @@ export function CreateHalogenServer(targetServer:string): void {
     let HTTP_SERVER: HttpServer | Http2SecureServer;
 
     if(Server.ssl === "true") {
-        console.log("secure");
-        console.log(serverSettings);
         HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
             HttpRequestHandler(req, res, Server, LOGTEST);
         })
     } else {
-        console.log("insecure");
         HTTP_SERVER = createServer((req, res): void => {
             HttpRequestHandler(req, res, Server, LOGTEST);
         })
@@ -225,14 +222,12 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
     let scheme:string;
     if(req.headers[":scheme"]) {
         scheme = (Array.isArray(req.headers[":scheme"]))? req.headers[":scheme"][0] : req.headers[":scheme"];
-        console.log(`scheme from scheme pseudoheader: ${scheme}`);
     } else {
         if(Server.ssl === "true") {
             scheme = (req.headers.upgrade)? "wss" : "https";
         } else {
             scheme = (req.headers.upgrade)? "ws" : "http";
         }
-        console.log(`scheme from implicit upgrade header: ${scheme}`)
     }
     explicitHeaders.scheme = scheme;
 
