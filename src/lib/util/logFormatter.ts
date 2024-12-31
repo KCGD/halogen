@@ -1,5 +1,6 @@
 export type logFormatInfo = {
     host?: string;
+    ip?: string;
     username?: string;
     request?: string;
     rescode?: string;
@@ -9,6 +10,7 @@ export type logFormatInfo = {
 }
 let expectedFields = [
     "host",
+    "ip",
     "username",
     "request",
     "rescode",
