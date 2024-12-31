@@ -27,11 +27,9 @@ function HttpRedirect(request:Request, next?:Next): void {
                 'accept-encoding': 'text/html'
                 
             });
-            request.logger({"host": host, "rescode": "302", "request": request.req.url, "resbytes": "0", "useragent": request.req.headers["user-agent"]});
         } else {
             request.res.writeHead(400);
             request.res.end("400 - Bad request (no hostname)");
-            request.logger({"host": host, "rescode": "400", "request": request.req.url, "resbytes": "0", "useragent": request.req.headers["user-agent"]});
         }
     } else {
         (next)? next(request):null;
