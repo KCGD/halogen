@@ -4,7 +4,6 @@
  * This module is responsible for handling base redirects (eg: http --> https)
  */
 
-import { Log } from "../../util/debug";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
@@ -23,10 +22,10 @@ function HttpRedirect(request:Request, next?:Next): void {
         //check if host is defined
         if(host) {
             request.res.writeHead(302, {
-                'location': request.server.redirect.uri.replace("$host", host).replace("$path", request.req.url),
+                'location': request.server.redirect.uri.replace("$host", host).replace("$path", request.explicitHeaders.url),
                 'accept-encoding': 'text/html'
-                
             });
+            request.res.end();
         } else {
             request.res.writeHead(400);
             request.res.end("400 - Bad request (no hostname)");

@@ -28,11 +28,11 @@ function FileAccess(request:Request, next?:Next): void {
         //split based on if site specifies absolute root or not. if not absolute, join with: server root, www, site name, [site relative root]
         if(isAbsolute(request.site.root)) {
             //is absolute, join request url to site root
-            path = join(request.site.root, request.req.url);
+            path = join(request.site.root, request.explicitHeaders.url);
         } else {
             //is relative
             //join request url with generated root
-            path = join(request.server.root, "www", request.site.name, request.site.root, request.req.url);
+            path = join(request.server.root, "www", request.site.name, request.site.root, request.explicitHeaders.url);
         }
 
         //check if path exists

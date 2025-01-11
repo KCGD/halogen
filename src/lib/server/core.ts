@@ -13,11 +13,11 @@ import { Log } from "../util/debug";
 import { Server } from "../config2/halogenConfig";
 import { AccessLog, ServerLog } from "../workers/workerlogopts";
 import IPC from "../ipc/ipc";
-import { Http2ServerRequest, Http2ServerResponse, createSecureServer, createServer } from "http2";
+import { Http2SecureServer, Http2ServerRequest, Http2ServerResponse, createSecureServer } from "http2";
 import { readFileSync, readdirSync } from "fs";
 import * as constants from 'constants';
 import { Config, Routes } from "../../main";
-import { Request } from "./Request";
+import { ExplicitHeaders, Request } from "./Request";
 
 //halogen modules
 import Http2Https from './modules/HttpRedirect';
@@ -43,6 +43,8 @@ import PartialContent from "./modules/PartialContent";
 import { WsProxy } from "./wsProxy";
 import { HalogenModule } from "./halogenModule";
 import { LogFormat } from "../util/logFormatter";
+import { createServer, IncomingMessage, RequestListener, ServerResponse } from "http";
+import { Server as HttpServer } from "http";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -156,10 +158,21 @@ export function CreateHalogenServer(targetServer:string): void {
      * PROBLEM - FIXME
      * ServerCreator no longer accepts serverSettings? recent change in http2 lib maybe. Prevents build.
      */
-    const HTTP_SERVER = ServerCreator(serverSettings, (req, res) => {
-        HttpRequestHandler(req, res, Server, LOGTEST);
-    }).listen(Server.workerport);
 
+    let HTTP_SERVER: HttpServer | Http2SecureServer;
+
+    if(Server.ssl === "true") {
+        HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
+            HttpRequestHandler(req, res, Server, LOGTEST);
+        })
+    } else {
+        HTTP_SERVER = createServer((req, res): void => {
+            HttpRequestHandler(req, res, Server, LOGTEST);
+        })
+    }
+
+    //set up listener
+    HTTP_SERVER.listen(Server.workerport);
 
     //set up websocket forwarding
     WsProxy(HTTP_SERVER, Server);
@@ -167,15 +180,61 @@ export function CreateHalogenServer(targetServer:string): void {
 
 
 //begin http request pipeline
-function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Server:Server, pipelineStart:HalogenModule) {
+function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http2ServerResponse | ServerResponse<IncomingMessage>, Server:Server, pipelineStart:HalogenModule) {
     let testipc = new IPC();
     testipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
-    req.url = decodeURIComponent(req.url);
+
+    let explicitHeaders: ExplicitHeaders = {} as ExplicitHeaders;
+    /**
+     * Define url explicit header
+     */
+    let pathheader: string | string[] | undefined = req.headers[":path"];
+    let url:string | undefined;
+    if(Array.isArray(pathheader)) {
+        console.warn(`WARN: Request :path header is an array. (Request class constructor).`);
+    }
+    url = req.url ?? (Array.isArray(pathheader)? pathheader[0] : pathheader);
+    url = (url)? decodeURIComponent(url) : undefined;
+
+    //throw 400 if url still undefined
+    if(url) { 
+        explicitHeaders.url = url;
+    } else {
+        res.writeHead(400);
+        res.end("Error 400 / Bad request");
+        return;
+    }
+
+    /**
+     * Define host explicit header
+     */
+    let host:string | string[] | undefined = req.headers["host"] ?? req.headers[":authority"];
+    if(Array.isArray(host)) {
+        console.warn(`WARN: Host header is an array.`);
+        explicitHeaders.host = host[0];
+    } else {
+        explicitHeaders.host = host;
+    }
+    
+    /**
+     * Define scheme explicit header
+     */
+    let scheme:string;
+    if(req.headers[":scheme"]) {
+        scheme = (Array.isArray(req.headers[":scheme"]))? req.headers[":scheme"][0] : req.headers[":scheme"];
+    } else {
+        if(Server.ssl === "true") {
+            scheme = (req.headers.upgrade)? "wss" : "https";
+        } else {
+            scheme = (req.headers.upgrade)? "ws" : "http";
+        }
+    }
+    explicitHeaders.scheme = scheme;
 
     /**
      * DEFINE REQUEST AND SET LOGGING FUNCTION
      */
-    let request = new Request(req, res, Server, (info): void => {
+    let request = new Request(explicitHeaders, req, res, Server, (info): void => {
         //Logging callback
         Log(`I`, false, LogFormat(Config.logging.accesslog.format, info), AccessLog(testipc, Config.logging.accesslog.path, Server.root))
     });
@@ -186,10 +245,9 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
    //Request pipeline might be being re-defined every request. LOTS of overhead.
 
     //set site config if applicable
-    if(request.req.headers[':authority']) {
-        request.setSite(hostnameMap[request.req.headers[':authority']]);
+    if(request.explicitHeaders.host) {
+        request.setSite(hostnameMap[request.explicitHeaders.host]);
     }
-
     pipelineStart.run(request);
 }
 
@@ -197,10 +255,10 @@ function HttpRequestHandler(req:Http2ServerRequest, res:Http2ServerResponse, Ser
 //temporary handlers for error pages
 export function TEMP_Serve404(request:Request): void {
     request.res.writeHead(404);
-    request.res.end(`Error 404: No file exists at "${request.req.url}"`);
+    request.res.end(`Error 404: No file exists at "${request.explicitHeaders.url}"`);
 }
 
 export function TEMP_Serve401(request:Request): void {
     request.res.writeHead(401);
-    request.res.end(`Error 401: Not allowed to access resource at "${request.req.url}"`);
+    request.res.end(`Error 401: Not allowed to access resource at "${request.explicitHeaders.url}"`);
 }

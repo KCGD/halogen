@@ -15,11 +15,11 @@ const MAX_URL_SIZE:number = 2048;
 
 function ValidateUrl(request:Request, next?:Next): void {
     let headers = request.req.headers;
-    if(! (headers[":scheme"] && headers[":authority"] && headers[":path"])) {
+    if(! (request.explicitHeaders.url || request.explicitHeaders.host)) {
         request.res.writeHead(400);
         request.res.end("400 - Bad request (Malformed URL 1)");
     } else {
-        let url = `${headers[":scheme"]}://${headers[":authority"]}${encodeURI(headers[":path"])}`;
+        let url = `${request.explicitHeaders.scheme}://${request.explicitHeaders.host}${encodeURI(request.explicitHeaders.url)}`;
         let valid:boolean = validator.isURL(url, {
             "protocols": ["http", "https", "ws", "wss", "ftp"],
             "require_protocol": true,

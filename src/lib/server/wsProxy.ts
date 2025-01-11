@@ -4,10 +4,10 @@ import { MessageEvent, WebSocket, WebSocketServer } from 'ws';
 import { SiteConfig } from "../config2/siteConfig";
 import { hostnameMap } from "./core";
 import { join, normalize, relative, sep } from "path";
-import proxy from 'http2-proxy'
+import { Server as HttpServer } from "http";
 
 
-export function WsProxy(HttpServer:Http2SecureServer | Http2Server, Server:Server): void {
+export function WsProxy(HttpServer:Http2SecureServer | HttpServer, Server:Server): void {
     const wss = new WebSocketServer({
         noServer:true
     })

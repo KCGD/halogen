@@ -5,6 +5,7 @@ import { SiteConfig } from "../config2/siteConfig";
 import { StreamTransformer } from "../streamTransform/streamTransform";
 import start from "./transformers/start";
 import { logFormatInfo } from "../util/logFormatter";
+import { IncomingMessage, ServerResponse } from "http";
 
 type Range = {
     start:number;
@@ -13,9 +14,15 @@ type Range = {
 
 interface LogFunction {(info:logFormatInfo): void}
 
+export type ExplicitHeaders = {
+    url: string;
+    host: string | undefined;
+    scheme: string;
+}
+
 export class Request {
-    req: Http2ServerRequest;
-    res: Http2ServerResponse;
+    req: Http2ServerRequest | IncomingMessage;
+    res: Http2ServerResponse | ServerResponse<IncomingMessage>;
     server: Server;
     range: Range;
     site: SiteConfig | undefined;
@@ -23,8 +30,10 @@ export class Request {
     streamTransformers: StreamTransformer[];
     statusCode:number;
     logger: LogFunction;
+    explicitHeaders: ExplicitHeaders
 
-    constructor(request:Http2ServerRequest, response: Http2ServerResponse, srv:Server, logger:LogFunction) {
+    constructor(explicitHeaders: ExplicitHeaders, request:Http2ServerRequest | IncomingMessage, response: Http2ServerResponse | ServerResponse<IncomingMessage>, srv:Server, logger:LogFunction) {
+        this.explicitHeaders = explicitHeaders;
         this.req = request;
         this.res = response;
         this.server = srv;

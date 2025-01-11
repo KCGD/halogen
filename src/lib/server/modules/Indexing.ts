@@ -19,7 +19,7 @@ function Indexing(request:Request, next?:Next): void {
         /**
          * Check if target is a directory. If not, forward
          */
-        if(!statSync(join(root, request.req.url)).isDirectory()) {
+        if(!statSync(join(root, request.explicitHeaders.url)).isDirectory()) {
             (next)? next(request) : null;
         } else {
             /**
@@ -33,14 +33,14 @@ function Indexing(request:Request, next?:Next): void {
                     /**
                      * Wildcard match, approve based on sub directory
                      */
-                    if(!relative(parse(indexPath).dir, request.req.url).startsWith("..")) {
+                    if(!relative(parse(indexPath).dir, request.explicitHeaders.url).startsWith("..")) {
                         indexingAllowed = true;
                     }
                 } else {
                     /**
                      * Absolute path specified, must be exact match
                      */
-                    if(normalize(request.req.url) === normalize(indexPath)) {
+                    if(normalize(request.explicitHeaders.url) === normalize(indexPath)) {
                         indexingAllowed = true;
                     }
                 }
@@ -51,7 +51,7 @@ function Indexing(request:Request, next?:Next): void {
              */
             if(indexingAllowed) {
                 request.res.writeHead(200);
-                BuildIndexPage(request.req.url, readdirSync(join(root, request.req.url)), request.res);
+                BuildIndexPage(request.explicitHeaders.url, readdirSync(join(root, request.explicitHeaders.url)), request);
             } else {
                 (next)? next(request) : null;
             }

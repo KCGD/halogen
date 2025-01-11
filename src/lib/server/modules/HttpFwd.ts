@@ -9,11 +9,14 @@ import { SiteConfig } from "../../config2/siteConfig";
 import { Request } from "../Request";
 import { hostnameMap } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
-import proxy from 'http2-proxy'
+import Http2Proxy from 'http2-proxy'
+import HttpProxy, { ServerOptions } from 'http-proxy';
+import { Http2ServerRequest, Http2ServerResponse } from "http2";
+import { IncomingMessage, ServerResponse } from "http";
 
 
 function HttpFwd(request:Request, next?:Next): void {
-    if(request.req.headers[':authority'] && request.site) {
+    if(request.explicitHeaders.host && request.site) {
 
         //check if site supports redirecting
         if(!request.site.forwards) {
@@ -22,21 +25,38 @@ function HttpFwd(request:Request, next?:Next): void {
             let fwds:string[] = Object.keys(request.site.forwards);
             let doingFwd:boolean = false;
             for(let i = 0; i < fwds.length; i++) {
-                if(normalize(request.req.url).startsWith(normalize(fwds[i])) && !doingFwd) {
+                if(normalize(request.explicitHeaders.url).startsWith(normalize(fwds[i])) && !doingFwd) {
                     //forward match found
                     //url is registered to have a forward.
                     doingFwd = true;
                     let fwdUrl = new URL(request.site.forwards[fwds[i]]);
 
                     //modify url header relative to api path
-                    request.req.url = join(sep, relative(fwds[i], request.req.url));
+                    let relativeUrl = join(sep, relative(fwds[i], request.explicitHeaders.url));
+                    console.log(fwds[i], request.explicitHeaders.url);
 
-                    //apply the proxy
-                    proxy.web(request.req, request.res, ({
-                        "hostname": fwdUrl.hostname,
-                        "port": parseInt(fwdUrl.port),
-                        "path": join(fwdUrl.pathname, request.req.url)
-                    }))
+                    //switch based on http version
+                    if(request.req.httpVersionMajor === 2) {
+                        /**
+                         * Http 2.x request
+                         */
+                        console.log("http2 proxy", join(fwdUrl.pathname, relativeUrl));
+                        //apply the proxy
+                        Http2Proxy.web(request.req as Http2ServerRequest, request.res as Http2ServerResponse, ({
+                            "hostname": fwdUrl.hostname,
+                            "port": parseInt(fwdUrl.port),
+                            "path": join(fwdUrl.pathname, relativeUrl)
+                        }))
+                    } else {
+                        /**
+                         * Http 1.x request
+                         */
+                        console.log("http1 proxy", `${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`);
+                        HttpProxy.createProxy().web(request.req as IncomingMessage, request.res as ServerResponse<IncomingMessage>, {
+                            "target": `${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`,
+                            "ignorePath": true
+                        } as ServerOptions)
+                    }
                 }
             }
             
