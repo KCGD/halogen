@@ -21,14 +21,36 @@ function HttpRedirect(request:Request, next?:Next): void {
 
         //check if host is defined
         if(host) {
+            let newurl = request.server.redirect.uri.replace("$host", host).replace("$path", request.explicitHeaders.url);
             request.res.writeHead(302, {
-                'location': request.server.redirect.uri.replace("$host", host).replace("$path", request.explicitHeaders.url),
+                'location': newurl,
                 'accept-encoding': 'text/html'
             });
             request.res.end();
+
+            //log redirection
+            console.log("redirect to https");
+            request.logger({
+                "forward": newurl,
+                "host": host,
+                "ip": request.explicitHeaders.ip,
+                "request": request.explicitHeaders.url,
+                "resbytes": "0",
+                "rescode": "302",
+                "useragent": request.explicitHeaders.useragent
+            })
         } else {
             request.res.writeHead(400);
             request.res.end("400 - Bad request (no hostname)");
+
+            request.logger({
+                host: host,
+                ip: request.explicitHeaders.ip,
+                request: request.explicitHeaders.url,
+                resbytes: "0",
+                rescode: "400",
+                useragent: request.explicitHeaders.useragent
+            })
         }
     } else {
         (next)? next(request):null;

@@ -206,6 +206,16 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
     }
 
     /**
+     * Define ip explicit header
+     */
+    explicitHeaders.ip = req.socket.remoteAddress;
+
+    /**
+     * Define useragent explicit header
+     */
+    explicitHeaders.useragent  = req.headers["user-agent"];
+
+    /**
      * Define host explicit header
      */
     let host:string | string[] | undefined = req.headers["host"] ?? req.headers[":authority"];

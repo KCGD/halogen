@@ -18,6 +18,8 @@ export type ExplicitHeaders = {
     url: string;
     host: string | undefined;
     scheme: string;
+    ip: string | undefined;
+    useragent: string | undefined;
 }
 
 export class Request {
