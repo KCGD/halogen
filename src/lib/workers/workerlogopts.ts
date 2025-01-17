@@ -1,4 +1,4 @@
-import IPC from "../ipc/ipc"
+import IPC from "../ipc/forkedIpc"
 import { logOpts } from "../util/debug";
 
 //********************************* */

@@ -1,5 +1,5 @@
 import { join } from "path";
-import IPC from "../ipc/ipc";
+import IPC from "../ipc/forkedIpc";
 import cluster from "cluster";
 import { JsonToLog, Log } from "../util/debug";
 import { Global, Routes, WorkerKeepaliveOverride } from "../../main";
@@ -15,14 +15,15 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
     }
 
     for(let i = 0; i < count; i++) {
+        //create IPC
+        let workeripc = new IPC();
+
         let thisenv = {...env}; //individually clone env to not carry over iterating value of Global.workercount
         thisenv.WORKER_NUM = Global.workercount;
         let thisworker = cluster.fork(thisenv);
+        workeripc.addWorker(thisworker);
 
-        //create IPC
-        let workeripc = new IPC();
-        workeripc.create(join(Routes.ipc, `worker${thisenv.WORKER_NUM}.sock`));
-        workeripc.on('data', function(data:any): void {
+        workeripc.emitter.addListener("data", (data) => {
             //handle incoming messages from workers
             try {
                 let log = JsonToLog(String(data));

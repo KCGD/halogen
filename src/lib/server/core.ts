@@ -12,7 +12,7 @@
 import { Log } from "../util/debug";
 import { Server } from "../config2/halogenConfig";
 import { AccessLog, ServerLog } from "../workers/workerlogopts";
-import IPC from "../ipc/ipc";
+import IPC from "../ipc/forkedIpc";
 import { Http2SecureServer, Http2ServerRequest, Http2ServerResponse, createSecureServer } from "http2";
 import { readFileSync, readdirSync } from "fs";
 import * as constants from 'constants';
@@ -68,7 +68,7 @@ export function CreateHalogenServer(targetServer:string): void {
     let ServerCreator = (Server.ssl === "true")? createSecureServer : createServer; //diff between ssl enabled / disabled
 
     let ipc = new IPC();
-    ipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
+    ipc.check();
     Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
 
     //generate hostname map
@@ -182,7 +182,7 @@ export function CreateHalogenServer(targetServer:string): void {
 //begin http request pipeline
 function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http2ServerResponse | ServerResponse<IncomingMessage>, Server:Server, pipelineStart:HalogenModule) {
     let testipc = new IPC();
-    testipc.bind(path.join(Routes.ipc, `worker${process.env.WORKER_NUM}.sock`));
+    testipc.check();
 
     let explicitHeaders: ExplicitHeaders = {} as ExplicitHeaders;
     /**
