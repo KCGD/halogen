@@ -70,6 +70,15 @@ function HttpFwd(request:Request, next?:Next): void {
         // no hostname or hostname not mapped to a site
         request.res.writeHead(400);
         request.res.end("400 Bad request - no hostname or hostname not registered");
+
+        request.logger({
+            "host": request.explicitHeaders.host,
+            "ip": request.explicitHeaders.ip,
+            "request": request.explicitHeaders.url,
+            "resbytes": "0",
+            "rescode": "400",
+            "useragent": request.explicitHeaders.useragent
+        })
     }
 }
 

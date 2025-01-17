@@ -117,16 +117,18 @@ export function CreateHalogenServer(targetServer:string): void {
         secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0
     }
 
-    //establish pipeline
-    //FOWARDING / DEFFERAL
-    //security / defense
+    /**
+     * Establish pipeline
+     */
 
-    //TESTING AREA
-    //LOGTEST.setNext(Http2Https);
+    //Logged
     Http2Https.setNext(RateLimit);
     //TESTING AREA
 
+    //Logged
     RateLimit.setNext(ValidateUrl);
+
+    //Logged
     ValidateUrl.setNext(HttpFwd);
 
     //forwarding
