@@ -45,6 +45,7 @@ import { HalogenModule } from "./halogenModule";
 import { LogFormat } from "../util/logFormatter";
 import { createServer, IncomingMessage, RequestListener, ServerResponse } from "http";
 import { Server as HttpServer } from "http";
+import SanitizeURL from "./modules/SanitizeURL";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -132,7 +133,10 @@ export function CreateHalogenServer(targetServer:string): void {
     HttpFwd.setNext(ConvertURL);
 
     //convert url out of url form
-    ConvertURL.setNext(FileAccess);
+    ConvertURL.setNext(SanitizeURL);
+
+    //sanitize url components (XSS Prevention)
+    SanitizeURL.setNext(FileAccess);
 
     //LOCAL FILES
     FileAccess.setNext(HSTS);
