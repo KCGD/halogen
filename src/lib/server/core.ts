@@ -121,7 +121,7 @@ export function CreateHalogenServer(targetServer:string): void {
     //security / defense
 
     //TESTING AREA
-    LOGTEST.setNext(Http2Https);
+    //LOGTEST.setNext(Http2Https);
     Http2Https.setNext(RateLimit);
     //TESTING AREA
 
@@ -163,11 +163,11 @@ export function CreateHalogenServer(targetServer:string): void {
 
     if(Server.ssl === "true") {
         HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
-            HttpRequestHandler(req, res, Server, LOGTEST);
+            HttpRequestHandler(req, res, Server, Http2Https);
         })
     } else {
         HTTP_SERVER = createServer((req, res): void => {
-            HttpRequestHandler(req, res, Server, LOGTEST);
+            HttpRequestHandler(req, res, Server, Http2Https);
         })
     }
 

@@ -29,7 +29,6 @@ function HttpRedirect(request:Request, next?:Next): void {
             request.res.end();
 
             //log redirection
-            console.log("redirect to https");
             request.logger({
                 "forward": newurl,
                 "host": host,
