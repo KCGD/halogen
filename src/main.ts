@@ -18,6 +18,7 @@ import { CreateHalogenServer } from './lib/server/core';
 import { Async } from './lib/async/async';
 import { EditConfig } from './lib/util/EditConfig';
 import { Mksite } from './lib/util/site';
+import { execSync } from 'child_process';
 
 //rom import
 export const rom = require('./rom.js');
@@ -305,6 +306,18 @@ function Main(): void {
                         //0 translates to max threads. 
                         if(workeramt === 0) {
                             workeramt = cpus().length;
+
+                            // failsafe if cpus.length fails
+                            if(workeramt === 0) {
+                                Log(`W`, false, `Couldnt not determine number of cpus, falling back to nproc.`);
+
+                                try {
+                                    workeramt = parseInt(execSync("nproc").toString());
+                                } catch (e) {
+                                    Log(`E`, false, `nproc returned an unreadable result. ${e}`);
+                                    process.exit(1);
+                                }
+                            }
                         }
 
                         //spawn workers if enabled
