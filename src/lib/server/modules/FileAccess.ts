@@ -20,6 +20,14 @@ function FileAccess(request:Request, next?:Next): void {
     //site must be registered in sever to access files. 
     if(!request.site) {
         TEMP_Serve404(request);
+        request.logger({
+            "host": request.explicitHeaders.host,
+            "ip": request.explicitHeaders.ip,
+            "request": request.explicitHeaders.url,
+            "resbytes": "0",
+            "rescode": "404",
+            "useragent": request.explicitHeaders.useragent
+        })
     }
 
     else {
@@ -39,12 +47,28 @@ function FileAccess(request:Request, next?:Next): void {
         if(!existsSync(path)) {
             //path doesnt exist
             TEMP_Serve404(request);
+            request.logger({
+                "host": request.explicitHeaders.host,
+                "ip": request.explicitHeaders.ip,
+                "request": request.explicitHeaders.url,
+                "resbytes": "0",
+                "rescode": "404",
+                "useragent": request.explicitHeaders.useragent
+            })
         }
 
         //check if accessable
         else if(!Contains(GetPerms(path), ['r'])) {
             //halogen not allowed to read resource
             TEMP_Serve401(request);
+            request.logger({
+                "host": request.explicitHeaders.host,
+                "ip": request.explicitHeaders.ip,
+                "request": request.explicitHeaders.url,
+                "resbytes": "0",
+                "rescode": "401",
+                "useragent": request.explicitHeaders.useragent
+            })
         }
 
         //path is good

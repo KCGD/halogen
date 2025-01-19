@@ -38,11 +38,15 @@ function PartialContent(request:Request, next?:Next): void {
         //start readstream of whole file
         request.res.writeHead(200);
         createReadStream(path).pipe(request.res);
-        //createReadStream(path).pipe(request.streamTransformers[0]);
-        //console.log(`whole file read`);
-
-        //temporary end
-        //next? next(request) : null;
+        
+        request.logger({
+            "host": request.explicitHeaders.host,
+            "ip": request.explicitHeaders.ip,
+            "request": request.explicitHeaders.url,
+            "resbytes": String(stats.size),
+            "rescode": "200",
+            "useragent": request.explicitHeaders.useragent
+        })
     } else {
         /**
          * Range present. Parse and set code as 206
@@ -96,8 +100,15 @@ function PartialContent(request:Request, next?:Next): void {
         //what??????
         request.res.writeHead(206);
         createReadStream(path, {start: start, end: end}).pipe(request.res);
-        //createReadStream(path, {start: start, end: end}).pipe(request.streamTransformers[0]);
-        //next? next(request) : null;
+        
+        request.logger({
+            "host": request.explicitHeaders.host,
+            "ip": request.explicitHeaders.ip,
+            "request": request.explicitHeaders.url,
+            "resbytes": String(start == end? 0 : (end - start + 1)),
+            "rescode": "206",
+            "useragent": request.explicitHeaders.useragent
+        })
     }
 
     /**

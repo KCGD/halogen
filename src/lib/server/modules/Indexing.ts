@@ -52,6 +52,16 @@ function Indexing(request:Request, next?:Next): void {
             if(indexingAllowed) {
                 request.res.writeHead(200);
                 BuildIndexPage(request.explicitHeaders.url, readdirSync(join(root, request.explicitHeaders.url)), request);
+
+                //reveiw this one
+                request.logger({
+                    "host": request.explicitHeaders.host,
+                    "ip": request.explicitHeaders.ip,
+                    "request": request.explicitHeaders.url,
+                    "resbytes": request.res.writableLength.toString(),
+                    "rescode": "200",
+                    "useragent": request.explicitHeaders.useragent
+                })
             } else {
                 (next)? next(request) : null;
             }

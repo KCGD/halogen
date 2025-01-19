@@ -57,6 +57,16 @@ function HttpFwd(request:Request, next?:Next): void {
                             "ignorePath": true
                         } as ServerOptions)
                     }
+
+                    request.logger({
+                        "forward": fwdUrl.toString(),
+                        "host": request.explicitHeaders.host,
+                        "ip": request.explicitHeaders.ip,
+                        "request": request.explicitHeaders.url,
+                        "resbytes": "0",
+                        "rescode": "200",
+                        "useragent": request.explicitHeaders.useragent
+                    })
                 }
             }
             

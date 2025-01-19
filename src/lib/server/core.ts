@@ -132,27 +132,35 @@ export function CreateHalogenServer(targetServer:string): void {
     ValidateUrl.setNext(HttpFwd);
 
     //forwarding
+    //Logged
     HttpFwd.setNext(ConvertURL);
 
     //convert url out of url form
+    //Logging not needed
     ConvertURL.setNext(SanitizeURL);
 
     //sanitize url components (XSS Prevention)
+    //Logging not needed
     SanitizeURL.setNext(FileAccess);
 
     //LOCAL FILES
+    //Logged
     FileAccess.setNext(HSTS);
 
     //HSTS
+    //Logging not needed
     HSTS.setNext(MimeType);
 
     //TESTING - Mimes
+    //Logging not needed
     MimeType.setNext(Indexing);
 
     //Indexing
+    //Logged - Reveiw for resbytes
     Indexing.setNext(DefaultPagePriority);
 
     //Default page
+    //No logging needed
     DefaultPagePriority.setNext(PartialContent);
 
     //Partial content
