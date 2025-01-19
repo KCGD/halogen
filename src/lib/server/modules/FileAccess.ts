@@ -23,7 +23,7 @@ function FileAccess(request:Request, next?:Next): void {
         request.logger({
             "host": request.explicitHeaders.host,
             "ip": request.explicitHeaders.ip,
-            "request": request.explicitHeaders.url,
+            "request": decodeURI(request.explicitHeaders.url),
             "resbytes": "0",
             "rescode": "404",
             "useragent": request.explicitHeaders.useragent
@@ -36,11 +36,11 @@ function FileAccess(request:Request, next?:Next): void {
         //split based on if site specifies absolute root or not. if not absolute, join with: server root, www, site name, [site relative root]
         if(isAbsolute(request.site.root)) {
             //is absolute, join request url to site root
-            path = join(request.site.root, request.explicitHeaders.url);
+            path = join(request.site.root, decodeURI(request.explicitHeaders.url));
         } else {
             //is relative
             //join request url with generated root
-            path = join(request.server.root, "www", request.site.name, request.site.root, request.explicitHeaders.url);
+            path = join(request.server.root, "www", request.site.name, request.site.root, decodeURI(request.explicitHeaders.url));
         }
 
         //check if path exists
@@ -50,7 +50,7 @@ function FileAccess(request:Request, next?:Next): void {
             request.logger({
                 "host": request.explicitHeaders.host,
                 "ip": request.explicitHeaders.ip,
-                "request": request.explicitHeaders.url,
+                "request": decodeURI(request.explicitHeaders.url),
                 "resbytes": "0",
                 "rescode": "404",
                 "useragent": request.explicitHeaders.useragent
@@ -64,7 +64,7 @@ function FileAccess(request:Request, next?:Next): void {
             request.logger({
                 "host": request.explicitHeaders.host,
                 "ip": request.explicitHeaders.ip,
-                "request": request.explicitHeaders.url,
+                "request": decodeURI(request.explicitHeaders.url),
                 "resbytes": "0",
                 "rescode": "401",
                 "useragent": request.explicitHeaders.useragent

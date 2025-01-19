@@ -21,7 +21,7 @@ function PartialContent(request:Request, next?:Next): void {
 
     //ignore is safe. Site has been confirmed to exist by this point
     //@ts-ignore
-    let path = join(request.server.root, "www", request.site.name, request.site.root, request.explicitHeaders.url);
+    let path = join(request.server.root, "www", request.site.name, request.site.root, decodeURI(request.explicitHeaders.url));
 
     //get file stats
     let stats = statSync(path);
@@ -42,7 +42,7 @@ function PartialContent(request:Request, next?:Next): void {
         request.logger({
             "host": request.explicitHeaders.host,
             "ip": request.explicitHeaders.ip,
-            "request": request.explicitHeaders.url,
+            "request": decodeURI(request.explicitHeaders.url),
             "resbytes": String(stats.size),
             "rescode": "200",
             "useragent": request.explicitHeaders.useragent
@@ -104,7 +104,7 @@ function PartialContent(request:Request, next?:Next): void {
         request.logger({
             "host": request.explicitHeaders.host,
             "ip": request.explicitHeaders.ip,
-            "request": request.explicitHeaders.url,
+            "request": decodeURI(request.explicitHeaders.url),
             "resbytes": String(start == end? 0 : (end - start + 1)),
             "rescode": "206",
             "useragent": request.explicitHeaders.useragent

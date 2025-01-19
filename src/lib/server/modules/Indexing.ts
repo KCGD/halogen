@@ -19,7 +19,7 @@ function Indexing(request:Request, next?:Next): void {
         /**
          * Check if target is a directory. If not, forward
          */
-        if(!statSync(join(root, request.explicitHeaders.url)).isDirectory()) {
+        if(!statSync(join(root, decodeURI(request.explicitHeaders.url))).isDirectory()) {
             (next)? next(request) : null;
         } else {
             /**
