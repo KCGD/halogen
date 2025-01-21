@@ -49,7 +49,7 @@ export type processArgs = {
     skipEdit: boolean;
     printVer: boolean;
     queryType: Query;
-    query: string;
+    query: string[];
 }
 //define object for process arguments
 export var ProcessArgs:processArgs = {
@@ -62,7 +62,7 @@ export var ProcessArgs:processArgs = {
     skipEdit: false,
     printVer: false,
     queryType: Query.Server,
-    query: "",
+    query: [],
 }
 
 //export routes
@@ -132,6 +132,7 @@ for(let i = 0; i < process.argv.length; i++) {
         } break;
 
         //query
+        //query structure [name or all, prop / all, prop, prop...]
         case "query": {
             ProcessArgs.action = Action.Query;
 
@@ -160,10 +161,10 @@ for(let i = 0; i < process.argv.length; i++) {
             /**
              * Determine query
              */
-            if(!process.argv[i+2]) {
-                ProcessArgs.query = "all";
-            } else {
-                ProcessArgs.query = process.argv[i+2];
+            let ii = i + 2;
+            while(process.argv[ii]) {
+                ProcessArgs.query.push(process.argv[ii]);
+                ii++;
             }
         }
     }
@@ -342,7 +343,22 @@ function Main(): void {
                     //switch on query type (server or site), 
                     switch(ProcessArgs.queryType) {
                         case Query.Server: {
-                            
+                            if(!Object.keys(Config.servers).includes(ProcessArgs.query[0]) && ProcessArgs.query[0] !== "all") {
+                                Log(`E`, false, `Query failed, no server exists with name "${ProcessArgs.query[0]}".`);
+                                process.exit(1);
+                            }
+
+                            /**
+                             * Run query
+                             */
+                            if(ProcessArgs.query[1] === "all") {
+
+                            } else {
+                                for(let i=2; i < ProcessArgs.query.length; i++) {
+                                    
+                                }
+                            }
+
                         } break;
                     }
                 } break;
