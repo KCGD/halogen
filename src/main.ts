@@ -19,6 +19,7 @@ import { Async } from './lib/async/async';
 import { EditConfig } from './lib/util/EditConfig';
 import { Mksite } from './lib/util/site';
 import { execSync } from 'child_process';
+import { printProps } from './lib/util/query';
 
 //rom import
 export const rom = require('./rom.js');
@@ -347,7 +348,7 @@ function Main(): void {
 
                         case Query.Server: {
                             let servers:string[] = [];
-                            let props:string[] = [];
+                            let props:string[] | "all" = [];
 
                             //get servers
                             if(!ProcessArgs.query[0] || ProcessArgs.query[0] === "all") {
@@ -358,41 +359,14 @@ function Main(): void {
 
                             //get props
                             if(!ProcessArgs.query[1] || ProcessArgs.query[1] === "all") {
-                                props = ["all"];
+                                props = "all";
                             } else {
                                 props = ProcessArgs.query[1].split(",");
                             }
 
                             //print props
                             for(const server in servers) {
-                                let this_prop_list = [];
-                                let this_server = Config.servers[servers[server]];
-
-                                //check if server is defined
-                                if(!this_server) {
-                                    Log(`E`, false, `No server exists under name "${servers[server]}"`);
-                                    break;
-                                }
-
-                                let this_server_keys = Object.keys(this_server);
-                                console.log(`Server: ${servers[server]}`);
-                                
-                                if(props[0] === "all") {
-                                    this_prop_list = this_server_keys;
-                                } else {
-                                    this_prop_list = props;
-                                }
-
-                                for(const prop in this_prop_list) {
-                                    if(!this_server_keys.includes(this_prop_list[prop])) {
-                                        Log(`W`, false, `No property ${this_prop_list[prop]} exists in server ${servers[server]}.`);
-                                        break;
-                                    } else {
-                                        //checked above
-                                        //@ts-ignore
-                                        console.log(`    ${this_prop_list[prop]}: ${JSON.stringify(this_server[this_prop_list[prop]])}`)
-                                    }
-                                }
+                                printProps(servers[server], props, 4, true);
                             }
                         } break;
                     }
