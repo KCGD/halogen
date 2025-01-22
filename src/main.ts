@@ -340,25 +340,60 @@ function Main(): void {
                  * Query
                  */
                 case Action.Query: {
+                    let queuedObjects = [];
+
                     //switch on query type (server or site), 
                     switch(ProcessArgs.queryType) {
+
                         case Query.Server: {
-                            if(!Object.keys(Config.servers).includes(ProcessArgs.query[0]) && ProcessArgs.query[0] !== "all") {
-                                Log(`E`, false, `Query failed, no server exists with name "${ProcessArgs.query[0]}".`);
-                                process.exit(1);
+                            let servers:string[] = [];
+                            let props:string[] = [];
+
+                            //get servers
+                            if(!ProcessArgs.query[0] || ProcessArgs.query[0] === "all") {
+                                servers = Object.keys(Config.servers);
+                            } else {
+                                servers = ProcessArgs.query[0].split(",");
                             }
 
-                            /**
-                             * Run query
-                             */
-                            if(ProcessArgs.query[1] === "all") {
-
+                            //get props
+                            if(!ProcessArgs.query[1] || ProcessArgs.query[1] === "all") {
+                                props = ["all"];
                             } else {
-                                for(let i=2; i < ProcessArgs.query.length; i++) {
-                                    
+                                props = ProcessArgs.query[1].split(",");
+                            }
+
+                            //print props
+                            for(const server in servers) {
+                                let this_prop_list = [];
+                                let this_server = Config.servers[servers[server]];
+
+                                //check if server is defined
+                                if(!this_server) {
+                                    Log(`E`, false, `No server exists under name "${servers[server]}"`);
+                                    break;
+                                }
+
+                                let this_server_keys = Object.keys(this_server);
+                                console.log(`Server: ${servers[server]}`);
+                                
+                                if(props[0] === "all") {
+                                    this_prop_list = this_server_keys;
+                                } else {
+                                    this_prop_list = props;
+                                }
+
+                                for(const prop in this_prop_list) {
+                                    if(!this_server_keys.includes(this_prop_list[prop])) {
+                                        Log(`W`, false, `No property ${this_prop_list[prop]} exists in server ${servers[server]}.`);
+                                        break;
+                                    } else {
+                                        //checked above
+                                        //@ts-ignore
+                                        console.log(`    ${this_prop_list[prop]}: ${JSON.stringify(this_server[this_prop_list[prop]])}`)
+                                    }
                                 }
                             }
-
                         } break;
                     }
                 } break;
