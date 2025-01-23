@@ -366,7 +366,8 @@ function Main(): void {
 
                             //print props
                             for(const server in servers) {
-                                printProps(servers[server], props, 4, true);
+                                console.log(`~ ${servers[server]}`);
+                                printProps(Config.servers[servers[server]], props, 4, true);
                             }
                         } break;
                     }
