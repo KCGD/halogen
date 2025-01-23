@@ -381,6 +381,12 @@ function Main(): void {
 
                             //print props
                             for(const item in items) {
+                                //verify server
+                                if(!object[items[item]]) {
+                                    Log(`E`, false, `No server exists with name "${items[item]}".`);
+                                    continue;
+                                }
+
                                 console.log(`~ ${items[item]}`);
                                 printProps(object[items[item]], props, 4, true);
                             }
