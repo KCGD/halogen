@@ -1,4 +1,43 @@
-halogen (v0.0.9-6)
+halogen (v0.0.9-7)
 
-This is an example help file.
-Please put any useful usage information about the program in this file.
+Usage: halogen <action?> <arg(s)> <flag(s)>
+
+Actions:
+    start (default)                                                     ~ Starts the server.
+                                                                        (action will run by default if
+                                                                        none specified).
+                                                                        Will automatically drop
+                                                                        configuration files and create
+                                                                        webroots if non-existant.
+    mksite      <server> <site>                                         ~ Create a new site.
+                                                                        Must specify parent server and
+                                                                        name of site. Creates new site
+                                                                        in parent server's "www" directory.
+                                                                        Will automatically open new site's
+                                                                        configuration unless --noedit
+                                                                        specified.
+    edconfig    <server> <site?>                                        ~ Edit site/server configurations.
+                                                                        Specify either a server name to edit
+                                                                        it's configuration, or add a site name
+                                                                        to edit the site configuration.
+    query       <type> <server(s),> <site(s), / prop(s),> <prop(s),>    ~ Query configuration information
+                                                                        about sites/servers.
+                                                                        Requires "site" or "server" type to
+                                                                        be specified.
+                                                                        All names and properties specified can
+                                                                        either be singular, or separated by comma
+                                                                        to specify multiple.
+                                                                        Example: query server main all name,port
+                                                                        will report all site names and ports under 
+                                                                        the server "main".
+    goto        <type> <server> <site(?)>                               ~ Initializes a shell in the specified
+                                                                        site / server root directory.
+
+Flags:
+    --help -h                                                           ~ Prints this file.
+    --license                                                           ~ Prints server licensing information.
+    --debug                                                             ~ Enables additional debug messaging.
+                                                                        (useful for diagnosing problems with
+                                                                        the server).
+    --version                                                           ~ Prints the active server version.
+    --noedit                                                            ~ Skip editing when creating a new site.
