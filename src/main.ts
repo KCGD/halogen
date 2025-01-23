@@ -20,6 +20,7 @@ import { EditConfig } from './lib/util/EditConfig';
 import { Mksite } from './lib/util/site';
 import { execSync } from 'child_process';
 import { printProps } from './lib/util/query';
+import { make_shell } from './lib/util/shell';
 
 //rom import
 export const rom = require('./rom.js');
@@ -31,7 +32,8 @@ export enum Action {
     Start = "start",
     Mksite = "mksite",
     Edconfig = "edconfig",
-    Query = "query"
+    Query = "query",
+    Goto = "goto",
 }
 
 export enum Query {
@@ -163,6 +165,17 @@ for(let i = 0; i < process.argv.length; i++) {
              * Determine query
              */
             let ii = i + 2;
+            while(process.argv[ii]) {
+                ProcessArgs.query.push(process.argv[ii]);
+                ii++;
+            }
+        } break;
+
+        // Goto
+        case "goto": {
+            ProcessArgs.action = Action.Goto;
+            //use query
+            let ii = i + 1;
             while(process.argv[ii]) {
                 ProcessArgs.query.push(process.argv[ii]);
                 ii++;
@@ -440,6 +453,76 @@ function Main(): void {
                                 }
                             }
                         } break;
+                    }
+                } break;
+
+                //goto
+                // query style:
+                //      server: [type, name]
+                //      site: [type, name, name]
+                case Action.Goto: {
+                    //figure out path
+                    switch (ProcessArgs.query[0]) {
+                        case "site": {
+                            if(!Object.keys(Config.servers).includes(ProcessArgs.query[1])) {
+                                Log(`E`, false, `No server exists with name "${ProcessArgs.query[1]}".`);
+                                process.exit(1);
+                            }
+
+                            //define server
+                            let this_server = Config.servers[ProcessArgs.query[1]];
+
+                            // confirm root directory
+                            if(!this_server.root || this_server.root === "none") {
+                                Log(`E`, false, `Server "${ProcessArgs.query[1]}" has no root directory.`);
+                                process.exit(1);
+                            }
+
+                            // confirm site
+                            let site_path = path.join(this_server.root, "www", ProcessArgs.query[2]);
+                            if(!fs.existsSync(site_path)) {
+                                Log(`E`, false, `No site with name "${ProcessArgs.query[2]}" exists in server "${ProcessArgs.query[1]}"`);
+                                process.exit(1);
+                            }
+
+                            // spawn shell
+                            try {
+                                make_shell(site_path);
+                                process.exit(0);
+                            } catch (e) {
+                                Log(`E`, false, `Encountered error when spawning shell: ${e}.`);
+                                process.exit(1);
+                            }
+                        } break;
+
+                        case "server": {
+                            if(!Object.keys(Config.servers).includes(ProcessArgs.query[1])) {
+                                Log(`E`, false, `No server exists with name "${ProcessArgs.query[1]}".`);
+                                process.exit(1);
+                            }
+
+                            //define server
+                            let this_server = Config.servers[ProcessArgs.query[1]];
+
+                            // confirm root directory
+                            if(!this_server.root || this_server.root === "none") {
+                                Log(`E`, false, `Server "${ProcessArgs.query[1]}" has no root directory.`);
+                                process.exit(1);
+                            }
+
+                            //create shell in server root directory
+                            try {
+                                make_shell(this_server.root);
+                                process.exit(0);
+                            } catch (e) {
+                                Log(`E`, false, `Encountered error when spawning shell: ${e}.`);
+                                process.exit(1);
+                            }
+                        } break;
+
+                        default:
+                            Log(`E`, false, `Unknown goto type "${ProcessArgs.query[0]}".`);
+                            process.exit(1);
                     }
                 } break;
             }
