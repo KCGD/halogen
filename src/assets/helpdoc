@@ -27,8 +27,8 @@ Actions:
                                                                         All names and properties specified can
                                                                         either be singular, or separated by comma
                                                                         to specify multiple.
-                                                                        Example: query server main all name,port
-                                                                        will report all site names and ports under 
+                                                                        Example: query server main all name,hostnames
+                                                                        will report all site names and hostnames under 
                                                                         the server "main".
     goto        <type> <server> <site(?)>                               ~ Initializes a shell in the specified
                                                                         site / server root directory.
