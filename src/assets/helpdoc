@@ -27,7 +27,7 @@ Actions:
                                                                         All names and properties specified can
                                                                         either be singular, or separated by comma
                                                                         to specify multiple.
-                                                                        Example: query server secure all name,hostnames
+                                                                        Example: query site secure all name,hostnames
                                                                         will report all site names and hostnames under 
                                                                         the server "secure".
     goto        <type> <server> <site(?)>                               ~ Initializes a shell in the specified
