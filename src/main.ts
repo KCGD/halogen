@@ -341,20 +341,22 @@ function Main(): void {
                  * Query
                  */
                 case Action.Query: {
-                    let queuedObjects = [];
-
                     //switch on query type (server or site), 
                     switch(ProcessArgs.queryType) {
-
                         case Query.Server: {
-                            let servers:string[] = [];
+                            let object = Config.servers;
+
+                            /**
+                             * Run query
+                             */
+                            let items:string[] = [];
                             let props:string[] | "all" = [];
 
                             //get servers
                             if(!ProcessArgs.query[0] || ProcessArgs.query[0] === "all") {
-                                servers = Object.keys(Config.servers);
+                                items = Object.keys(object);
                             } else {
-                                servers = ProcessArgs.query[0].split(",");
+                                items = ProcessArgs.query[0].split(",");
                             }
 
                             //get props
@@ -365,9 +367,76 @@ function Main(): void {
                             }
 
                             //print props
-                            for(const server in servers) {
-                                console.log(`~ ${servers[server]}`);
-                                printProps(Config.servers[servers[server]], props, 4, true);
+                            for(const item in items) {
+                                console.log(`~ ${items[item]}`);
+                                printProps(object[items[item]], props, 4, true);
+                            }
+                        } break;
+
+                        /**
+                         * Site query
+                         */
+                        case Query.Site: {
+                            /**
+                             * Run query
+                             */
+                            let items:string[] = [];
+                            let props:string[] | "all" = [];
+                            let this_server: Server;
+
+                            //define servers
+                            let servers:string[];
+                            if(ProcessArgs.query[0] && !(ProcessArgs.query[0] === "all")) {
+                                servers = ProcessArgs.query[0].split(",");
+                            } else {
+                                servers = Object.keys(Config.servers);
+                            }
+
+                            for(const i in servers) {
+                                let server_name = servers[i];
+
+                                //confirm server
+                                if(!Object.keys(Config.servers).includes(server_name)) {
+                                    Log(`E`, false, `No server exists with name "${server_name}".`);
+                                    process.exit(1);
+                                }
+
+                                //define server
+                                this_server = Config.servers[server_name];
+
+                                //make sure server has root
+                                if(!this_server.root || this_server.root === "none") {
+                                    Log(`E`, false, `Server "${server_name}" has no root directory.`);
+                                    continue;
+                                }
+
+                                //get site (from server webroot)
+                                if(!ProcessArgs.query[1] || ProcessArgs.query[1] === "all") {
+                                    items = fs.readdirSync(path.join(this_server.root, "www"));
+                                } else {
+                                    items = ProcessArgs.query[1].split(",");
+                                }
+
+                                //get props
+                                if(!ProcessArgs.query[2] || ProcessArgs.query[2] === "all") {
+                                    props = "all";
+                                } else {
+                                    props = ProcessArgs.query[2].split(",");
+                                }
+
+                                //print props
+                                console.log(`~ ${server_name}`);
+                                for(const item in items) {
+                                    //verify site
+                                    if(!fs.existsSync(path.join(this_server.root, "www", items[item], "site.conf"))) {
+                                        Log(`E`, false, `No site with name "${items[item]}" exists under server "${ProcessArgs.query[0]}".`);
+                                    }
+
+                                    let site_config = ValidateSiteConfig(parseSync(path.join(this_server.root, "www", items[item], "site.conf")));
+
+                                    console.log(`    ~ ${items[item]}`);
+                                    printProps(site_config, props, 8, true);
+                                }
                             }
                         } break;
                     }

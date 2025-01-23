@@ -35,29 +35,31 @@ export function printProps(object:any, props: "all" | string[], offset: number, 
         //null
         if(thisprop === null) {
             process.stdout.write("null\n");
+            continue;
         }
 
         // array
-         else if(Array.isArray(thisprop)) {
+        if(Array.isArray(thisprop)) {
             //add offset
             process.stdout.write("\n");
             for(const item in thisprop) {
                 process.stdout.write(`${make_offset(offset+2)}${thisprop[item]},\n`);
             }
+            continue;
         }
 
         // object
-        else if(typeof thisprop === "object" && recursive) {
+        if(typeof thisprop === "object" && recursive) {
             process.stdout.write("\n");
             printProps(thisprop, "all", offset+2, true);
+            continue;
         } else if(!recursive && typeof thisprop === "object") {
             process.stdout.write("object sub-property\n");
+            continue;
         }
 
         //value
-        else {
-            process.stdout.write(`${object[thispropname]}\n`);
-        }
+        process.stdout.write(`${object[thispropname]}\n`);
     }
 }
 
