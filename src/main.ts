@@ -430,6 +430,7 @@ function Main(): void {
                                     //verify site
                                     if(!fs.existsSync(path.join(this_server.root, "www", items[item], "site.conf"))) {
                                         Log(`E`, false, `No site with name "${items[item]}" exists under server "${ProcessArgs.query[0]}".`);
+                                        continue;
                                     }
 
                                     let site_config = ValidateSiteConfig(parseSync(path.join(this_server.root, "www", items[item], "site.conf")));
