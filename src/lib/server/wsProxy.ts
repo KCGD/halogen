@@ -27,7 +27,6 @@ export function WsProxy(HttpServer:Http2SecureServer | HttpServer, Server:Server
                 let doingFwd:boolean = false;
 
                 for(let i = 0; i < fwds.length; i++) {
-                    //console.log(`${normalize(req.url)} starts ${normalize(fwds[i])}: ${normalize(req.url).startsWith(normalize(fwds[i]))}`);
                     if((normalize(req.url).startsWith(normalize(fwds[i])) || fwds[i] == '*') && !doingFwd) {
                         //forward match found
                         //url is registered to have a forward.
@@ -37,9 +36,19 @@ export function WsProxy(HttpServer:Http2SecureServer | HttpServer, Server:Server
                         //modify url header relative to api path
                         req.url = join(sep, relative(fwds[i], req.url));
 
+                        /**
+                         * generate forward headers
+                         * //by="[::ffff:127.0.0.1]:17443";for="[::ffff:127.0.0.1]:51576";proto=[http/https];host=[host]
+                         */
+                        let fwd_header = `by="[::ffff:127.0.0.1]:${Server.workerport}";for="[${fwdUrl.hostname}]:${fwdUrl.port}";proto=${(Server.ssl === "true")? "https" : "http"};host=${req.headers.host}`
+
                         let messageBacklog:MessageEvent[] = [] as MessageEvent[];
 
-                        let proxy = new WebSocket(site.forwards_ws[fwds[i]]);
+                        let proxy = new WebSocket(site.forwards_ws[fwds[i]], {
+                            "headers": {
+                                "forwarded": fwd_header
+                            }
+                        });
                         proxy.onopen = function() {
                             /**
                              * forward
