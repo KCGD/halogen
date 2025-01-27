@@ -33,14 +33,12 @@ function HttpFwd(request:Request, next?:Next): void {
 
                     //modify url header relative to api path
                     let relativeUrl = join(sep, relative(fwds[i], request.explicitHeaders.url));
-                    console.log(fwds[i], request.explicitHeaders.url);
 
                     //switch based on http version
                     if(request.req.httpVersionMajor === 2) {
                         /**
                          * Http 2.x request
                          */
-                        console.log("http2 proxy", join(fwdUrl.pathname, relativeUrl));
                         //apply the proxy
                         Http2Proxy.web(request.req as Http2ServerRequest, request.res as Http2ServerResponse, ({
                             "hostname": fwdUrl.hostname,
@@ -51,7 +49,6 @@ function HttpFwd(request:Request, next?:Next): void {
                         /**
                          * Http 1.x request
                          */
-                        console.log("http1 proxy", `${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`);
                         HttpProxy.createProxy().web(request.req as IncomingMessage, request.res as ServerResponse<IncomingMessage>, {
                             "target": `${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`,
                             "ignorePath": true

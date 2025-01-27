@@ -16,23 +16,18 @@ export function WsProxy(HttpServer:Http2SecureServer | HttpServer, Server:Server
      * Handle http1.1 (upgrade) to ws
      */
     HttpServer.on('upgrade', (req, socket, head): void => {
-        console.log("upgrade");
         wss.handleUpgrade(req, socket, head, (ws): void => {
             wss.emit("connection", ws, req);
 
             if(!req.headers["host"] || !hostnameMap[req.headers["host"]]) {
-                console.log("dont forward ws", req.headers["host"], hostnameMap[req.headers["host"]]);
-                console.log(req.headers);
                 ws.close();
             } else {
-                console.log("try forward");
-                console.log(req.headers);
                 let site:SiteConfig = hostnameMap[req.headers["host"]];
                 let fwds:string[] = Object.keys(site.forwards_ws);
                 let doingFwd:boolean = false;
 
                 for(let i = 0; i < fwds.length; i++) {
-                    console.log(`${normalize(req.url)} starts ${normalize(fwds[i])}: ${normalize(req.url).startsWith(normalize(fwds[i]))}`);
+                    //console.log(`${normalize(req.url)} starts ${normalize(fwds[i])}: ${normalize(req.url).startsWith(normalize(fwds[i]))}`);
                     if((normalize(req.url).startsWith(normalize(fwds[i])) || fwds[i] == '*') && !doingFwd) {
                         //forward match found
                         //url is registered to have a forward.
@@ -42,14 +37,10 @@ export function WsProxy(HttpServer:Http2SecureServer | HttpServer, Server:Server
                         //modify url header relative to api path
                         req.url = join(sep, relative(fwds[i], req.url));
 
-                        console.log("forward ws");
-                        console.log(`fwd to: ${site.forwards_ws[fwds[i]]}`);
-
                         let messageBacklog:MessageEvent[] = [] as MessageEvent[];
 
                         let proxy = new WebSocket(site.forwards_ws[fwds[i]]);
                         proxy.onopen = function() {
-                            console.log("proxy connected");
                             /**
                              * forward
                              */
@@ -60,12 +51,10 @@ export function WsProxy(HttpServer:Http2SecureServer | HttpServer, Server:Server
                             }
 
                             ws.onmessage = function(message) {
-                                console.log(`to proxy: ${message.data}`);
                                 proxy.send(message.data);
                             }
 
                             proxy.onmessage = function(message) {
-                                console.log(`to client: ${message.data}`);
                                 ws.send(message.data);
                             }
 
