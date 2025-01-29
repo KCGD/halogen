@@ -22,7 +22,7 @@
     "start:run": "sudo node src/.tsOut/main"
   },
   "author": "",
-  "license": "GPL-2.0-only",
+  "license": "GPL-3.0-only",
   "devDependencies": {
     "@types/cli-color": "^2.0.2",
     "@types/http-proxy": "^1.17.15",
