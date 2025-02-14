@@ -5,9 +5,7 @@
  */
 
 import { join, normalize, relative, sep } from "path";
-import { SiteConfig } from "../../config2/siteConfig";
 import { Request } from "../Request";
-import { hostnameMap } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 import Http2Proxy from 'http2-proxy'
 import HttpProxy, { ServerOptions } from 'http-proxy';
@@ -43,15 +41,15 @@ function HttpFwd(request:Request, next?:Next): void {
                         Http2Proxy.web(request.req as Http2ServerRequest, request.res as Http2ServerResponse, ({
                             "hostname": fwdUrl.hostname,
                             "port": parseInt(fwdUrl.port),
-                            "path": join(fwdUrl.pathname, relativeUrl)
+                            "path": encodeURI(join(fwdUrl.pathname, (relativeUrl))),
                         }))
                     } else {
                         /**
                          * Http 1.x request
                          */
                         HttpProxy.createProxy().web(request.req as IncomingMessage, request.res as ServerResponse<IncomingMessage>, {
-                            "target": `${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`,
-                            "ignorePath": true
+                            "target": encodeURI(`${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`),
+                            "ignorePath": true,
                         } as ServerOptions)
                     }
 
