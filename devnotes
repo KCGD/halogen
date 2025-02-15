@@ -120,4 +120,4 @@ Integration with legacy server:
 use su for privelage change, pass process.argv (all but first two items) as arguments. use process.argv.slice(2)
 
 TODO:
-    Make sure all logging fields work!
+    New feature? --find option for query, highlights specified text if found in query result. specify multiple with ","
