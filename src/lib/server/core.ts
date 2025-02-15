@@ -46,6 +46,8 @@ import { LogFormat } from "../util/logFormatter";
 import { createServer, IncomingMessage, RequestListener, ServerResponse } from "http";
 import { Server as HttpServer } from "http";
 import SanitizeURL from "./modules/SanitizeURL";
+import { Agent as HttpsAgent} from "https";
+import { Agent as HttpAgent } from "http";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -174,15 +176,18 @@ export function CreateHalogenServer(targetServer:string): void {
      */
 
     let HTTP_SERVER: HttpServer | Http2SecureServer;
+    let GLOBAL_HTTP_AGENT: HttpAgent | HttpsAgent;
 
     if(Server.ssl === "true") {
         HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
             HttpRequestHandler(req, res, Server, Http2Https);
         })
+        GLOBAL_HTTP_AGENT = new HttpsAgent({'keepAlive': true});
     } else {
         HTTP_SERVER = createServer((req, res): void => {
             HttpRequestHandler(req, res, Server, Http2Https);
         })
+        GLOBAL_HTTP_AGENT = new HttpAgent({"keepAlive": true});
     }
 
     //set up listener
