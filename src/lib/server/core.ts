@@ -13,7 +13,7 @@ import { Log } from "../util/debug";
 import { Server } from "../config2/halogenConfig";
 import { AccessLog, ServerLog } from "../workers/workerlogopts";
 import IPC from "../ipc/forkedIpc";
-import { Http2SecureServer, Http2ServerRequest, Http2ServerResponse, createSecureServer } from "http2";
+import { Http2SecureServer, Http2ServerRequest, Http2ServerResponse, SecureServerOptions, createSecureServer } from "http2";
 import { readFileSync, readdirSync } from "fs";
 import * as constants from 'constants';
 import { Config, Routes } from "../../main";
@@ -108,15 +108,15 @@ export function CreateHalogenServer(targetServer:string): void {
     }
 
     //define server settings
-    let serverSettings = {
-        path: (Server.root)? Server.root : undefined,
+    let serverSettings: SecureServerOptions = {
         key: (Server.ssl && Server.ssl_config?.key)? readFileSync(Server.ssl_config?.key) : undefined,
         cert: (Server.ssl && Server.ssl_config?.cert)? readFileSync(Server.ssl_config?.cert) : undefined,
         ca: (Server.ssl && Server.ssl_config?.ca)? readFileSync(Server.ssl_config?.ca) : undefined,
         allowHTTP1: (Server.allowHttp1 === "true"),
         ciphers: (Server.security?.useCipherList && Server.security.ciphers) ? Server.security.ciphers.join(":") : undefined,
         honorCipherOrder: (Server.security?.useCipherList && Server.security.ciphers) ? true : false,
-        secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0
+        secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0,
+        "keepAlive": true,
     }
 
     /**
@@ -179,15 +179,15 @@ export function CreateHalogenServer(targetServer:string): void {
     let GLOBAL_HTTP_AGENT: HttpAgent | HttpsAgent;
 
     if(Server.ssl === "true") {
+        GLOBAL_HTTP_AGENT = new HttpsAgent({'keepAlive': true});
         HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
             HttpRequestHandler(req, res, Server, Http2Https);
         })
-        GLOBAL_HTTP_AGENT = new HttpsAgent({'keepAlive': true});
     } else {
-        HTTP_SERVER = createServer((req, res): void => {
+        GLOBAL_HTTP_AGENT = new HttpAgent({"keepAlive": true});
+        HTTP_SERVER = createServer({"keepAlive": true}, (req, res): void => {
             HttpRequestHandler(req, res, Server, Http2Https);
         })
-        GLOBAL_HTTP_AGENT = new HttpAgent({"keepAlive": true});
     }
 
     //set up listener
