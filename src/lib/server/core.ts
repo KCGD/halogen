@@ -117,7 +117,7 @@ export function CreateHalogenServer(targetServer:string): void {
         honorCipherOrder: (Server.security?.useCipherList && Server.security.ciphers) ? true : false,
         secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0,
         "keepAlive": true,
-        settings: { initialWindowSize: 8 * 1024 * 1024} 
+        settings: { initialWindowSize: 12 * 1024 * 1024} 
     }
 
     /**
@@ -187,7 +187,7 @@ export function CreateHalogenServer(targetServer:string): void {
         // TODO: Un-hardcode this
         HTTP_SERVER.on("session", (session) => {
             // set window size (prevents performance degredation bug)
-            session.setLocalWindowSize(8*1024*1024);
+            session.setLocalWindowSize(12*1024*1024);
         })
     } else {
         HTTP_SERVER = createServer({"keepAlive": true}, (req, res): void => {
