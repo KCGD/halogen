@@ -117,6 +117,7 @@ export function CreateHalogenServer(targetServer:string): void {
         honorCipherOrder: (Server.security?.useCipherList && Server.security.ciphers) ? true : false,
         secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0,
         "keepAlive": true,
+        settings: { initialWindowSize: 8 * 1024 * 1024} 
     }
 
     /**
@@ -179,14 +180,18 @@ export function CreateHalogenServer(targetServer:string): void {
     let GLOBAL_HTTP_AGENT: HttpAgent | HttpsAgent;
 
     if(Server.ssl === "true") {
-        GLOBAL_HTTP_AGENT = new HttpsAgent({'keepAlive': true});
         HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
-            HttpRequestHandler(req, res, Server, Http2Https);
+            HttpRequestHandler(req, res, Server, Http2Https, GLOBAL_HTTP_AGENT);
+        })
+
+        // TODO: Un-hardcode this
+        HTTP_SERVER.on("session", (session) => {
+            // set window size (prevents performance degredation bug)
+            session.setLocalWindowSize(8*1024*1024);
         })
     } else {
-        GLOBAL_HTTP_AGENT = new HttpAgent({"keepAlive": true});
         HTTP_SERVER = createServer({"keepAlive": true}, (req, res): void => {
-            HttpRequestHandler(req, res, Server, Http2Https);
+            HttpRequestHandler(req, res, Server, Http2Https, GLOBAL_HTTP_AGENT);
         })
     }
 
@@ -199,7 +204,7 @@ export function CreateHalogenServer(targetServer:string): void {
 
 
 //begin http request pipeline
-function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http2ServerResponse | ServerResponse<IncomingMessage>, Server:Server, pipelineStart:HalogenModule) {
+function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http2ServerResponse | ServerResponse<IncomingMessage>, Server:Server, pipelineStart:HalogenModule, agent: HttpAgent | HttpsAgent) {
     let testipc = new IPC();
     testipc.check();
 
@@ -277,6 +282,7 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
     if(request.explicitHeaders.host) {
         request.setSite(hostnameMap[request.explicitHeaders.host]);
     }
+
     pipelineStart.run(request);
 }
 
