@@ -16,7 +16,6 @@ import { join } from "path";
 const CHUNK_SIZE:number = 1024 * 1000;
 
 function PartialContent(request:Request, next?:Next): void {
-    let out = request.createStream(RESPONSE_DATA_STREAM_NAME);
     let range = request.req.headers['range'];
 
     //ignore is safe. Site has been confirmed to exist by this point
