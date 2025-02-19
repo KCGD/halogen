@@ -1,12 +1,10 @@
 import * as fs from 'fs';
 import * as path from "path";
-import * as process from "process";
-
 
 //debug lib imports
 import { cpus } from 'os';
 import cluster from 'cluster';
-import { Log } from './lib/util/debug';
+import { Log, LogStreamCollection } from './lib/util/debug';
 import { WebrootSetup } from './lib/fsUtil/access';
 import { parseSync } from './lib/config2/parseSync';
 import { ForwardPort } from './lib/port/portForward';
@@ -538,26 +536,31 @@ function Main(): void {
 
 
 //handle siginit/sigquit
-// if(cluster.isPrimary && process && process.on) {
-//     Log(`W`, false, `Primary process has the thing`)
-//     process.on('SIGINT', HandleProcessExit);
-//     process.on('SIGTERM', HandleProcessExit);
-//     process.on('SIGQUIT', HandleProcessExit);
+if(cluster.isPrimary) {
+    Log(`W`, false, `Primary process has the thing`)
+    process.on('SIGINT', HandleProcessExit);
+    process.on('SIGTERM', HandleProcessExit);
+    process.on('SIGQUIT', HandleProcessExit);
 
-//     function HandleProcessExit(): void {
-//         Log(`I`, false, `Recieved kill signal, closing workers`);
+    function HandleProcessExit(code:any): void {
+        Log(`I`, false, `Kill signal ${code} recieved. Closing all workers.`);
 
-//         //disable worker reviving
-//         WorkerKeepaliveOverride = true;
+        //disable worker reviving
+        WorkerKeepaliveOverride = true;
 
-//         //send each worker the 'SIGINT' signal
-//         //@ts-ignore - cluster.workers is an object with string properties. nodejs types it as a dict which is not marked as compatible, even though it is.
-//         while(cluster.workers && Object.keys(cluster.workers).length > 0) {
-//             cluster.workers['0']?.kill('SIGINT');
-//             Log(`I`, true, `Killed worker, ${Object.keys(cluster.workers).length} workers remaining`);
-//         }
+        //send each worker the 'SIGINT' signal
+        //@ts-ignore - cluster.workers is an object with string properties. nodejs types it as a dict which is not marked as compatible, even though it is.
+        if(cluster.workers){
+            for(const w of Object.keys(cluster.workers)) {
+                cluster.workers[w]?.send("SIGTERM")
+            }  
+        }
 
-//         Log(`I`, false, `Server graceful shutdown completed`);
-//         process.exit(0);
-//     }
-// }
+        // close all log streams
+        Log(`I`, false, `Closing logs.`);
+        let stream_names = Object.keys(LogStreamCollection);
+        for(const i of stream_names) {
+            LogStreamCollection[i].close();
+        }
+    }
+}

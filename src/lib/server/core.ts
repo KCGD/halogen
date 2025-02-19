@@ -200,6 +200,21 @@ export function CreateHalogenServer(targetServer:string): void {
 
     //set up websocket forwarding
     WsProxy(HTTP_SERVER, Server);
+
+    // set up to recieve kill signals
+    process.on("message", (message) => {
+        if(message === "SIGTERM") {
+            Log(`I`, false, `Recieved kill singnal. Closing servers.`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
+            HTTP_SERVER.close();
+            process.exit(0);
+        }
+    })
+
+    process.on("SIGINT", () => {
+        // main handles sigint and closes workers.
+        // have this listener here so workers do not close automatically.
+    })
+    process.on("SIGTERM", () => {});
 }
 
 

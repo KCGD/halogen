@@ -49,8 +49,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
                 thisworker.destroy();
                 CreateWorkers(1, thisenv, options);
             } else {
-                Log(`I`, false, `Worker in section [${options.label}] died. Not restarting (specified in options or override passed)`);
-                thisworker.destroy();
+                Log(`I`, false, `Worker in section [${options.label}] closed.`);
             }
         })
 
