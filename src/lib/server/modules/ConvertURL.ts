@@ -8,6 +8,7 @@ import { HalogenModule, Next } from "../halogenModule";
 
 
 function URLConv(request:Request, next?:Next): void {
+    request.timings.push(["URLConv", new Date()]);
     if(request.explicitHeaders.url) {
         request.explicitHeaders.url = decodeURI(request.explicitHeaders.url);
     }

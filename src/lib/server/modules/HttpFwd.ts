@@ -14,6 +14,7 @@ import { IncomingMessage, ServerResponse } from "http";
 
 
 function HttpFwd(request:Request, next?:Next): void {
+    request.timings.push(["HttpFwd", new Date()]);
     if(request.explicitHeaders.host && request.site) {
 
         //check if site supports redirecting

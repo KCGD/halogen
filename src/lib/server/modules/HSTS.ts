@@ -8,6 +8,7 @@ import { HalogenModule, Next } from "../halogenModule";
 
 
 function HSTS(request:Request, next?:Next): void {
+    request.timings.push(["HSTS", new Date()]);
     if(!request.server.security?.["Strict-Transport-Security"]) {
         /**
          * dont modify request

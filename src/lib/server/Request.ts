@@ -10,6 +10,8 @@ type Range = {
     end:number;
 }
 
+type Timestamp = [string, Date];
+
 interface LogFunction {(info:logFormatInfo): void}
 
 export type ExplicitHeaders = {
@@ -28,7 +30,8 @@ export class Request {
     site: SiteConfig | undefined;
     statusCode:number;
     logger: LogFunction;
-    explicitHeaders: ExplicitHeaders
+    explicitHeaders: ExplicitHeaders;
+    timings:Array<Timestamp> = new Array<Timestamp>();
 
     constructor(explicitHeaders: ExplicitHeaders, request:Http2ServerRequest | IncomingMessage, response: Http2ServerResponse | ServerResponse<IncomingMessage>, srv:Server, logger:LogFunction) {
         this.explicitHeaders = explicitHeaders;
@@ -41,6 +44,9 @@ export class Request {
             start:0,
             end:0
         }
+
+        // initial timestamp
+        this.timings.push(["Initialization", new Date()]);
     }
 
     //setter for site config. Does not include in constructor. Sitemap is made in core

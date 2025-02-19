@@ -9,6 +9,8 @@ import { HalogenModule, Next } from "../halogenModule";
 
 
 function HttpRedirect(request:Request, next?:Next): void {
+    request.timings.push(["Http2Https", new Date()]);
+
     if(request.server.redirect) {
         let host:string | undefined = request.req.headers.host;
 

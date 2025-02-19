@@ -9,7 +9,7 @@ import { HalogenModule, Next } from "../halogenModule";
 import * as mime from 'mime-types';
 
 function MimeType(request:Request, next?:Next): void {
-
+    request.timings.push(["MimeType", new Date()]);
     /**
      * get mime type
      */

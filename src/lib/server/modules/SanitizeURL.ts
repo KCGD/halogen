@@ -4,6 +4,7 @@ import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
 function Sanitize(request:Request, next?:Next): void {
+    request.timings.push(["Sanitize", new Date()]);
     let url = new URL(`${request.explicitHeaders.scheme}://${request.explicitHeaders.host}${encodeURI(request.explicitHeaders.url)}`);
 
     //perform sanitization

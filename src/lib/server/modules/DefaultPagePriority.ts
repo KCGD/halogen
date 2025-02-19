@@ -5,6 +5,7 @@ import { join } from "path";
 
 
 function DefaultPagePriority(request:Request, next?:Next): void {
+    request.timings.push(["DefaultPagePriority", new Date()]);
     if(!request.site?.defaultPagePriority) {
         next? next(request) : null;
     } else {

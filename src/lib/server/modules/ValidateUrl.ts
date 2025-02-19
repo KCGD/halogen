@@ -12,6 +12,7 @@ import validator from "validator";
 const MAX_URL_SIZE:number = 2048;
 
 function ValidateUrl(request:Request, next?:Next): void {
+    request.timings.push(["ValidateUrl", new Date()]);
     if(! (request.explicitHeaders.url || request.explicitHeaders.host)) {
         request.res.writeHead(400);
         request.res.end("400 - Bad request (Malformed URL 1)");

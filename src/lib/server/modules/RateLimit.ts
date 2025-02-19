@@ -12,6 +12,7 @@ let limitCounter:{[key:string]: accessTime} = {};
 
 
 function RateLimit(request:Request, next?:Next): void {
+    request.timings.push(["RateLimit", new Date()]);
     //skip if ratelimiting not enabled
     if(!request.server.ratelimit) {
         (next)? next(request) : null;

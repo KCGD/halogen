@@ -284,6 +284,32 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
     }
 
     pipelineStart.run(request);
+
+    /**
+     * Post-request
+     */
+    request.res.on('finish', () => {
+        // timing analysis
+        // let diffs = [];
+        // for(let i=0; i < request.timings.length; i++) {
+        //     let t1 = request.timings[i];
+        //     if(typeof request.timings[i+1] !== "undefined") {
+        //         let t2 = request.timings[i+1];
+        //         diffs.push([t1[0], t2[1].getMilliseconds() - t1[1].getMilliseconds()])
+        //     } else {
+        //         // last timing
+        //         diffs.push([t1[0], 0]);
+        //     }
+        // }
+
+        /**
+         * log request timeline
+         */
+        // for(let i=0; i < diffs.length-1; i++) {
+        //     process.stdout.write(`${diffs[i][0]} (${diffs[i][1]}ms) --> `);
+        // }
+        // process.stdout.write(`${diffs[diffs.length-1][0]}\n`);
+    })
 }
 
 

@@ -17,6 +17,7 @@ import { Contains, GetPerms } from "../../fsUtil/access";
  *  sites can provide overrides for these pages to server their own, otherwise defaults to halogen's pages
  */
 function FileAccess(request:Request, next?:Next): void {
+    request.timings.push(["FileAccess", new Date()]);
     //site must be registered in sever to access files. 
     if(!request.site) {
         TEMP_Serve404(request);

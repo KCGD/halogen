@@ -10,6 +10,7 @@ import { BuildIndexPage } from "../../builders/index/indexBuilder";
 
 
 function Indexing(request:Request, next?:Next): void {
+    request.timings.push(["Indexing", new Date()]);
     //forward if no site specified (cannot determine indexing rules)
     if(!request.site || !request.site.AllowIndexing) {
         (next)? next(request) : null;
