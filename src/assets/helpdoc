@@ -1,4 +1,4 @@
-halogen (v0.0.9-10)
+halogen (v0.0.9-11)
 
 Usage: halogen <action?> <arg(s)> <flag(s)>
 
@@ -41,3 +41,8 @@ Flags:
                                                                         the server).
     --version                                                           ~ Prints the active server version.
     --noedit                                                            ~ Skip editing when creating a new site.
+    --find <term,term,...>                                              ~ Use with query action to highlight specified
+                                                                        terms within the query result.
+                                                                        Example: query ... hostnames --find localhost
+                                                                        will return a site query for hostnames with all
+                                                                        instances of "localhost" highlighted.
