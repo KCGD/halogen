@@ -51,6 +51,7 @@ export type processArgs = {
     printVer: boolean;
     queryType: Query;
     query: string[];
+    find: string[];
 }
 //define object for process arguments
 export var ProcessArgs:processArgs = {
@@ -64,6 +65,7 @@ export var ProcessArgs:processArgs = {
     printVer: false,
     queryType: Query.Server,
     query: [],
+    find: []
 }
 
 //export routes
@@ -178,7 +180,18 @@ for(let i = 0; i < process.argv.length; i++) {
                 ProcessArgs.query.push(process.argv[ii]);
                 ii++;
             }
-        }
+        } break;
+
+        // find (for query)
+        case "--find": {
+            let t = process.argv[i+1];
+            if(typeof t  !== "string") {
+                Log(`E`, false, `No provided term to find.`);
+                process.exit(1);
+            }
+
+            ProcessArgs.find = t.split(",").map((e) => {return e.trim()});
+        } break;
     }
 }
 
@@ -352,7 +365,6 @@ function Main(): void {
                  * Query
                  */
                 case Action.Query: {
-                    //switch on query type (server or site), 
                     switch(ProcessArgs.queryType) {
                         case Query.Server: {
                             let object = Config.servers;
@@ -386,7 +398,7 @@ function Main(): void {
                                 }
 
                                 console.log(`~ ${items[item]}`);
-                                printProps(object[items[item]], props, 4, true);
+                                printProps(object[items[item]], props, 4, true, ProcessArgs.find);
                             }
                         } break;
 
@@ -453,7 +465,7 @@ function Main(): void {
                                     let site_config = ValidateSiteConfig(parseSync(path.join(this_server.root, "www", items[item], "site.conf")));
 
                                     console.log(`    ~ ${items[item]}`);
-                                    printProps(site_config, props, 8, true);
+                                    printProps(site_config, props, 8, true, ProcessArgs.find);
                                 }
                             }
                         } break;

@@ -1,4 +1,6 @@
-export function printProps(object:any, props: "all" | string[], offset: number, recursive?:boolean): void {
+import { bgCyanBright, bgYellowBright } from "cli-color";
+
+export function printProps(object:any, props: "all" | string[], offset: number, recursive?:boolean, highlight?:string[]): void {
     let proplist:string[] = [];
 
     /**
@@ -22,7 +24,7 @@ export function printProps(object:any, props: "all" | string[], offset: number, 
 
         // check
         if(!thisprop) {
-            process.stdout.write(`[property not found: ${thispropname}]\n`);
+            process.stdout.write(`[property not found: ${highlight_terms(thispropname, highlight)}]\n`);
             break;
         }
 
@@ -30,7 +32,7 @@ export function printProps(object:any, props: "all" | string[], offset: number, 
          * recurse if object, else print
          */
         //console.log(thispropname);
-        process.stdout.write(`${thispropname}: `);
+        process.stdout.write(`${highlight_terms(thispropname, highlight)}: `);
 
         //null
         if(thisprop === null) {
@@ -43,7 +45,7 @@ export function printProps(object:any, props: "all" | string[], offset: number, 
             //add offset
             process.stdout.write("\n");
             for(const item in thisprop) {
-                process.stdout.write(`${make_offset(offset+2)}${thisprop[item]},\n`);
+                process.stdout.write(`${make_offset(offset+2)}${highlight_terms(thisprop[item], highlight)},\n`);
             }
             continue;
         }
@@ -51,7 +53,7 @@ export function printProps(object:any, props: "all" | string[], offset: number, 
         // object
         if(typeof thisprop === "object" && recursive) {
             process.stdout.write("\n");
-            printProps(thisprop, "all", offset+2, true);
+            printProps(thisprop, "all", offset+2, true, highlight);
             continue;
         } else if(!recursive && typeof thisprop === "object") {
             process.stdout.write("object sub-property\n");
@@ -59,10 +61,36 @@ export function printProps(object:any, props: "all" | string[], offset: number, 
         }
 
         //value
-        process.stdout.write(`${object[thispropname]}\n`);
+        process.stdout.write(`${highlight_terms(object[thispropname], highlight)}\n`);
     }
 }
 
+/**
+ * Highlight terms in string
+ * @param str 
+ * @param terms 
+ */
+function highlight_terms(str:string, terms?:string[]): string {
+    // if no terms provided, return base string
+    if(typeof terms === "undefined") {
+        return str;
+    }
+
+    // else iterate over terms
+    for(const term of terms) {
+        let split = str.split(term);
+
+        if(split.length < 2) {
+            // no term in string
+            continue;
+        }
+
+        // term exists. join split by highlighted term
+        str = split.join(bgCyanBright(term));
+    }
+
+    return str;
+}
 
 function make_offset(length:number): string {
     let str = "";
