@@ -19,6 +19,7 @@ import { Mksite } from './lib/util/site';
 import { execSync } from 'child_process';
 import { printProps } from './lib/util/query';
 import { make_shell } from './lib/util/shell';
+import { Spinlock } from './lib/util/spinlock';
 
 //rom import
 export const rom = require('./rom.js');
@@ -567,11 +568,33 @@ if(cluster.isPrimary) {
             }  
         }
 
-        // close all log streams
-        Log(`I`, false, `Closing logs.`);
-        let stream_names = Object.keys(LogStreamCollection);
-        for(const i of stream_names) {
-            LogStreamCollection[i].close();
-        }
+        // wait for all workers to be closed
+        let closeWithWorkers = new Spinlock((): boolean => {
+            let all_closed = true;
+            if(!cluster.workers) {
+                return true;
+            }
+
+            // check if all workers in cluster have shut down.
+            for(const w in cluster.workers) {
+                if(!cluster.workers[w]?.isDead()) {
+                    all_closed = false;
+                }
+            }
+
+            return all_closed;
+        }, () => {
+            // all workers are closed.
+            // close all log streams
+            Log(`I`, false, `Closing logs.`);
+            let stream_names = Object.keys(LogStreamCollection);
+            for(const i of stream_names) {
+                LogStreamCollection[i].close();
+            }
+
+            // shut down the server
+            Log(`I`, false, `Shutdown.`);
+            process.exit(0);
+        }, 100);
     }
 }

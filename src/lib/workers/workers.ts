@@ -49,7 +49,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
                 thisworker.destroy();
                 CreateWorkers(1, thisenv, options);
             } else {
-                Log(`I`, false, `Worker in section [${options.label}] closed.`);
+                // override enabled. let worker close without trying to revive it.
             }
         })
 
