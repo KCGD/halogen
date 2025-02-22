@@ -549,7 +549,6 @@ function Main(): void {
 
 //handle siginit/sigquit
 if(cluster.isPrimary) {
-    Log(`W`, false, `Primary process has the thing`)
     process.on('SIGINT', HandleProcessExit);
     process.on('SIGTERM', HandleProcessExit);
     process.on('SIGQUIT', HandleProcessExit);
