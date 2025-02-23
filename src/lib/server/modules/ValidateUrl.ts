@@ -2,11 +2,9 @@
  * This module is responsible for validating urls and denying ones that are malformed / malicious
  */
 
-import isURL from "validator/lib/isURL";
-import { Log } from "../../util/debug";
+import validator from "validator";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
-import validator from "validator";
 
 //consts
 const MAX_URL_SIZE:number = 2048;

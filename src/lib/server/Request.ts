@@ -1,9 +1,8 @@
+import { IncomingMessage, ServerResponse } from "http";
 import { Http2ServerRequest, Http2ServerResponse } from "http2";
-import { Stream } from "stream";
 import { Server } from "../config2/halogenConfig";
 import { SiteConfig } from "../config2/siteConfig";
 import { logFormatInfo } from "../util/logFormatter";
-import { IncomingMessage, ServerResponse } from "http";
 
 type Range = {
     start:number;

@@ -1,10 +1,10 @@
-import { Http2SecureServer, Http2Server } from "http2";
-import { Server } from "../config2/halogenConfig";
+import { Server as HttpServer } from "http";
+import { Http2SecureServer } from "http2";
+import { join, normalize, relative, sep } from "path";
 import { MessageEvent, WebSocket, WebSocketServer } from 'ws';
+import { Server } from "../config2/halogenConfig";
 import { SiteConfig } from "../config2/siteConfig";
 import { hostnameMap } from "./core";
-import { join, normalize, relative, sep } from "path";
-import { Server as HttpServer } from "http";
 
 
 export function WsProxy(HttpServer:Http2SecureServer | HttpServer, Server:Server): void {

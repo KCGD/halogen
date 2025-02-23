@@ -1,4 +1,4 @@
-import { bgCyanBright, bgYellowBright } from "cli-color";
+import { bgCyanBright } from "cli-color";
 
 export function printProps(object:any, props: "all" | string[], offset: number, recursive?:boolean, highlight?:string[]): void {
     let proplist:string[] = [];

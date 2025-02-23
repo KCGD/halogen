@@ -1,8 +1,7 @@
 import { createReadStream, statSync } from "fs";
-import { Request } from "../Request";
-import { RESPONSE_DATA_STREAM_NAME } from "../core";
-import { HalogenModule, Next } from "../halogenModule";
 import { join } from "path";
+import { Request } from "../Request";
+import { HalogenModule, Next } from "../halogenModule";
 
 /**
  * This module handles reading the file off of the webroot. Handles partial content as well.

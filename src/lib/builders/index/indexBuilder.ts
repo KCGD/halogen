@@ -4,12 +4,11 @@
  * module reads lines from index template file in assets, returns stream and fills in real time
  */
 
-import { createInterface } from "readline";
-import { rom } from "../../../main";
+import { IncomingMessage, ServerResponse } from "http";
 import { Http2ServerResponse } from "http2";
 import { basename, join } from "path";
-import { IncomingMessage, ServerResponse } from "http";
-import { Stream } from "stream";
+import { createInterface } from "readline";
+import { rom } from "../../../main";
 import { Request } from "../../server/Request";
 
 /**

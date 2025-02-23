@@ -9,45 +9,39 @@
  * Next module in pipeline should be the rate limiter
  */
 
-import { Log } from "../util/debug";
-import { Server } from "../config2/halogenConfig";
-import { AccessLog, ServerLog } from "../workers/workerlogopts";
-import IPC from "../ipc/forkedIpc";
-import { Http2SecureServer, Http2ServerRequest, Http2ServerResponse, SecureServerOptions, createSecureServer } from "http2";
-import { readFileSync, readdirSync } from "fs";
 import * as constants from 'constants';
-import { Config, Routes } from "../../main";
+import { readFileSync, readdirSync } from "fs";
+import { Http2SecureServer, Http2ServerRequest, Http2ServerResponse, SecureServerOptions, createSecureServer } from "http2";
+import { Config } from "../../main";
+import { Server } from "../config2/halogenConfig";
+import IPC from "../ipc/forkedIpc";
+import { Log } from "../util/debug";
+import { AccessLog, ServerLog } from "../workers/workerlogopts";
 import { ExplicitHeaders, Request } from "./Request";
 
 //halogen modules
+import { join } from "path";
+import { parseSync } from "../config2/parseSync";
+import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
 import Http2Https from './modules/HttpRedirect';
-import path, { join } from "path";
 import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
-import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
-import { parseSync } from "../config2/parseSync";
 
-//TESTING
-import LOGTEST from "./modules/TESTLOGGER";
-//TESTING
-
-import HttpFwd from "./modules/HttpFwd";
-import FileAccess from "./modules/FileAccess";
-import Success from "./modules/Success";
-import HSTS from "./modules/HSTS";
-import MimeType from "./modules/MimeType";
-import Indexing from "./modules/Indexing";
+import { Agent as HttpAgent, Server as HttpServer, IncomingMessage, ServerResponse, createServer } from "http";
+import { Agent as HttpsAgent } from "https";
+import { LogFormat } from "../util/logFormatter";
+import { HalogenModule } from "./halogenModule";
 import ConvertURL from "./modules/ConvertURL";
 import DefaultPagePriority from "./modules/DefaultPagePriority";
+import FileAccess from "./modules/FileAccess";
+import HSTS from "./modules/HSTS";
+import HttpFwd from "./modules/HttpFwd";
+import Indexing from "./modules/Indexing";
+import MimeType from "./modules/MimeType";
 import PartialContent from "./modules/PartialContent";
-import { WsProxy } from "./wsProxy";
-import { HalogenModule } from "./halogenModule";
-import { LogFormat } from "../util/logFormatter";
-import { createServer, IncomingMessage, RequestListener, ServerResponse } from "http";
-import { Server as HttpServer } from "http";
 import SanitizeURL from "./modules/SanitizeURL";
-import { Agent as HttpsAgent} from "https";
-import { Agent as HttpAgent } from "http";
+import Success from "./modules/Success";
+import { WsProxy } from "./wsProxy";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";

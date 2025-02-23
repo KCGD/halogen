@@ -1,4 +1,3 @@
-import { Log } from "../../util/debug";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
