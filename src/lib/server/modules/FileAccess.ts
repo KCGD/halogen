@@ -35,17 +35,19 @@ function FileAccess(request:Request, next?:Next): void {
         //generate path and check for existance
         let path:string;
         //split based on if site specifies absolute root or not. if not absolute, join with: server root, www, site name, [site relative root]
+
         if(isAbsolute(request.site.root)) {
             //is absolute, join request url to site root
-            path = join(request.site.root, decodeURI(request.explicitHeaders.url));
+            path = join(request.site.root, decodeURI(request.explicitHeaders.pathname));
         } else {
             //is relative
             //join request url with generated root
-            path = join(request.server.root, "www", request.site.name, request.site.root, decodeURI(request.explicitHeaders.url));
+            path = join(request.server.root, "www", request.site.name, request.site.root, decodeURI(request.explicitHeaders.pathname));
         }
 
         //check if path exists
         if(!existsSync(path)) {
+            //console.log(path);
             //path doesnt exist
             TEMP_Serve404(request);
             request.logger({

@@ -15,6 +15,7 @@ interface LogFunction {(info:logFormatInfo): void}
 
 export type ExplicitHeaders = {
     url: string;
+    pathname: string;
     host: string | undefined;
     scheme: string;
     ip: string | undefined;

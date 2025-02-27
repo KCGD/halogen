@@ -15,11 +15,11 @@ function DefaultPagePriority(request:Request, next?:Next): void {
         for(let i = 0; i < request.site.defaultPagePriority.length; i++) {
             let thisPage:string = request.site.defaultPagePriority[i];
 
-            if(existsSync(join(request.server.root, "www", request.site.name, request.site.root, request.explicitHeaders.url, thisPage))) {
+            if(existsSync(join(request.server.root, "www", request.site.name, request.site.root, request.explicitHeaders.pathname, thisPage))) {
                 /**
                  * default page exists, append to url and break loop
                  */
-                request.explicitHeaders.url = join(request.explicitHeaders.url, thisPage);
+                request.explicitHeaders.pathname = join(request.explicitHeaders.pathname, thisPage);
                 break;
             }
         }

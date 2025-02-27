@@ -238,6 +238,22 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
         return;
     }
 
+    /** define pathname */
+    // Reveiw splitting method. There is likely a cleaner way to do this
+    try {
+        // case for root
+        if(explicitHeaders.url.trim() === "/") {
+            explicitHeaders.pathname = "/";
+        } else {
+            explicitHeaders.pathname = explicitHeaders.url.split("?")[0];
+        }
+    } catch (e) {
+        res.writeHead(400);
+        res.end("bad request");
+        console.log(e);
+        return;
+    }
+
     /**
      * Define ip explicit header
      */

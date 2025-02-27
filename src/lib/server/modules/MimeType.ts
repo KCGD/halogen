@@ -13,7 +13,7 @@ function MimeType(request:Request, next?:Next): void {
     /**
      * get mime type
      */
-    let mimeheader = mime.contentType(parse(request.explicitHeaders.url).ext);
+    let mimeheader = mime.contentType(parse(request.explicitHeaders.pathname).ext);
 
     /**
      * Check if header found, otherwise leave blank
