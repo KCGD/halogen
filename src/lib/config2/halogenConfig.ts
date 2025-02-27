@@ -13,6 +13,7 @@ export type Proptypes = "halogen" | "server" | "http" | "logging"; //allowed bas
 //halogen options
 export type Halogencfg = {
     workerTargetUser: string;
+    defaultEditor: string;
 }
 
 //server options

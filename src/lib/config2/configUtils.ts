@@ -1,5 +1,5 @@
 import { Log } from "../util/debug";
-import { rom } from "../../main";
+import { Config, rom } from "../../main";
 import { dirname, join } from "path";
 import { execSync } from "child_process";
 import { existsSync, mkdirSync, writeFileSync } from "fs";
@@ -38,8 +38,15 @@ export function CreateConfig(callback:Function): void {
  * @param path path to the file to edit
  */
 export function EditFile(path:string): void {
+    let editor = "nano";
+    if(!Config.halogen.defaultEditor) {
+        Log(`E`, false, `No default editor found in halogen.conf. Defaulting to nano.`);
+    } else {
+        editor = Config.halogen.defaultEditor;
+    }
+
     if(Contains(GetPerms(path), ['r', 'w'])) {
-        execSync(`nano "${path}"`, {'stdio':"inherit"});
+        execSync(`${editor} "${path}"`, {'stdio':"inherit"});
     } else {
         Log(`I`, false, `This action requires elevated permissions`);
 
