@@ -47,7 +47,7 @@ export function BuildIndexPage(directory:string, files:string[], request: Reques
         if(line.includes("$lst")) {
             //special behavior for list
             for(let i = 0; i < files.length; i++) {
-                write(`\t<a href="${encodeURI(join(currentLocation, files[i]))}">${files[i]}</a><br>\n`, "utf-8", (): void => {});
+                write(`\t<a href="${encodeURI(join(basename(request.explicitHeaders.pathname), files[i]))}">${files[i]}</a><br>\n`, "utf-8", (): void => {});
             }
         } else {
             //replace vars
