@@ -4,12 +4,15 @@
  * module reads lines from index template file in assets, returns stream and fills in real time
  */
 
+import { statSync } from "fs";
 import { IncomingMessage, ServerResponse } from "http";
 import { Http2ServerResponse } from "http2";
 import { basename, join } from "path";
 import { createInterface } from "readline";
 import { rom } from "../../../main";
 import { Request } from "../../server/Request";
+import { Log } from "../../util/debug";
+import { humanFileSize, tableContent, tableHeader } from "./indexTableTempalte";
 
 /**
  * Consts denote what variable names to look for in template (replaced with passed in data)
@@ -44,15 +47,52 @@ export function BuildIndexPage(directory:string, files:string[], request: Reques
     }
     
     rl.on('line', function(line): void {
-        if(line.includes("$lst")) {
+        /**
+         * Table header
+         */
+        if(line.includes("$hd")) {
+            write(tableHeader());
+        }
+
+        /**
+         * Table body
+         */
+        else if(line.includes("$lst")) {
+            // write parent directory line
+            write(tableContent(
+                "..",
+                "<== Parent Directory",
+                "",
+                ""
+            ), "utf-8", () => {});
+
             //special behavior for list
             for(let i = 0; i < files.length; i++) {
-                write(`\t<a href="${encodeURI(join(request.explicitHeaders.pathname, files[i]))}">${files[i]}</a><br>\n`, "utf-8", (): void => {});
+                // double check this
+                //@ts-ignore - safe here (site has been confirmed)
+                let path = join(request.server.root, "www", request.site.name, request.site.root, decodeURI(request.explicitHeaders.pathname), files[i]);
+
+                // try getting file stats. this can fail unexpectedly in some cases.
+                let stat;
+                try {
+                    stat = statSync(path);
+                } catch (e) {
+                    Log(`W`, false, `could not stat "${path}"`);
+                    continue;
+                }
+
+                // write table body line to client
+                write(tableContent(
+                    encodeURI(join(request.explicitHeaders.pathname, files[i])),
+                    files[i],
+                    stat.mtime.toDateString(),
+                    stat.isDirectory()? "" : humanFileSize(stat.size)
+                ), "utf-8", (): void => {});
             }
         } else {
             //replace vars
             line = line.replace(/\$dir/g, directory);
-            write(line, "utf-8", (): void => {});
+            write(`${line}\n`, "utf-8", (): void => {});
         }
     })
 
