@@ -14,6 +14,7 @@ const VAR_INITIATOR = "$";
 export function parseSync(path:string): any {
     let config:any = {};
     let propertyline:string[] = [];
+    let assignmentHistory:any[] = [];
 
     //switches
     let parsingArrayDepth:number = 0;
@@ -71,14 +72,38 @@ export function parseSync(path:string): any {
             }
         }
 
-        //add to array
+        /**
+         * Array parse
+         */
         else if (parsingArrayDepth > 0) {
             let split:string[] = lineSepatare(line);
+
+            
+            /**
+             * Sub in variables if not a fmt string
+             * TODO: Fix redundant code block.
+             *  This code is identical to normal vairable handling except for split index. This can be a function
+             */
+            if(!split[0].startsWith(STRING_FORMAT_KEYWORD) && split[0].includes(VAR_INITIATOR)){
+                try {
+                    split[0] = pullInVariables(split[0], config, assignmentHistory);
+                } catch (e) {
+                    throwParseError(String(e), path, i+1 ,split[0]);
+                }
+            } else if(split[0].startsWith(STRING_FORMAT_KEYWORD)) {
+                let propfmtsplit = split[0].split(STRING_FORMAT_KEYWORD);
+                propfmtsplit.shift(); //remove first occurence
+                split[0] = propfmtsplit.join(STRING_FORMAT_KEYWORD);
+            }
+
             propertyline.reduce((nested, prop, index, arr) => {
                 if (index === arr.length - 1) {
                     // If it's the last property in the line
                     nested[prop] = nested[prop] || [];
                     nested[prop].push(split[0]);
+
+                    // push to history
+                    assignmentHistory.push(split[0]);
                 } else {
                     nested[prop] = nested[prop] || [];
                     return nested[prop];
@@ -86,7 +111,10 @@ export function parseSync(path:string): any {
             }, config);
         }
 
-        //property parse
+        
+        /**
+         * Property parse
+         */
         else {
             let split:string[] = lineSepatare(line);
             if(!split[0]) {
@@ -94,11 +122,12 @@ export function parseSync(path:string): any {
             } else if (!split[1]) {
                 throwParseError("Expected property value", path, i, line);
             } else {
-                // sub in variables
-                // if format string not specified
+                /**
+                 * Sub in variables if not a fmt string
+                 */
                 if(!split[1].startsWith(STRING_FORMAT_KEYWORD) && split[1].includes(VAR_INITIATOR)){
                     try {
-                        split[1] = pullInVariables(split[1], config);
+                        split[1] = pullInVariables(split[1], config, assignmentHistory);
                     } catch (e) {
                         throwParseError(String(e), path, i+1 ,split[1]);
                     }
@@ -113,6 +142,8 @@ export function parseSync(path:string): any {
                         // If it's the last property in the line
                         nested[prop] = nested[prop] || {};
                         nested[prop][split[0]] = split[1];
+                        // push to history
+                        assignmentHistory.push(nested[prop][split[0]]);
                     } else {
                         nested[prop] = nested[prop] || {};
                         return nested[prop];
@@ -139,7 +170,14 @@ function lineSepatare(line:string): string[] {
     return split;
 }
 
-function pullInVariables(line:string, config:any): string {
+/**
+ * Substitute variables into a line
+ * @param line 
+ * @param config 
+ * @param assignmentHistory 
+ * @returns 
+ */
+function pullInVariables(line:string, config:any, assignmentHistory:any[]): string {
     // get vars from string
     let vars:string[] = parseVars(line);
     let data = {};
@@ -150,31 +188,78 @@ function pullInVariables(line:string, config:any): string {
         let path = thisvar.split(VAR_PATH_DELIM);
         let currentObject = config;
 
-        for(let ii=0; ii<path.length; ii++) {
-            if(currentObject[path[ii]]) {
-                currentObject = currentObject[path[ii]];
-            } else {
-                throw `variable ${vars[i]} not found in config object. (was it defined yet?)`;
+        /**
+         * Up-reference variables ($#^)
+         *  pulls in value from # assignments back
+         *  check if assignment exists
+         */
+        if(thisvar.endsWith("^")) {
+            let up = parseFloat(thisvar.split("^")[0]);
+            if(Number.isNaN(up) || !Number.isInteger(up)) {
+                throw `Unexpected non-integer value in up-reference: ${thisvar}`;
             }
+
+            let upval = assignmentHistory[assignmentHistory.length - up];
+            if(typeof upval === "undefined") {
+                throw `Unbound up-reference ${up}.`;
+            }
+
+            // insert the upref value
+            line = line.split(`${VAR_INITIATOR}${thisvar}`).join(upval);
         }
 
-        // currentObject should be the desired value (position in config) at this point.
-        line = line.split(`${VAR_INITIATOR}${thisvar}`).join(currentObject);
+        /**
+         * Normal variable
+         */
+        else {
+            for(let ii=0; ii<path.length; ii++) {
+                if(currentObject[path[ii]]) {
+                    currentObject = currentObject[path[ii]];
+                } else {
+                    throw `Unbound variable ${vars[i]}.`;
+                }
+            }
+
+            // currentObject should be the desired value (position in config) at this point.
+            line = line.split(`${VAR_INITIATOR}${thisvar}`).join(currentObject);
+        }
     }
 
     return line;
 }
 
+/**
+ * Parse variable names out of a line
+ * once initiator found "$", scan until illegal (or break) char found.
+ * illegal chars stop parsing and return, not being included
+ * break chars do the same but ARE included in the result string
+ * @param str 
+ * @returns 
+ */
 function parseVars(str:string): string[] {
+    // chars to automatically stop parsing var name.
+    // this prevents parsing edgecases, like ^.
+    let break_chars = ["^"];
     const activator:string = VAR_INITIATOR;
     let activated:boolean = false;
     let vartmp:string = "";
     let vars:string[] = [];
+
     for(let i=0; i < str.length; i++) {
         if(activated) {
-            if(isAlphaNumeric(str[i])) {
+            // check if character is valid for var name.
+            if(isValidVarChar(str[i])) {
                 vartmp += str[i];
+
+                // check for break chars (stops parsing)
+                // acts like invalid char, but pushes current char to var name
+                if(break_chars.includes(str[i])) {
+                    vars.push(vartmp);
+                    vartmp = "";
+                    activated = false;
+                } 
             } else {
+                // if not, flush and deactivate (stop parsing)
                 vars.push(vartmp);
                 vartmp = "";
                 activated = false;
@@ -193,17 +278,19 @@ function parseVars(str:string): string[] {
     return vars;
 }
 
-function isAlphaNumeric(char:string): boolean {
-    let specialChars:string[] = [".", "_"];
+/**
+ * Is valid char to be in variable name
+ * @param char 
+ * @returns 
+ */
+function isValidVarChar(char:string): boolean {
+    let specialChars:string[] = [".", "_","^"]; // non-alphanumeric chars which are allowed regardless
     let code:number = char.charCodeAt(0);
-    if(
+    return (
         (code > 47 && code < 58) ||        // 0-9
         (code > 64 && code < 91) ||        // A-Z
         (code > 96 && code < 123) || specialChars.includes(char)       // a-z
-    ) {
-        return true;
-    }
-    return false;
+    )
 }
 
 //parse error
