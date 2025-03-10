@@ -193,6 +193,27 @@ for(let i = 0; i < process.argv.length; i++) {
 
             ProcessArgs.find = t.split(",").map((e) => {return e.trim()});
         } break;
+
+        // build info
+        case "--build-info": {
+            let buildinfo;
+
+            try {
+                buildinfo = require("./buildinfo.js")();
+            } catch (e) {
+                Log(`E`, false, `Failed to load build info. Was it included in the build?`);
+                console.error("(This command will always fail in development environment).");
+                console.error(e);
+                process.exit(1);
+            }
+
+            for(const k of Object.keys(buildinfo)) {
+                console.log(`${k}: ${buildinfo[k]}`);
+            }
+
+            process.exit(0);
+
+        } break;
     }
 }
 

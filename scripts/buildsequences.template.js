@@ -4,6 +4,7 @@ module.exports = (build) => {return {
             {command: "mkdir -v src/.tsOut", name: "mkdir", failureAllowed: true},
             {command: "yarn run tsc --pretty", name: "tsc --pretty"},
             {command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea"},
+            {command: "node scripts/buildinfo.js src/.tsOut/buildinfo.js", name: "scripts/buildinfo"},
             {command: "yarn run webpack", name: "webpack"},
             {command: "node --experimental-sea-config sea-config.json", name: "node --experimental-sea-config sea-config.json"},
             {command: `cp "${build.NODE_EXECUTABLE_PATH}" "Build/${build.OUTPUT_EXECUTABLE_NAME}"`, name: "cp"},
