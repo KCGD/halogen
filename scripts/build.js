@@ -1,6 +1,6 @@
 const os = require('os');
 const { execSync, exec } = require('child_process');
-const { existsSync, unlinkSync, readFileSync } = require('fs');
+const { existsSync, unlinkSync, readFileSync, writeFileSync, chmodSync } = require('fs');
 const { join, parse } = require('path');
 const buildsequencesTemplate = require('./buildsequences.template');
 
@@ -145,7 +145,16 @@ for(let i = 0; i < DEPS.length; i++) {
 /**
  * Initialize the build sequence
  */
-build(SEQUENCES[PLATFORM + (process.argv.includes("--dev")? "-dev" : "")]);
+const SEQUENCE = SEQUENCES[PLATFORM + (process.argv.includes("--dev")? "-dev" : "")];
+if(process.argv.includes("--generate-build-script")) {
+    let file = `./build_${PLATFORM + (process.argv.includes("--dev")? "-dev" : "")}_${ARCH}.sh`;
+    let script = generate_build_script(SEQUENCE);
+    writeFileSync(file, script);
+    console.log(`Wrote build script to: ${file}`);
+    process.exit(0);
+} else {
+    build(SEQUENCE);
+}
 
 
 /**
@@ -239,6 +248,24 @@ function build(sequence) {
         process.stdout.cursorTo(0);
         process.stdout.write(output);
     }
+}
+
+/**
+ * convert build sequence to executable shell script
+ * @param {*} seq 
+ * @returns 
+ */
+function generate_build_script(seq) {
+    let file = [];
+    file.push("#!/bin/sh");
+
+    for(const step of seq) {
+        file.push(`${step.command} ${(step.failureAllowed)? ";" : "&&"}`);
+    }
+
+    file.push("exit");
+
+    return file.join("\n");
 }
 
 //prints text at bottom of screen
