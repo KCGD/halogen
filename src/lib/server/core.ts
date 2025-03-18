@@ -242,6 +242,9 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
     // Reveiw splitting method. There is likely a cleaner way to do this
     try {
         // case for root
+        /**
+         * WARN: HARDCODED DELIMITER
+         */
         if(explicitHeaders.url.trim() === "/") {
             explicitHeaders.pathname = "/";
         } else {
