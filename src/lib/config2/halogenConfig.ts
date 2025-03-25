@@ -31,23 +31,31 @@ export type Server = {
     ssl_config:ssl_config | undefined;
     security:securityOpts | undefined;
 }
-//redirect config
+/**
+ * Redirection params
+ */
 type redirect_config = {
     uri: string;
     code: numString;
 }
-//rate limit config
+/**
+ * Rate limit params
+ */
 type rl_config = {
     window:numString;
     limit:numString;
 }
-//ssl config
+/**
+ * SSL parameters
+ */
 type ssl_config = {
     cert: string;
     key: string;
     ca: string;
 }
-//security opts
+/**
+ * TLS parameters
+ */
 type securityOpts = {
     TLS: Sec_TLS_opts | undefined;
     SSL: Sec_SSL_opts | undefined;
@@ -66,7 +74,38 @@ type Sec_SSL_opts = {
     "2.0": boolString;
 }
 
-//logging opts
+/**
+ * Logging parameters
+ */
+// Compression snapshots
+export enum CompressionMetric {
+    size_kb,
+    size_mb,
+    size_gb,
+    age_min,
+    age_hrs,
+    age_day,
+    age_mon,
+    age_yrs,
+    num_ent,
+}
+export enum CompressionMetricComparator {
+    gt,
+    gte
+}
+export type CompressionMetricParams = {
+    metric: CompressionMetric;
+    comparator: CompressionMetricComparator;
+    value: numString;
+}
+export type CompressionParameters = {
+    path: string;
+    name: string;
+    command: string;
+    metric: CompressionMetricParams;
+}
+
+// Log options
 export type LogParameters = {
     format: string | "any";
     path: string;
@@ -77,7 +116,9 @@ export type Logging = {
     serverlog:LogParameters;
 }
 
-//http opts
+/**
+ * Http options
+ */
 export type Http = {
     signature: string | undefined;
 }
