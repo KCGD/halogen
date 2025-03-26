@@ -163,6 +163,13 @@ export function ValidateConfig(config:any): HalogenConfig {
                 obj["http"] = config[prop];
             } break;
 
+            /**
+             * special parsing cases
+             */
+            // case "metric": {
+
+            // } break;
+
             default:
                 Log(`W`, false, `Unknown property "${prop}" in config`);
                 obj[prop] = config[prop];
