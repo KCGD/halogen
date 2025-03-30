@@ -79,30 +79,31 @@ type Sec_SSL_opts = {
  */
 // Compression snapshots
 export enum CompressionMetric {
-    size_kb,
-    size_mb,
-    size_gb,
-    age_min,
-    age_hrs,
-    age_day,
-    age_mon,
-    age_yrs,
-    num_ent,
+    size_kb = "size_kb",
+    size_mb = "size_mb",
+    size_gb = "size_gb",
+    age_min = "age_min",
+    age_hrs = "age_hrs",
+    age_day = "age_day",
+    age_mon = "age_mon",
+    age_yrs = "age_yrs",
+    num_ent = "num_ent"
 }
 export enum CompressionMetricComparator {
-    gt,
-    gte
+    gt = "gt",
+    gte = "gte"
 }
 export type CompressionMetricParams = {
     metric: CompressionMetric;
     comparator: CompressionMetricComparator;
-    value: numString;
+    value: numString | number;
 }
 export type CompressionParameters = {
     path: string;
     name: string;
     command: string;
-    metric: CompressionMetricParams;
+    metric: CompressionMetricString;
+    check_interval: numString;
 }
 
 // Log options
@@ -110,6 +111,7 @@ export type LogParameters = {
     format: string | "any";
     path: string;
     fileFormat: string;
+    compression: CompressionParameters;
 }
 export type Logging = {
     accesslog:LogParameters;
@@ -124,6 +126,7 @@ export type Http = {
 }
 
 export type boolString = "true" | "false";
+export type CompressionMetricString = string;
 export type numString = string;
 /* ------------- END TYPEDEFS -------------*/
 
@@ -166,9 +169,6 @@ export function ValidateConfig(config:any): HalogenConfig {
             /**
              * special parsing cases
              */
-            // case "metric": {
-
-            // } break;
 
             default:
                 Log(`W`, false, `Unknown property "${prop}" in config`);

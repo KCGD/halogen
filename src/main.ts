@@ -372,6 +372,8 @@ function Main(): void {
                         if(thisServer.enabled === "true") {
                             Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
                             CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
+                            // TOTO: Init logging snapshot taker
+                            
                         }
                     }
                 } break;
