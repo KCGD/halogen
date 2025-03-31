@@ -1,6 +1,7 @@
 import { statSync } from "fs";
 import { CompressionMetric, CompressionMetricComparator, CompressionMetricParams, LogParameters } from "../config2/halogenConfig";
-import { time_diff_days } from "./time";
+import { size_diff_kb, time_diff_days, time_diff_minutes, time_diff_months, time_diff_years } from "./diffs";
+import { execSync } from "child_process";
 
 export function InitCompressionSnapshot(log:LogParameters): void {
     if(!log.compression) {
@@ -8,50 +9,60 @@ export function InitCompressionSnapshot(log:LogParameters): void {
         return;
     }
 
-    let metric:CompressionMetricParams = {} as CompressionMetricParams;
-    // validation stuff
-    {
-        if(!log.compression.check_interval) {
-            throw new Error(`Snapshot interval not defined.`);
-        }
-        if(!Number.isInteger(parseInt(log.compression.check_interval))) {
-            throw new Error(`Invalid value for snapshot interval: ${log.compression.check_interval}`);
-        }
-
-        if(!log.compression.command) {
-            throw new Error(`Snapshot command not defined.`);
-        }
-
-        if(!log.compression.metric) {
-            throw new Error(`Snapshot metric not defined.`);
-        }
-
-        // parse metric
-        let metricParams = log.compression.metric.split(" ");
-        if(metricParams.length !== 3) {
-            throw new Error(`Not enough parameters in metric parameters: ${log.compression.metric}`);
-        }
-        metric.metric = metricParams[0] as CompressionMetric;
-        metric.comparator = metricParams[1] as CompressionMetricComparator;
-        metric.value = parseFloat(metricParams[2]) as number;
-        if(Number.isNaN(parseFloat(metricParams[2]))) {
-            throw new Error(`Snapshot metric compared value is not a number: ${metricParams[2]}`);
-        }
-
-        if(!log.compression.path) {
-            throw new Error(`Snapshot path not defined.`);
-        }
-
-        if(!log.compression.name) {
-            throw new Error(`Snapshot name not defined.`);
-        }
+    //let metric:CompressionMetricParams = {} as CompressionMetricParams;
+    let metric: {
+        metric: CompressionMetric,
+        comparator: CompressionMetricComparator,
+        value: number,
+    } = {
+        metric: "" as CompressionMetric,
+        comparator: "" as CompressionMetricComparator,
+        value: 0
     }
+    // validation stuff
+    // TODO: MOVE THIS TO PARSER / VALIDATOR
+    // Should be compared against config schema, not evaluated in runtime.
+    if(!log.compression.check_interval) {
+        throw new Error(`Snapshot interval not defined.`);
+    }
+    if(!Number.isInteger(parseInt(log.compression.check_interval))) {
+        throw new Error(`Invalid value for snapshot interval: ${log.compression.check_interval}`);
+    }
+
+    if(!log.compression.command) {
+        throw new Error(`Snapshot command not defined.`);
+    }
+
+    if(!log.compression.metric) {
+        throw new Error(`Snapshot metric not defined.`);
+    }
+
+    // parse metric
+    let metricParams = log.compression.metric.split(" ");
+    if(metricParams.length !== 3) {
+        throw new Error(`Not enough parameters in metric parameters: ${log.compression.metric}`);
+    }
+    metric.metric = metricParams[0] as CompressionMetric;
+    metric.comparator = metricParams[1] as CompressionMetricComparator;
+    metric.value = parseFloat(metricParams[2]) as number;
+    if(Number.isNaN(parseFloat(metricParams[2]))) {
+        throw new Error(`Snapshot metric compared value is not a number: ${metricParams[2]}`);
+    }
+
+    if(!log.compression.path) {
+        throw new Error(`Snapshot path not defined.`);
+    }
+
+    if(!log.compression.name) {
+        throw new Error(`Snapshot name not defined.`);
+    }    
 
     let interval = setInterval(() => {
         // TODO: make it actually take the snapshots
         let stat = statSync(log.path);
+        let size = stat.size;
         const now = Date.now();
-        let take_snapshot = false;
+        let take_snapshot:boolean = false;
 
         let cmp:comparator|undefined = undefined;
         try {
@@ -60,11 +71,50 @@ export function InitCompressionSnapshot(log:LogParameters): void {
             throw new Error(e as any);
         }
 
+        // determine to take snapshot based on metric
         switch(metric.metric) {
+            // time
+            case CompressionMetric.age_min: {
+                take_snapshot = cmp(time_diff_minutes(now, stat.birthtimeMs), metric.value);
+            } break;
+            case CompressionMetric.age_hrs: {
+                take_snapshot = cmp(time_diff_minutes(now, stat.birthtimeMs), metric.value);
+            } break;
             case CompressionMetric.age_day: {
                 take_snapshot = cmp(time_diff_days(now, stat.birthtimeMs), metric.value);
             } break;
+            case CompressionMetric.age_mon: {
+                take_snapshot = cmp(time_diff_months(now, stat.birthtimeMs), metric.value);
+            } break;
+            case CompressionMetric.age_yrs: {
+                take_snapshot = cmp(time_diff_years(now, stat.birthtimeMs), metric.value);
+            } break;
+
+            // size
+            case CompressionMetric.size_kb: {
+                take_snapshot = cmp(size, metric.value/Math.pow(1024,1));
+            } break;
+            case CompressionMetric.size_mb: {
+                take_snapshot = cmp(size, metric.value/Math.pow(1024,2));
+            } break;
+            case CompressionMetric.size_gb: {
+                take_snapshot = cmp(size, metric.value/Math.pow(1024,3));
+            } break;
+
+            // line number
+            case CompressionMetric.num_ent: {
+                try {
+                    let lines = parseInt(execSync(`sed -n '$=' "${log.path}"`).toString());
+                    take_snapshot = cmp(lines, metric.value);
+                } catch (e) {
+                    throw new Error(`Could not get wordcount. ${e}`);
+                }
+            } break;
         };
+
+        if(take_snapshot) {
+            // TODO: Build snapshot functionality
+        }
 
     }, parseInt(log.compression.check_interval));
 }
