@@ -1,4 +1,6 @@
-import { CompressionMetric, CompressionMetricComparator, CompressionMetricParams, CompressionParameters, Logging, LogParameters, Server } from "../config2/halogenConfig";
+import { statSync } from "fs";
+import { CompressionMetric, CompressionMetricComparator, CompressionMetricParams, LogParameters } from "../config2/halogenConfig";
+import { time_diff_days } from "./time";
 
 export function InitCompressionSnapshot(log:LogParameters): void {
     if(!log.compression) {
@@ -31,7 +33,7 @@ export function InitCompressionSnapshot(log:LogParameters): void {
         }
         metric.metric = metricParams[0] as CompressionMetric;
         metric.comparator = metricParams[1] as CompressionMetricComparator;
-        metric.value = parseFloat(metricParams[2]);
+        metric.value = parseFloat(metricParams[2]) as number;
         if(Number.isNaN(parseFloat(metricParams[2]))) {
             throw new Error(`Snapshot metric compared value is not a number: ${metricParams[2]}`);
         }
@@ -47,5 +49,39 @@ export function InitCompressionSnapshot(log:LogParameters): void {
 
     let interval = setInterval(() => {
         // TODO: make it actually take the snapshots
+        let stat = statSync(log.path);
+        const now = Date.now();
+        let take_snapshot = false;
+
+        let cmp:comparator|undefined = undefined;
+        try {
+            cmp = get_comparator(metric.comparator) as comparator;
+        } catch (e) {
+            throw new Error(e as any);
+        }
+
+        switch(metric.metric) {
+            case CompressionMetric.age_day: {
+                take_snapshot = cmp(time_diff_days(now, stat.birthtimeMs), metric.value);
+            } break;
+        };
+
     }, parseInt(log.compression.check_interval));
+}
+
+interface comparator {(v1:number, v2:number): boolean};
+function get_comparator(cmp:CompressionMetricComparator): comparator {
+    switch (cmp) {
+        case CompressionMetricComparator.gt: {
+            return (v1,v2) => {return v1 > v2};
+        } break;
+
+        case CompressionMetricComparator.gte: {
+            return (v1,v2) => {return v1 >= v2};
+        }
+
+        default: {
+            throw new Error(`Unknown comparator "${cmp}`);
+        }
+    }
 }

@@ -2,24 +2,24 @@ import * as fs from 'fs';
 import * as path from "path";
 
 //debug lib imports
-import { cpus } from 'os';
-import cluster from 'cluster';
-import { Log, LogStreamCollection } from './lib/util/debug';
-import { WebrootSetup } from './lib/fsUtil/access';
-import { parseSync } from './lib/config2/parseSync';
-import { ForwardPort } from './lib/port/portForward';
-import { CreateWorkers } from './lib/workers/workers';
-import { ValidateSiteConfig } from './lib/config2/siteConfig';
-import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConfig';
-import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
-import { CreateHalogenServer } from './lib/server/core';
-import { Async } from './lib/async/async';
-import { EditConfig } from './lib/util/EditConfig';
-import { Mksite } from './lib/util/site';
 import { execSync } from 'child_process';
+import cluster from 'cluster';
+import { cpus } from 'os';
+import { Async } from './lib/async/async';
+import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
+import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConfig';
+import { parseSync } from './lib/config2/parseSync';
+import { ValidateSiteConfig } from './lib/config2/siteConfig';
+import { WebrootSetup } from './lib/fsUtil/access';
+import { ForwardPort } from './lib/port/portForward';
+import { CreateHalogenServer } from './lib/server/core';
+import { Log, LogStreamCollection } from './lib/util/debug';
+import { EditConfig } from './lib/util/EditConfig';
 import { printProps } from './lib/util/query';
 import { make_shell } from './lib/util/shell';
+import { Mksite } from './lib/util/site';
 import { Spinlock } from './lib/util/spinlock';
+import { CreateWorkers } from './lib/workers/workers';
 
 //rom import
 export const rom = require('./rom.js');
@@ -317,13 +317,16 @@ function Main(): void {
 
         //determine action
         function _action() {
-            // initialize log files
-            Log(`I`, false, `[--- BEGIN LOG ---]`, {"file": Config.logging.accesslog.path, "silent": true});
-            Log(`I`, false, `[--- BEGIN LOG ---]`, {"file": Config.logging.serverlog.path, "silent": true});
-
             switch (ProcessArgs.action) {
                 //continue startup (this is the default)
                 case Action.Start: {
+                    // initialize log files
+                    Log(`I`, false, `[--- BEGIN LOG ---]`, {"file": Config.logging.accesslog.path, "silent": true});
+                    Log(`I`, false, `[--- BEGIN LOG ---]`, {"file": Config.logging.serverlog.path, "silent": true});
+
+                    // init log snapshot
+                    
+
                     //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
                     let servers:string[] = Object.keys(Config.servers);
                     Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
@@ -372,8 +375,6 @@ function Main(): void {
                         if(thisServer.enabled === "true") {
                             Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
                             CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
-                            // TOTO: Init logging snapshot taker
-                            
                         }
                     }
                 } break;
