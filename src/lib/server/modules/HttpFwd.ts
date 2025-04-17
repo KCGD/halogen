@@ -12,6 +12,7 @@ import HttpProxy, { ServerOptions } from 'http-proxy';
 import { Http2ServerRequest, Http2ServerResponse } from "http2";
 import { IncomingMessage, ServerResponse } from "http";
 
+const PROXY_TIMEOUT_MS = 60*1000;
 
 function HttpFwd(request:Request, next?:Next): void {
     request.timings.push(["HttpFwd", new Date()]);
@@ -43,6 +44,7 @@ function HttpFwd(request:Request, next?:Next): void {
                             "hostname": fwdUrl.hostname,
                             "port": parseInt(fwdUrl.port),
                             "path": encodeURI(join(fwdUrl.pathname, (relativeUrl))),
+                            "proxyTimeout": PROXY_TIMEOUT_MS
                         }))
                     } else {
                         /**
@@ -51,6 +53,7 @@ function HttpFwd(request:Request, next?:Next): void {
                         HttpProxy.createProxy().web(request.req as IncomingMessage, request.res as ServerResponse<IncomingMessage>, {
                             "target": encodeURI(`${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`),
                             "ignorePath": true,
+                            "timeout": PROXY_TIMEOUT_MS
                         } as ServerOptions)
                     }
 
