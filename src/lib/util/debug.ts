@@ -102,3 +102,12 @@ export function JsonToLog(log:string): Log {
         if(cond) {throw ""}
     }
 }
+
+export function genString(char:string, length:number): string {
+    let str:string = "";
+    for(let i=0; i < length; i++) {
+        str += char;
+    }
+
+    return str;
+}

@@ -1,6 +1,8 @@
 import { basename } from "path";
-import { readFileSync } from "fs";
-import { Log } from "../util/debug";
+import { createReadStream, readFileSync } from "fs";
+import { genString, Log } from "../util/debug";
+import { createInterface } from "readline";
+import { red } from "cli-color";
 
 const VAR_PATH_DELIM = ".";
 const STRING_FORMAT_KEYWORD = "fmt ";
@@ -302,6 +304,25 @@ function isValidVarChar(char:string): boolean {
  * @param line 
  */
 function throwParseError(reason:string, path:string, linenumber:number, line:string): void {
-    Log(`E`, false, `${reason} at ${basename(path)}(${linenumber.toString()}) while parsing "${line}"`);
-    process.exit(1);
+    //Log(`E`, false, `${reason} at ${basename(path)}(${linenumber.toString()}) while parsing "${line}"`);
+
+    // find error line
+    let l=1;
+    let error_line:string;
+    let reader = createInterface(createReadStream(path)).on('line', (line) => {
+        if(l === linenumber) {
+            error_line = line.replace(/\t/g, "    ");
+        }
+        l++;
+    })
+
+    reader.on("close", () => {
+        let linechar = error_line.split(line)[0].length;
+        let error_string = `${linenumber} |    ${error_line}`;
+        Log(`E`, false, `Encountered parsing error`);
+        console.error(`${path}:${linenumber}:${linechar} - error: ${reason}`);
+        console.error(error_string);
+        console.error(`${genString(' ', error_string.split(line)[0].length)}${genString(red('^'), line.length)}`);
+        process.exit(1);
+    })
 }
