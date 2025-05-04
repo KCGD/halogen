@@ -44,8 +44,23 @@ function HttpFwd(request:Request, next?:Next): void {
                             "hostname": fwdUrl.hostname,
                             "port": parseInt(fwdUrl.port),
                             "path": encodeURI(join(fwdUrl.pathname, (relativeUrl))),
-                            "proxyTimeout": PROXY_TIMEOUT_MS
-                        }))
+                            "proxyTimeout": PROXY_TIMEOUT_MS,
+                        }), (err) => {
+                            if(err) {
+                                request.res.writeHead(500);
+                                request.res.end(`Error 500 - Internal forward failed: ${String(err)}`);
+                                request.logger({
+                                    "forward": fwdUrl.toString(),
+                                    "host": request.explicitHeaders.host,
+                                    "ip": request.explicitHeaders.ip,
+                                    "request": request.explicitHeaders.url,
+                                    "resbytes": "0",
+                                    "rescode": "500",
+                                    "useragent": request.explicitHeaders.useragent
+                                })
+                                return;
+                            }
+                        })
                     } else {
                         /**
                          * Http 1.x request
@@ -54,7 +69,20 @@ function HttpFwd(request:Request, next?:Next): void {
                             "target": encodeURI(`${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`),
                             "ignorePath": true,
                             "timeout": PROXY_TIMEOUT_MS
-                        } as ServerOptions)
+                        } as ServerOptions, (err) => {
+                            request.res.writeHead(500);
+                            request.res.end(`Error 500 - Internal forward failed: ${String(err)}`);
+                            request.logger({
+                                "forward": fwdUrl.toString(),
+                                "host": request.explicitHeaders.host,
+                                "ip": request.explicitHeaders.ip,
+                                "request": request.explicitHeaders.url,
+                                "resbytes": "0",
+                                "rescode": "500",
+                                "useragent": request.explicitHeaders.useragent
+                            })
+                            return; 
+                        })
                     }
 
                     request.logger({
