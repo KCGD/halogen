@@ -4,13 +4,13 @@
  * This module is responsible for handling internal redirects (http --> http)
  */
 
+import { IncomingMessage, ServerResponse } from "http";
+import HttpProxy, { ServerOptions } from 'http-proxy';
+import { Http2ServerRequest, Http2ServerResponse } from "http2";
+import Http2Proxy from 'http2-proxy';
 import { join, normalize, relative, sep } from "path";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
-import Http2Proxy from 'http2-proxy'
-import HttpProxy, { ServerOptions } from 'http-proxy';
-import { Http2ServerRequest, Http2ServerResponse } from "http2";
-import { IncomingMessage, ServerResponse } from "http";
 
 const PROXY_TIMEOUT_MS = 60*1000;
 
@@ -55,7 +55,7 @@ function HttpFwd(request:Request, next?:Next): void {
                                     "ip": request.explicitHeaders.ip,
                                     "request": request.explicitHeaders.url,
                                     "resbytes": "0",
-                                    "rescode": "500",
+                                    "rescode": "FORWARD_FAILED",
                                     "useragent": request.explicitHeaders.useragent
                                 })
                                 return;
@@ -78,7 +78,7 @@ function HttpFwd(request:Request, next?:Next): void {
                                 "ip": request.explicitHeaders.ip,
                                 "request": request.explicitHeaders.url,
                                 "resbytes": "0",
-                                "rescode": "500",
+                                "rescode": "FORWARD_FAILED",
                                 "useragent": request.explicitHeaders.useragent
                             })
                             return; 
@@ -91,7 +91,7 @@ function HttpFwd(request:Request, next?:Next): void {
                         "ip": request.explicitHeaders.ip,
                         "request": request.explicitHeaders.url,
                         "resbytes": "0",
-                        "rescode": "200",
+                        "rescode": "FORWARDED",
                         "useragent": request.explicitHeaders.useragent
                     })
                 }
