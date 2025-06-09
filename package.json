@@ -1,6 +1,6 @@
 {
   "name": "halogen",
-  "version": "1.0.3-4",
+  "version": "1.0.3-5",
   "description": "Halogen web server",
   "packageOpts": {
     "section": "base",
@@ -46,5 +46,6 @@
     "mime-types": "^2.1.35",
     "validator": "^13.11.0",
     "ws": "^8.17.1"
-  }
+  },
+  "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }
