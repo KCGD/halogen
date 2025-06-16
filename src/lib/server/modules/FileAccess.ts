@@ -1,7 +1,7 @@
 import { existsSync } from "fs";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
-import { isAbsolute, join } from "path";
+import { isAbsolute, join, relative } from "path";
 import { TEMP_Serve401, TEMP_Serve404 } from "../core";
 import { Contains, GetPerms } from "../../fsUtil/access";
 
@@ -72,6 +72,19 @@ function FileAccess(request:Request, next?:Next): void {
                 "rescode": "401",
                 "useragent": request.explicitHeaders.useragent
             })
+        }
+
+        // EMERGENCY FIX: Brute protection against relative path attacks
+        else if(relative(request.server.root, path).includes("..")) {
+            TEMP_Serve401(request);
+            request.logger({
+                "host": request.explicitHeaders.host,
+                "ip": request.explicitHeaders.ip,
+                "request": decodeURI(request.explicitHeaders.url),
+                "resbytes": "0",
+                "rescode": "401 - ATTACK",
+                "useragent": request.explicitHeaders.useragent
+            });
         }
 
         //path is good
