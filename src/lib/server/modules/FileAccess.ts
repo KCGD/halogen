@@ -74,19 +74,6 @@ function FileAccess(request:Request, next?:Next): void {
             })
         }
 
-        // EMERGENCY FIX: Brute protection against relative path attacks
-        else if(relative(request.server.root, path).includes("..")) {
-            TEMP_Serve401(request);
-            request.logger({
-                "host": request.explicitHeaders.host,
-                "ip": request.explicitHeaders.ip,
-                "request": decodeURI(request.explicitHeaders.url),
-                "resbytes": "0",
-                "rescode": "401 - ATTACK",
-                "useragent": request.explicitHeaders.useragent
-            });
-        }
-
         //path is good
         else {
             (next)? next(request) : null;

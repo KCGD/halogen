@@ -42,6 +42,7 @@ import PartialContent from "./modules/PartialContent";
 import SanitizeURL from "./modules/SanitizeURL";
 import Success from "./modules/Success";
 import { WsProxy } from "./wsProxy";
+import RelativePathProtect from './modules/RelativePathProtections';
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -130,7 +131,10 @@ export function CreateHalogenServer(targetServer:string): void {
 
     //HSTS
     //Logging not needed
-    HSTS.setNext(HttpFwd);
+    HSTS.setNext(RelativePathProtect);
+
+    // Relative path protections
+    RelativePathProtect.setNext(HttpFwd);
 
     //forwarding
     //Logged
