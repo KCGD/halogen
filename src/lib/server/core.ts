@@ -126,7 +126,11 @@ export function CreateHalogenServer(targetServer:string): void {
     RateLimit.setNext(ValidateUrl);
 
     //Logged
-    ValidateUrl.setNext(HttpFwd);
+    ValidateUrl.setNext(HSTS);
+
+    //HSTS
+    //Logging not needed
+    HSTS.setNext(HttpFwd);
 
     //forwarding
     //Logged
@@ -142,11 +146,7 @@ export function CreateHalogenServer(targetServer:string): void {
 
     //LOCAL FILES
     //Logged
-    FileAccess.setNext(HSTS);
-
-    //HSTS
-    //Logging not needed
-    HSTS.setNext(MimeType);
+    FileAccess.setNext(MimeType);
 
     //TESTING - Mimes
     //Logging not needed
