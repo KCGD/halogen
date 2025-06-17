@@ -4,7 +4,7 @@ import { Request } from "../Request";
 import { TEMP_Serve401, TEMP_Serve404 } from "../core";
 
 function RelativePathProtect(request:Request, next?:Next): void {
-    request.timings.push(["FileAccess", new Date()]);
+    request.timings.push(["RelativePathProtection", new Date()]);
     //site must be registered in sever to access files. 
     if(!request.site) {
         TEMP_Serve404(request);
