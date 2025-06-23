@@ -329,6 +329,18 @@ function Main(): void {
 
                     //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
                     let servers:string[] = Object.keys(Config.servers);
+
+                    // remove servers whch are not enabled
+                    servers = servers.filter((name:string) => {
+                        return (Config.servers[name].enabled === "true");
+                    });
+
+                    // catch if no servers enabled
+                    if(servers.length < 1) {
+                        Log(`E`, false, `No servers are enabled. Please enable at least one.`);
+                        process.exit(1);
+                    }
+
                     Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
 
                     //set up port forwarding
