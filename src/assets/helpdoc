@@ -1,4 +1,4 @@
-halogen (v1.0.4-2)
+halogen (v1.0.4-3)
 
 Usage: halogen <action?> <arg(s)> <flag(s)>
 
@@ -16,10 +16,10 @@ Actions:
                                                                         Will automatically open new site's
                                                                         configuration unless --noedit
                                                                         specified.
-    edconfig    <server> <site?>                                        ~ Edit site/server configurations.
-                                                                        Specify either a server name to edit
-                                                                        it's configuration, or add a site name
-                                                                        to edit the site configuration.
+    edconfig                                                            ~ Edit the primary server configuration.
+                                                                        (/etc/halogen/halogen.conf)
+    edsite      <server> <site>                                         ~ Edit site configurations.
+                                                                        Must specify server and site names.
     query       <type> <server(s),> <site(s), / prop(s),> <prop(s),>    ~ Query configuration information
                                                                         about sites/servers.
                                                                         Requires "site" or "server" type to
@@ -48,3 +48,4 @@ Flags:
                                                                         instances of "localhost" highlighted.
     --build-info                                                        Prints information about the current build
                                                                         of halogen.
+

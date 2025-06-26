@@ -1,9 +1,9 @@
-import { Log } from "../util/debug";
-import { Config, rom } from "../../main";
-import { dirname, join } from "path";
 import { execSync } from "child_process";
 import { existsSync, mkdirSync, writeFileSync } from "fs";
-import { GetPerms, Contains, FindClosestParent } from "../fsUtil/access";
+import { dirname, join } from "path";
+import { Config, ProcessArgs, rom } from "../../main";
+import { Contains, FindClosestParent, GetPerms } from "../fsUtil/access";
+import { Log } from "../util/debug";
 import { RequestRoot } from "../util/suCommand";
 
 
@@ -38,11 +38,19 @@ export function CreateConfig(callback:Function): void {
  * @param path path to the file to edit
  */
 export function EditFile(path:string): void {
+    // default editor if none specified
+    // chill out vim freaks, people are here to configure their server, not their text editor.
     let editor = "nano";
+    
     if(!Config.halogen.defaultEditor) {
         Log(`E`, false, `No default editor found in halogen.conf. Defaulting to nano.`);
     } else {
         editor = Config.halogen.defaultEditor;
+    }
+
+    // specified editor
+    if(ProcessArgs.specify_editor) {
+        editor = ProcessArgs.specify_editor;
     }
 
     if(Contains(GetPerms(path), ['r', 'w'])) {

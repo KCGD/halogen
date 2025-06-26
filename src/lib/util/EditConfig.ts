@@ -1,44 +1,43 @@
-import { join } from "path";
 import { existsSync } from "fs";
+import { join } from "path";
+import { ConfigPath, EditFile } from "../config2/configUtils";
 import { HalogenConfig } from "../config2/halogenConfig";
-import { ProcessArgs, processArgs } from "../../main";
 import { Log } from "./debug";
-import { EditFile } from "../config2/configUtils";
 
 
-export function EditConfig(config:HalogenConfig, args:processArgs): void {
+export function EditConfig(config:HalogenConfig, server?:string, site?:string): void {
     /**
      * make sure target site and server are defined
+     * if not, edit server config
      */
-    if(!ProcessArgs.targetServer || !ProcessArgs.targetSite) {
-        Log(`E`, false, `Missing parameter for edconfig. Use edconfig <server> <site>`);
-        process.exit(1);
+    if(!server || !site) {
+        EditFile(ConfigPath);
     } else {
         /**
          * Make sure server exists
          */
-        if(!config.servers[ProcessArgs.targetServer]) {
-            Log(`E`, false, `No server defined with name "${ProcessArgs.targetServer}"`);
+        if(!config.servers[server]) {
+            Log(`E`, false, `No server defined with name "${server}"`);
             process.exit(1);
         } else {
             /**
              * Make sure server has a root
              */
-            if(config.servers[ProcessArgs.targetServer].root === "none") {
-                Log(`E`, false, `Server "${ProcessArgs.targetServer}" has no root path`);
+            if(config.servers[server].root === "none") {
+                Log(`E`, false, `Server "${server}" has no root path`);
                 process.exit(1);
             } else {
                 /**
                  * Make sure site config exists
                  */
-                if(!existsSync(join(config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite))) {
-                    Log(`E`, false, `Site "${ProcessArgs.targetSite}" does not exist in server "${ProcessArgs.targetServer}"`);
+                if(!existsSync(join(config.servers[server].root, "www", site))) {
+                    Log(`E`, false, `Site "${site}" does not exist in server "${server}"`);
                     process.exit(1);
                 } else {
                     /**
                      * Site can be edited
                      */
-                    EditFile(join(config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite, "site.conf"));
+                    EditFile(join(config.servers[server].root, "www", site, "site.conf"));
                 }
             }
         }

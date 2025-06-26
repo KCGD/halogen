@@ -1,9 +1,9 @@
 import { existsSync, statSync } from "fs";
+import { join } from "path";
 import { Config, ProcessArgs } from "../../main";
 import { HalogenConfig } from "../config2/halogenConfig";
-import { Log } from "./debug";
-import { join } from "path";
 import { SiteSetup } from "../fsUtil/access";
+import { Log } from "./debug";
 import { EditConfig } from "./EditConfig";
 import { Spinlock } from "./spinlock";
 
@@ -53,7 +53,7 @@ export function Mksite(config:HalogenConfig): void {
                                 let waitTillFileEditable = new Spinlock(
                                     //@ts-ignore
                                     (): boolean => {return statSync(join(config.servers[ProcessArgs.targetServer].root, "www", ProcessArgs.targetSite, "site.conf")).size > 0},
-                                    () => {EditConfig(Config, ProcessArgs)},
+                                    () => {EditConfig(Config, ProcessArgs.targetServer, ProcessArgs.targetSite)},
                                     200
                                 )
                             }

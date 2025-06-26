@@ -6,7 +6,7 @@ import { execSync } from 'child_process';
 import cluster from 'cluster';
 import { cpus } from 'os';
 import { Async } from './lib/async/async';
-import { ConfigFileExists, ConfigPath, CreateConfig, EditFile } from './lib/config2/configUtils';
+import { ConfigFileExists, ConfigPath, CreateConfig } from './lib/config2/configUtils';
 import { HalogenConfig, Server, ValidateConfig } from './lib/config2/halogenConfig';
 import { parseSync } from './lib/config2/parseSync';
 import { ValidateSiteConfig } from './lib/config2/siteConfig';
@@ -30,6 +30,7 @@ require('source-map-support').install();
 export enum Action {
     Start = "start",
     Mksite = "mksite",
+    Edsite = "edsite",
     Edconfig = "edconfig",
     Query = "query",
     Goto = "goto",
@@ -53,6 +54,7 @@ export type processArgs = {
     queryType: Query;
     query: string[];
     find: string[];
+    specify_editor:string | undefined;
 }
 //define object for process arguments
 export var ProcessArgs:processArgs = {
@@ -66,7 +68,8 @@ export var ProcessArgs:processArgs = {
     printVer: false,
     queryType: Query.Server,
     query: [],
-    find: []
+    find: [],
+    specify_editor: undefined,
 }
 
 //export routes
@@ -114,6 +117,15 @@ for(let i = 0; i < process.argv.length; i++) {
             ProcessArgs.skipEdit = true;
         } break;
 
+        // specify editor with -ed (overrides editor in config)
+        case "-ed": {
+            ProcessArgs.specify_editor = process.argv[i+1];
+            if(!ProcessArgs.specify_editor) {
+                Log(`E`, false, `-ed requires a value.`);
+                process.exit(1);
+            }
+        } break;
+
         case "testparse": {
             console.log(JSON.stringify(ValidateConfig(parseSync(ConfigPath)), null, 2));
             process.exit(0);
@@ -127,7 +139,8 @@ for(let i = 0; i < process.argv.length; i++) {
         //action
         case "start":
         case "mksite":
-        case "edconfig": {
+        case "edconfig":
+        case "edsite": {
             ProcessArgs.action = process.argv[i] as Action;
             if(process.argv[i+1] && process.argv[i+2]) {
                 ProcessArgs.targetServer = process.argv[i+1];
@@ -280,17 +293,6 @@ function Main(): void {
             //load halogen config
             Log(`I`, true, `Load configuration from "${ConfigPath}"`);
             Config = ValidateConfig(parseSync(ConfigPath));
-
-            //edit config (moved out of switch incase fixing an error in the config)
-            //if main config fails to parse, execution never makes it to the switch, therefore soft-locking you from fixing the error in the config
-            if(ProcessArgs.action === Action.Edconfig) {
-                if(!ProcessArgs.targetSite && !ProcessArgs.targetServer) {
-                    EditFile(ConfigPath);
-                    process.exit(0);
-                } else {
-                    EditConfig(Config, ProcessArgs);
-                }
-            }
 
             //perform webroot setup for each server in config
             let servers = Object.keys(Config.servers);
@@ -578,6 +580,22 @@ function Main(): void {
                             process.exit(1);
                     }
                 } break;
+
+                // edconfig - general config
+                case Action.Edconfig: {
+                    EditConfig(Config);
+                } break;
+
+                // edsite - site-spesific config
+                case Action.Edsite: {
+                    EditConfig(Config, ProcessArgs.targetServer, ProcessArgs.targetSite);
+                } break;
+
+                // default case - fail
+                default: {
+                    Log(`E`, false, `Unknown action: ${ProcessArgs.action}.`);
+                    process.exit(1);
+                }
             }
         }    
     }
