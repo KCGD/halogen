@@ -103,7 +103,7 @@ export type CompressionParameters = {
     name: string;
     command: string;
     metric: CompressionMetricString;
-    check_interval: numString;
+    check_interval_S: numString;
 }
 
 // Log options
@@ -114,8 +114,7 @@ export type LogParameters = {
     compression: CompressionParameters;
 }
 export type Logging = {
-    accesslog:LogParameters;
-    serverlog:LogParameters;
+    [key:string]: LogParameters;
 }
 
 /**

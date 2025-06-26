@@ -13,6 +13,7 @@ import { ValidateSiteConfig } from './lib/config2/siteConfig';
 import { WebrootSetup } from './lib/fsUtil/access';
 import { ForwardPort } from './lib/port/portForward';
 import { CreateHalogenServer } from './lib/server/core';
+import { InitCompressionSnapshot } from './lib/util/compressionSnapshot';
 import { Log, LogStreamCollection } from './lib/util/debug';
 import { EditConfig } from './lib/util/EditConfig';
 import { printProps } from './lib/util/query';
@@ -327,7 +328,16 @@ function Main(): void {
                     Log(`I`, false, `[--- BEGIN LOG ---]`, {"file": Config.logging.serverlog.path, "silent": true});
 
                     // init log snapshot
-                    
+                    let logs = Object.keys(Config.logging);
+                    for(const log of logs) {
+                        try {
+                            if(Config.logging[log].compression) {
+                                InitCompressionSnapshot(Config.logging[log]);
+                            }
+                        } catch (e) {
+                            Log(`E`, false, `Failed to initialize compression snapshot for ${path.basename(Config.logging[log].path)}`);
+                        }
+                    }
 
                     //default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
                     let servers:string[] = Object.keys(Config.servers);

@@ -1,6 +1,6 @@
-import { ProcessArgs } from "../../main";
+import { cyanBright, green, red, yellow, } from "cli-color";
 import { WriteStream, createWriteStream } from "fs";
-import { red, yellow, green, cyanBright,  } from "cli-color";
+import { ProcessArgs } from "../../main";
 
 
 export type LogType = "I" | "W" | "E"; //Info, Warning, Error
@@ -73,6 +73,25 @@ export function GetTime():string {
     return (year + "-" + month + "-" + date + "_" + hours + ":" + minutes + ":" + seconds)
 }
 
+export type FullDate = {
+    day:string;
+    month:string;
+    year:string;
+    hours:string;
+    minutes:string;
+    seconds:string;
+}
+export function GetFullDate(): FullDate {
+    let dt = new Date();
+    return {
+        day: ("0" + dt.getDate()).slice(-2),
+        month: ("0" + (dt.getMonth() + 1)).slice(-2),
+        year: String(dt.getFullYear()),
+        hours: String(dt.getHours()),
+        minutes: String(dt.getMinutes()),
+        seconds: String(dt.getSeconds())
+    }
+}
 
 //log args to json object
 export function LogToJson(type:LogType, debug:boolean, message:any, options:logOpts={}): string {

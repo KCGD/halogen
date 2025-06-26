@@ -1,7 +1,9 @@
-import { statSync } from "fs";
-import { CompressionMetric, CompressionMetricComparator, CompressionMetricParams, LogParameters } from "../config2/halogenConfig";
-import { size_diff_kb, time_diff_days, time_diff_minutes, time_diff_months, time_diff_years } from "./diffs";
 import { execSync } from "child_process";
+import { existsSync, mkdirSync, statSync, unlinkSync, writeFileSync } from "fs";
+import { join } from "path";
+import { CompressionMetric, CompressionMetricComparator, LogParameters } from "../config2/halogenConfig";
+import { GetFullDate, Log } from "./debug";
+import { time_diff_days, time_diff_hours, time_diff_minutes, time_diff_months, time_diff_years } from "./diffs";
 
 export function InitCompressionSnapshot(log:LogParameters): void {
     if(!log.compression) {
@@ -22,11 +24,11 @@ export function InitCompressionSnapshot(log:LogParameters): void {
     // validation stuff
     // TODO: MOVE THIS TO PARSER / VALIDATOR
     // Should be compared against config schema, not evaluated in runtime.
-    if(!log.compression.check_interval) {
+    if(!log.compression.check_interval_S) {
         throw new Error(`Snapshot interval not defined.`);
     }
-    if(!Number.isInteger(parseInt(log.compression.check_interval))) {
-        throw new Error(`Invalid value for snapshot interval: ${log.compression.check_interval}`);
+    if(!Number.isInteger(parseInt(log.compression.check_interval_S))) {
+        throw new Error(`Invalid value for snapshot interval: ${log.compression.check_interval_S}`);
     }
 
     if(!log.compression.command) {
@@ -78,7 +80,7 @@ export function InitCompressionSnapshot(log:LogParameters): void {
                 take_snapshot = cmp(time_diff_minutes(now, stat.birthtimeMs), metric.value);
             } break;
             case CompressionMetric.age_hrs: {
-                take_snapshot = cmp(time_diff_minutes(now, stat.birthtimeMs), metric.value);
+                take_snapshot = cmp(time_diff_hours(now, stat.birthtimeMs), metric.value);
             } break;
             case CompressionMetric.age_day: {
                 take_snapshot = cmp(time_diff_days(now, stat.birthtimeMs), metric.value);
@@ -92,13 +94,13 @@ export function InitCompressionSnapshot(log:LogParameters): void {
 
             // size
             case CompressionMetric.size_kb: {
-                take_snapshot = cmp(size, metric.value/Math.pow(1024,1));
+                take_snapshot = cmp(size/Math.pow(1024,1), metric.value);
             } break;
             case CompressionMetric.size_mb: {
-                take_snapshot = cmp(size, metric.value/Math.pow(1024,2));
+                take_snapshot = cmp(size/Math.pow(1024,2), metric.value);
             } break;
             case CompressionMetric.size_gb: {
-                take_snapshot = cmp(size, metric.value/Math.pow(1024,3));
+                take_snapshot = cmp(size/Math.pow(1024,3), metric.value);
             } break;
 
             // line number
@@ -114,9 +116,36 @@ export function InitCompressionSnapshot(log:LogParameters): void {
 
         if(take_snapshot) {
             // TODO: Build snapshot functionality
+            let date = GetFullDate();
+            let yyyymmdd = `${date.year}-${date.month}-${date.day}`;
+            let hhmmss = `${date.hours}-${date.minutes}-${date.seconds}`;
+
+            // sub in variables for log file name - $date $time
+            let snap_name = log.compression.name
+                .replace(/\$date/g, yyyymmdd)
+                .replace(/\$time/g, hhmmss);
+
+            // sub in variables for log command - $logfile $outputfile
+            let command = log.compression.command
+                .replace(/\$logfile/g, log.path)
+                .replace(/\$outputfile/g, join(log.compression.path, snap_name));
+
+            // create snapshot directory if it doesn't exist
+            if(!existsSync(log.compression.path)) {
+                mkdirSync(log.compression.path);
+            }
+
+            try {
+                execSync(command);
+                // clear log file after compression (use unlink + write to reset creation time of file)
+                unlinkSync(log.path);
+                writeFileSync(log.path, "");
+            } catch (e) {
+                Log(`E`, false, `Log compression failed. command '${command}' returned => ${e}`);
+            }
         }
 
-    }, parseInt(log.compression.check_interval));
+    }, parseInt(log.compression.check_interval_S) * 1000);
 }
 
 interface comparator {(v1:number, v2:number): boolean};
