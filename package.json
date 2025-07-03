@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "constants": "^0.0.2",
+    "esbuild": "^0.25.5",
     "http-proxy": "^1.18.1",
     "http2-proxy": "^5.0.53",
     "mime-types": "^2.1.35",
