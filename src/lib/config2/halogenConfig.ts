@@ -37,6 +37,7 @@ export type Server = {
 type redirect_config = {
     uri: string;
     code: numString;
+    exclude_hostnames?: Array<string>
 }
 /**
  * Rate limit params
