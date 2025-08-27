@@ -25,7 +25,7 @@ function HttpFwd(request:Request, next?:Next): void {
             let fwds:string[] = Object.keys(request.site.forwards);
             let doingFwd:boolean = false;
             for(let i = 0; i < fwds.length; i++) {
-                if(normalize(request.explicitHeaders.url).startsWith(normalize(fwds[i])) && !doingFwd) {
+                if((normalize(request.explicitHeaders.url).startsWith(normalize(fwds[i])) || normalize(fwds[i]) === '*') && !doingFwd) {
                     //forward match found
                     //url is registered to have a forward.
                     doingFwd = true;
