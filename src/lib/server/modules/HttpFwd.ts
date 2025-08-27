@@ -34,6 +34,11 @@ function HttpFwd(request:Request, next?:Next): void {
                     //modify url header relative to api path
                     let relativeUrl = join(sep, relative(fwds[i], request.explicitHeaders.url));
 
+                    // determine protocol of forward url
+                    let fwd_protocol:  "https" | undefined = (fwdUrl.protocol === "https:")
+                        ? "https"
+                        : undefined;
+
                     //switch based on http version
                     if(request.req.httpVersionMajor === 2) {
                         /**
@@ -45,6 +50,7 @@ function HttpFwd(request:Request, next?:Next): void {
                             "port": parseInt(fwdUrl.port),
                             "path": encodeURI(join(fwdUrl.pathname, (relativeUrl))),
                             "proxyTimeout": PROXY_TIMEOUT_MS,
+                            "protocol": fwd_protocol,
                         }), (err) => {
                             if(err) {
                                 request.res.writeHead(500);
@@ -68,7 +74,8 @@ function HttpFwd(request:Request, next?:Next): void {
                         HttpProxy.createProxy().web(request.req as IncomingMessage, request.res as ServerResponse<IncomingMessage>, {
                             "target": encodeURI(`${fwdUrl.protocol}//${fwdUrl.hostname}:${fwdUrl.port}${relativeUrl}`),
                             "ignorePath": true,
-                            "timeout": PROXY_TIMEOUT_MS
+                            "timeout": PROXY_TIMEOUT_MS,
+                            "protocolRewrite": fwd_protocol
                         } as ServerOptions, (err) => {
                             request.res.writeHead(500);
                             request.res.end(`Error 500 - Internal forward failed: ${String(err)}`);
