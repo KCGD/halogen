@@ -80,4 +80,4 @@ function RateLimit(request:Request, next?:Next): void {
 }
 
 
-export default new HalogenModule(RateLimit, {isSource: false, isSync: true});
+export default new HalogenModule(RateLimit, {isSource: false, isSync: true, name: "Rate Limit"});

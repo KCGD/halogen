@@ -18,4 +18,4 @@ function Sanitize(request:Request, next?:Next): void {
     (next)? next(request) : null;
 }
 
-export default new HalogenModule(Sanitize, {isSource: false, isSync: false});
+export default new HalogenModule(Sanitize, {isSource: false, isSync: false, name: "URL Sanitize"});

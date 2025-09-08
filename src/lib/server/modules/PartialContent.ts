@@ -116,4 +116,4 @@ function PartialContent(request:Request, next?:Next): void {
     //next? next(request) : null;
 }
 
-export default new HalogenModule(PartialContent, {isSource: false, isSync: false});
+export default new HalogenModule(PartialContent, {isSource: false, isSync: false, name: "Partial Content"});

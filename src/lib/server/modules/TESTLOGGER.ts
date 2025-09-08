@@ -6,4 +6,4 @@ function LOGTEST(request:Request, next?:Next): void {
     request.logger({"host": request.explicitHeaders.host, "ip": request.req.socket.remoteAddress, "rescode": "302", "request": request.explicitHeaders.url, "resbytes": "0", "useragent": request.req.headers["user-agent"]});
 }
 
-export default new HalogenModule(LOGTEST, {isSource: false, isSync: false});
+export default new HalogenModule(LOGTEST, {isSource: false, isSync: false, name: "Test Logger"});

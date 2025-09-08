@@ -82,4 +82,4 @@ function FileAccess(request:Request, next?:Next): void {
 }
 
 
-export default new HalogenModule(FileAccess, {'isSource': false, 'isSync':false});
+export default new HalogenModule(FileAccess, {'isSource': false, 'isSync':false, name: "File Access"});

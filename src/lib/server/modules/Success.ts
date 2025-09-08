@@ -11,4 +11,4 @@ function success(request:Request, next?:Next): void {
      */
 }
 
-export default new HalogenModule(success, {isSource: false, isSync: false});
+export default new HalogenModule(success, {isSource: false, isSync: false, name: "Success"});

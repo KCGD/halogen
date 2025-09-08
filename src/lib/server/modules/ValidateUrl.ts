@@ -50,4 +50,4 @@ function ValidateUrl(request:Request, next?:Next): void {
 }
 
 
-export default new HalogenModule(ValidateUrl, {isSource: false, isSync: false});
+export default new HalogenModule(ValidateUrl, {isSource: false, isSync: false, name: "Validate URL"});

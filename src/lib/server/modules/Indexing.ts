@@ -70,4 +70,4 @@ function Indexing(request:Request, next?:Next): void {
     }
 }
 
-export default new HalogenModule(Indexing, {isSource: false, isSync: false});
+export default new HalogenModule(Indexing, {isSource: false, isSync: false, name: "Index Page"});

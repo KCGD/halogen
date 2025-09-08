@@ -1,3 +1,4 @@
+import { Log } from "../util/debug";
 import { Request } from "./Request";
 
 
@@ -7,6 +8,7 @@ export interface Run {(request:Request, next?:Next): void};
 export type halogenModuleOpts = {
     isSource: boolean;
     isSync: boolean;
+    name: string;
 }
 
 export class HalogenModule {
@@ -14,12 +16,14 @@ export class HalogenModule {
     next: Run | undefined;
     isSource: boolean;
     isSync: boolean;
+    name: string;
 
     constructor(runfunct:Run, opts:halogenModuleOpts, nextfunc?:Run) {
         this.runner = runfunct;
         this.next = nextfunc;
         this.isSource = opts.isSource;
         this.isSync = opts.isSync;
+        this.name = opts.name;
 
         //bind run to this to ensure context
         this.run = this.run.bind(this);
@@ -30,6 +34,11 @@ export class HalogenModule {
     }
 
     public run(req:Request): void {
+        try {
+
+        } catch (e) {
+            Log(`I`, false, `Error occured in module: ${this.name}: ${e}`);
+        }
         this.runner(req, this.next)
     }
 }

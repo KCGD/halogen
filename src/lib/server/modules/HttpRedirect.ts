@@ -64,4 +64,4 @@ function HttpRedirect(request:Request, next?:Next): void {
 }
 
 
-export default new HalogenModule(HttpRedirect, {isSource: false, isSync: false});
+export default new HalogenModule(HttpRedirect, {isSource: false, isSync: false, name: "Http Redirect"});

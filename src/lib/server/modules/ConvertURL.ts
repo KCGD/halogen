@@ -17,4 +17,4 @@ function URLConv(request:Request, next?:Next): void {
 }
 
 
-export default new HalogenModule(URLConv, {isSource: false, isSync: false});
+export default new HalogenModule(URLConv, {isSource: false, isSync: false, name: "Convert URL"});

@@ -127,4 +127,4 @@ function HttpFwd(request:Request, next?:Next): void {
 }
 
 
-export default new HalogenModule(HttpFwd, {isSource: false, isSync: false});
+export default new HalogenModule(HttpFwd, {isSource: false, isSync: false, name: "Http Forward"});

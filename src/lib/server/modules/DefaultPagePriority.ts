@@ -31,4 +31,4 @@ function DefaultPagePriority(request:Request, next?:Next): void {
     }
 }
 
-export default new HalogenModule(DefaultPagePriority, {isSource: false, isSync: false});
+export default new HalogenModule(DefaultPagePriority, {isSource: false, isSync: false, name: "Default Page Priority"});

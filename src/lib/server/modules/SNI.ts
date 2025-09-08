@@ -9,4 +9,4 @@ function SNI(request:Request, next?:Next): void {
 }
 
 
-export default new HalogenModule(SNI, {isSource: false, isSync: false});
+export default new HalogenModule(SNI, {isSource: false, isSync: false, name: "SNI"});
