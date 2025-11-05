@@ -175,11 +175,10 @@ export function CreateHalogenServer(targetServer:string): void {
      */
 
     let HTTP_SERVER: HttpServer | Http2SecureServer;
-    let GLOBAL_HTTP_AGENT: HttpAgent | HttpsAgent;
 
     if(Server.ssl === "true") {
         HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
-            HttpRequestHandler(req, res, Server, Http2Https, GLOBAL_HTTP_AGENT);
+            HttpRequestHandler(req, res, Server, Http2Https);
         })
 
         // TODO: Un-hardcode this
@@ -189,7 +188,7 @@ export function CreateHalogenServer(targetServer:string): void {
         })
     } else {
         HTTP_SERVER = createServer({"keepAlive": true}, (req, res): void => {
-            HttpRequestHandler(req, res, Server, Http2Https, GLOBAL_HTTP_AGENT);
+            HttpRequestHandler(req, res, Server, Http2Https);
         })
     }
 
@@ -217,7 +216,7 @@ export function CreateHalogenServer(targetServer:string): void {
 
 
 //begin http request pipeline
-function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http2ServerResponse | ServerResponse<IncomingMessage>, Server:Server, pipelineStart:HalogenModule, agent: HttpAgent | HttpsAgent) {
+function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http2ServerResponse | ServerResponse<IncomingMessage>, Server:Server, pipelineStart:HalogenModule) {
     let testipc = new IPC();
     testipc.check();
 
