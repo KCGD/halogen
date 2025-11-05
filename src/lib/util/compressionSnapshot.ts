@@ -60,7 +60,6 @@ export function InitCompressionSnapshot(log:LogParameters): void {
     }    
 
     let interval = setInterval(() => {
-        // TODO: make it actually take the snapshots
         let stat = statSync(log.path);
         let size = stat.size;
         const now = Date.now();
