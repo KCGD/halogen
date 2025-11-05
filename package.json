@@ -30,7 +30,6 @@
     "@types/node": "^20.12.7",
     "@types/validator": "^13.11.9",
     "@types/ws": "^8.5.10",
-    "backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
     "cli-color": "^2.0.3",
     "nodemon": "^3.1.4",
     "postject": "^1.0.0-alpha.6",
@@ -38,6 +37,7 @@
     "typescript": "^5.0.4"
   },
   "dependencies": {
+    "backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
     "constants": "^0.0.2",
     "esbuild": "^0.25.5",
     "http-proxy": "^1.18.1",
