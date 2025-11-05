@@ -114,7 +114,6 @@ export function InitCompressionSnapshot(log:LogParameters): void {
         };
 
         if(take_snapshot) {
-            // TODO: Build snapshot functionality
             let date = GetFullDate();
             let yyyymmdd = `${date.year}-${date.month}-${date.day}`;
             let hhmmss = `${date.hours}-${date.minutes}-${date.seconds}`;
