@@ -20,9 +20,11 @@ import { make_shell } from './lib/util/shell';
 import { Mksite } from './lib/util/site';
 import { Spinlock } from './lib/util/spinlock';
 import { CreateWorkers } from './lib/workers/workers';
+import { isSea } from 'node:sea';
 
 //rom import
-export const rom = require('./rom.js');
+export let rom:any;
+const unpacked_rom_path = path.join(process.cwd(), "./src/.tsOut/rom.js");
 
 //source map support
 require('source-map-support').install();
@@ -229,7 +231,19 @@ for(let i = 0; i < process.argv.length; i++) {
 
 
 //main function
-Main();
+async function preload() {
+    if (isSea()) {
+        //@ts-ignore
+        rom = (await import('./rom.js')).default;
+    } else {
+        rom = (await import(unpacked_rom_path)).default;
+    }
+
+    Main();
+}
+
+preload();
+
 function Main(): void {
     if(ProcessArgs.showHelpDoc && cluster.isPrimary) {
         rom.readFile("src/assets/helpdoc", (err:any, res:any) => {

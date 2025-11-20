@@ -8,6 +8,11 @@ type WorkerOptions = {
     label:string;
 }
 
+export const WORKER_SIGNALS = {
+    "FAIL": "WORKER_FAIL",
+    "LIVE": "WORKER_LIVE"
+}
+
 // track worker pool startup
 // if worker dies before all workers created, abort startup
 let workers_started = 0;
@@ -34,11 +39,11 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
 
         workeripc.emitter.addListener("data", (data) => {
             switch(String(data)) {
-                case "WORKER_LIVE": {
+                case WORKER_SIGNALS.LIVE: {
                     workers_started++;
                 } break;
 
-                case "WORKER_FAIL": {
+                case WORKER_SIGNALS.FAIL: {
                     Log(`E`, false, `Worker encountered error during creation. Aborting.`);
                     process.kill(process.pid, "SIGTERM");
                 } break;

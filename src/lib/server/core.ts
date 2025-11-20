@@ -42,6 +42,7 @@ import SanitizeURL from "./modules/SanitizeURL";
 import Success from "./modules/Success";
 import { WsProxy } from "./wsProxy";
 import RelativePathProtect from './modules/RelativePathProtections';
+import { WORKER_SIGNALS } from '../workers/workers';
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME:string = "res";
@@ -86,7 +87,7 @@ export function CreateHalogenServer(targetServer:string): void {
                     } else {
                         //warn of redefenition of hostname
                         Log(`E`, false, `Hostname ${thisConfig.hostnames[ii]} is defined multiple times (between "${hostnameMap[thisConfig.hostnames[ii]].name}" and "${thisConfig.name}").`);
-                        ipc.write(`WORKER_FAIL`);
+                        ipc.write(WORKER_SIGNALS.FAIL);
                     }
                 }
             }
@@ -215,7 +216,12 @@ export function CreateHalogenServer(targetServer:string): void {
     }    
 
     //set up listener
-    HTTP_SERVER.listen(Server.workerport);
+    try {
+        HTTP_SERVER.listen(Server.workerport);
+    } catch (e) {
+        Log(`E`, false, `Failed to bind port ${Server.workerport}`);
+        ipc.write(WORKER_SIGNALS.FAIL);
+    }
 
     //set up websocket forwarding
     WsProxy(HTTP_SERVER, Server);
@@ -240,7 +246,7 @@ export function CreateHalogenServer(targetServer:string): void {
      * Send successful startup to main thread
      */
     Log(`I`, true, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
-    ipc.write("WORKER_LIVE");
+    ipc.write(WORKER_SIGNALS.LIVE);
 }
 
 
