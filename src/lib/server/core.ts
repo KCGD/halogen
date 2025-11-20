@@ -27,8 +27,7 @@ import Http2Https from './modules/HttpRedirect';
 import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
 
-import { Agent as HttpAgent, Server as HttpServer, IncomingMessage, ServerResponse, createServer } from "http";
-import { Agent as HttpsAgent } from "https";
+import { Server as HttpServer, IncomingMessage, ServerResponse, createServer } from "http";
 import { LogFormat } from "../util/logFormatter";
 import { HalogenModule } from "./halogenModule";
 import ConvertURL from "./modules/ConvertURL";
@@ -63,14 +62,17 @@ export let hostnameMap:{[key:string]: SiteConfig} = {};
  */
 export function CreateHalogenServer(targetServer:string): void {
     let Server:Server = Config.servers[targetServer];
-    let ServerCreator = (Server.ssl === "true")? createSecureServer : createServer; //diff between ssl enabled / disabled
 
+    // create IPC wrapper instance between worker and parent
     let ipc = new IPC();
     ipc.check();
-    Log(`I`, false, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
 
-    //generate hostname map
+    /**
+     * Generate hostname --> site config map if the server is not rootless
+     */
     if(Server.root !== "none") {
+
+        // site stored in root/www
         let sites:string[] = readdirSync(join(Server.root, "www"));
         for(let i = 0; i < sites.length; i++) {
             //for each site, register hostname --> site config relation
@@ -83,8 +85,8 @@ export function CreateHalogenServer(targetServer:string): void {
                         hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
                     } else {
                         //warn of redefenition of hostname
-                        Log(`W`, false, `Hostname ${thisConfig.hostnames[ii]} is defined multiple times. This will lead to unexpected behavior.`);
-                        hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
+                        Log(`E`, false, `Hostname ${thisConfig.hostnames[ii]} is defined multiple times (between "${hostnameMap[thisConfig.hostnames[ii]].name}" and "${thisConfig.name}").`);
+                        ipc.write(`WORKER_FAIL`);
                     }
                 }
             }
@@ -92,8 +94,10 @@ export function CreateHalogenServer(targetServer:string): void {
     }
     
 
-    //define security settings
-    //no tls1_3 option - no constant found SSL_OP_NO_TLSv1_3
+    /**
+     * Define server protocol settings
+     */
+    // no tls1_3 option - no constant found SSL_OP_NO_TLSv1_3
     let sec = {
         tlsv1: (Server.security?.TLS?.["1.0"] === "false")? constants.SSL_OP_NO_TLSv1 : 0,
         tlsv1_1: (Server.security?.TLS?.["1.1"] === "false")? constants.SSL_OP_NO_TLSv1_1 : 0,
@@ -102,7 +106,9 @@ export function CreateHalogenServer(targetServer:string): void {
         ssl3_0: (Server.security?.SSL?.["3.0"] === "false")? constants.SSL_OP_NO_SSLv3 : 0
     }
 
-    //define server settings
+    /**
+     * Define server TLS and HTTP options
+     */
     let serverSettings: SecureServerOptions = {
         key: (Server.ssl && Server.ssl_config?.key)? readFileSync(Server.ssl_config?.key) : undefined,
         cert: (Server.ssl && Server.ssl_config?.cert)? readFileSync(Server.ssl_config?.cert) : undefined,
@@ -112,7 +118,8 @@ export function CreateHalogenServer(targetServer:string): void {
         honorCipherOrder: (Server.security?.useCipherList && Server.security.ciphers) ? true : false,
         secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0,
         "keepAlive": true,
-        settings: { initialWindowSize: 12 * 1024 * 1024} 
+        settings: { initialWindowSize: 12 * 1024 * 1024} ,
+        "handshakeTimeout": 60000
     }
 
     /**
@@ -167,13 +174,9 @@ export function CreateHalogenServer(targetServer:string): void {
     //Partial content
     PartialContent.setNext(Success);
 
-
-    //initialize the server
     /**
-     * PROBLEM - FIXME
-     * ServerCreator no longer accepts serverSettings? recent change in http2 lib maybe. Prevents build.
+     * Create the HTTP server
      */
-
     let HTTP_SERVER: HttpServer | Http2SecureServer;
 
     if(Server.ssl === "true") {
@@ -181,16 +184,35 @@ export function CreateHalogenServer(targetServer:string): void {
             HttpRequestHandler(req, res, Server, Http2Https);
         })
 
-        // TODO: Un-hardcode this
+        // TODO: move these values to config system
         HTTP_SERVER.on("session", (session) => {
             // set window size (prevents performance degredation bug)
             session.setLocalWindowSize(12*1024*1024);
-        })
+
+            // Kill idle HTTP/2 sessions after e.g. 30s of no activity
+            session.setTimeout(60 * 1000, () => {
+                session.close();
+            });
+        });
+
+        // additional security params (max header list size and concurrent streams)
+        HTTP_SERVER.updateSettings({
+            maxHeaderListSize: 80 * 1024,   // 64 KiB
+            maxConcurrentStreams: 1024
+        });        
     } else {
         HTTP_SERVER = createServer({"keepAlive": true}, (req, res): void => {
             HttpRequestHandler(req, res, Server, Http2Https);
-        })
-    }
+        });
+
+        // additional security settings
+        HTTP_SERVER.maxConnections = 1024;         // or 128 if you're resource constrained
+        HTTP_SERVER.headersTimeout = 15000;        // 10–15s is usually enough for headers
+        HTTP_SERVER.requestTimeout = 30000;        // ALSO set this, covers full request lifetime
+        HTTP_SERVER.keepAliveTimeout = 15000;      // shorter idle keep-alive
+        HTTP_SERVER.maxRequestsPerSocket = 100;    // still fine, spread load
+        
+    }    
 
     //set up listener
     HTTP_SERVER.listen(Server.workerport);
@@ -201,17 +223,24 @@ export function CreateHalogenServer(targetServer:string): void {
     // set up to recieve kill signals
     process.on("message", (message) => {
         if(message === "SIGTERM") {
-            Log(`I`, false, `Recieved kill singnal. Closing servers.`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
+            Log(`I`, true, `Recieved kill singnal. Closing servers.`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
             HTTP_SERVER.close();
             process.exit(0);
         }
     })
 
-    process.on("SIGINT", () => {
-        // main handles sigint and closes workers.
-        // have this listener here so workers do not close automatically.
-    })
+    /**
+     * Main intercepts SIGINT, terminates workers
+     * Ignore these signals in the actual worker process
+     */
+    process.on("SIGINT", () => {})
     process.on("SIGTERM", () => {});
+
+    /**
+     * Send successful startup to main thread
+     */
+    Log(`I`, true, `Hello from worker ${process.env.WORKER_NUM}`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
+    ipc.write("WORKER_LIVE");
 }
 
 
@@ -229,12 +258,14 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
     if(Array.isArray(pathheader)) {
         console.warn(`WARN: Request :path header is an array. (Request class constructor).`);
     }
-    url = req.url ?? (Array.isArray(pathheader)? pathheader[0] : pathheader);
-    url = (url)? decodeURIComponent(url) : undefined;
 
+    /**
+     * Define / decode url
+     */
     //throw 400 if url still undefined
+    url = req.url ?? (Array.isArray(pathheader)? pathheader[0] : pathheader);
     if(url) { 
-        explicitHeaders.url = url;
+        explicitHeaders.url = decodeURIComponent(url);
     } else {
         res.writeHead(400);
         res.end("Error 400 / Bad request");
@@ -280,6 +311,9 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
     } else {
         explicitHeaders.host = host;
     }
+
+    // normalize host header
+    explicitHeaders.host = explicitHeaders.host?.toLowerCase().split(':')[0].replace(/\.$/, '');;
     
     /**
      * Define scheme explicit header
@@ -317,30 +351,10 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
     pipelineStart.run(request);
 
     /**
-     * Post-request
+     * Post-request handler
+     * All requests will terminate within the server's middleware
      */
-    request.res.on('finish', () => {
-        // timing analysis
-        // let diffs = [];
-        // for(let i=0; i < request.timings.length; i++) {
-        //     let t1 = request.timings[i];
-        //     if(typeof request.timings[i+1] !== "undefined") {
-        //         let t2 = request.timings[i+1];
-        //         diffs.push([t1[0], t2[1].getMilliseconds() - t1[1].getMilliseconds()])
-        //     } else {
-        //         // last timing
-        //         diffs.push([t1[0], 0]);
-        //     }
-        // }
-
-        /**
-         * log request timeline
-         */
-        // for(let i=0; i < diffs.length-1; i++) {
-        //     process.stdout.write(`${diffs[i][0]} (${diffs[i][1]}ms) --> `);
-        // }
-        // process.stdout.write(`${diffs[diffs.length-1][0]}\n`);
-    })
+    request.res.on('finish', () => {})
 }
 
 

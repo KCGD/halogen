@@ -1,9 +1,8 @@
 import * as fs from 'fs';
 import * as path from "path";
-
-//debug lib imports
-import { execSync } from 'child_process';
 import cluster from 'cluster';
+
+import { execSync } from 'child_process';
 import { cpus } from 'os';
 import { Async } from './lib/async/async';
 import { ConfigFileExists, ConfigPath, CreateConfig } from './lib/config2/configUtils';
@@ -61,7 +60,7 @@ export type processArgs = {
 export var ProcessArgs:processArgs = {
     "showHelpDoc":false,
     "printLicense":false,
-    "debug":true,
+    "debug":false,
     action: Action.Start,
     targetSite: undefined,
     targetServer: undefined,
@@ -85,14 +84,11 @@ export let Global = {
     workercount:0,
 }
 
-
 //configuration export
 export let Config:HalogenConfig = {} as HalogenConfig;
 
-
 //shutdown variable (for overriding the keepalive flag in workers)
 export let WorkerKeepaliveOverride:boolean = false;
-
 
 //parse process arguments
 for(let i = 0; i < process.argv.length; i++) {
@@ -300,6 +296,7 @@ function Main(): void {
             let sync = new Async();
             sync.set(servers.length);
             sync.setCallback(_action);
+
             for(let i = 0; i < servers.length; i++) {
                 let thisServer:Server = Config.servers[servers[i]];
                 if(!fs.existsSync(thisServer.root) && thisServer.root !== "none") {
@@ -521,10 +518,10 @@ function Main(): void {
                     }
                 } break;
 
-                //goto
-                // query style:
-                //      server: [type, name]
-                //      site: [type, name, name]
+                /**
+                 * "goto" command
+                 * Drop user into a shell based in the specified server / site
+                 */
                 case Action.Goto: {
                     //figure out path
                     switch (ProcessArgs.query[0]) {
@@ -591,17 +588,20 @@ function Main(): void {
                     }
                 } break;
 
-                // edconfig - general config
+                /**
+                 * Spawn editor for server config
+                 */
                 case Action.Edconfig: {
                     EditConfig(Config);
                 } break;
 
-                // edsite - site-spesific config
+                /**
+                 * Spawn editor for specified site configuration
+                 */
                 case Action.Edsite: {
                     EditConfig(Config, ProcessArgs.targetServer, ProcessArgs.targetSite);
                 } break;
 
-                // default case - fail
                 default: {
                     Log(`E`, false, `Unknown action: ${ProcessArgs.action}.`);
                     process.exit(1);
@@ -614,12 +614,15 @@ function Main(): void {
 
 //handle siginit/sigquit
 if(cluster.isPrimary) {
+    // standard exits
     process.on('SIGINT', HandleProcessExit);
-    process.on('SIGTERM', HandleProcessExit);
     process.on('SIGQUIT', HandleProcessExit);
 
-    function HandleProcessExit(code:any): void {
-        Log(`I`, false, `Kill signal ${code} recieved. Closing all workers.`);
+    // failed startup / abort
+    process.on('SIGTERM', (sig) => {HandleProcessExit(sig, 1)});
+
+    function HandleProcessExit(code:any, exitcode?:number): void {
+        Log(`I`, true, `Kill signal ${code} recieved. Closing all workers.`);
 
         //disable worker reviving
         WorkerKeepaliveOverride = true;
@@ -658,7 +661,7 @@ if(cluster.isPrimary) {
 
             // shut down the server
             Log(`I`, false, `Shutdown.`);
-            process.exit(0);
+            process.exit(exitcode ?? 0);
         }, 100);
     }
 }

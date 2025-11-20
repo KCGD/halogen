@@ -3,17 +3,27 @@ import { Global, WorkerKeepaliveOverride } from "../../main";
 import IPC from "../ipc/forkedIpc";
 import { JsonToLog, Log } from "../util/debug";
 
-
 type WorkerOptions = {
     keepAlive:boolean;
     label:string;
 }
+
+// track worker pool startup
+// if worker dies before all workers created, abort startup
+let workers_started = 0;
+let worker_start_failed = false;
+
 export function CreateWorkers(count:number, env:any, options:WorkerOptions): void {
     if(!cluster.isPrimary) {
         throw Error(`Workers can only be created by primary process`);
     }
 
     for(let i = 0; i < count; i++) {
+        // check if worker failed to start
+        if(worker_start_failed) {
+            break;
+        }
+
         //create IPC
         let workeripc = new IPC();
 
@@ -23,15 +33,28 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
         workeripc.addWorker(thisworker);
 
         workeripc.emitter.addListener("data", (data) => {
-            //handle incoming messages from workers
-            try {
-                let log = JsonToLog(String(data));
-                log.options.worker = String(thisenv.WORKER_NUM);        //add worker flag
-                log.options.forward = undefined;                        //strip forward flag
-                Log(log.type, log.debug, log.message, log.options);     //log message
-            } catch (e) {
-                //recieved message was not a log
-                console.log(String(data));
+            switch(String(data)) {
+                case "WORKER_LIVE": {
+                    workers_started++;
+                } break;
+
+                case "WORKER_FAIL": {
+                    Log(`E`, false, `Worker encountered error during creation. Aborting.`);
+                    process.kill(process.pid, "SIGTERM");
+                } break;
+
+                default: {
+                    //handle incoming messages from workers
+                    try {
+                        let log = JsonToLog(String(data));
+                        log.options.worker = String(thisenv.WORKER_NUM);        //add worker flag
+                        log.options.forward = undefined;                        //strip forward flag
+                        Log(log.type, log.debug, log.message, log.options);     //log message
+                    } catch (e) {
+                        //recieved message was not a log
+                        console.log(String(data));
+                    }
+                }
             }
         })
 
