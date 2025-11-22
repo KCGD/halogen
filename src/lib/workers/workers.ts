@@ -13,20 +13,20 @@ export const WORKER_SIGNALS = {
     "LIVE": "WORKER_LIVE"
 }
 
-// track worker pool startup
-// if worker dies before all workers created, abort startup
-let workers_started = 0;
-let worker_start_failed = false;
+export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondone?:() => any): void {
+    // track worker pool startup
+    // if worker dies before all workers created, abort startup
+    let workers_started = 0;
+    let worker_start_failed = false;
 
-export function CreateWorkers(count:number, env:any, options:WorkerOptions): void {
     if(!cluster.isPrimary) {
         throw Error(`Workers can only be created by primary process`);
     }
 
-    for(let i = 0; i < count; i++) {
+    function _createWorker(i:number, count:number, onlive?:() => any, onerror?:(e?:any) => any, ondead?:() => any) {
         // check if worker failed to start
         if(worker_start_failed) {
-            break;
+            return;
         }
 
         //create IPC
@@ -40,12 +40,11 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
         workeripc.emitter.addListener("data", (data) => {
             switch(String(data)) {
                 case WORKER_SIGNALS.LIVE: {
-                    workers_started++;
+                    onlive ? onlive() : 0;
                 } break;
 
                 case WORKER_SIGNALS.FAIL: {
-                    Log(`E`, false, `Worker encountered error during creation. Aborting.`);
-                    process.kill(process.pid, "SIGTERM");
+                    onerror? onerror() : 0;
                 } break;
 
                 default: {
@@ -65,7 +64,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
 
         //worker startup failure catching
         thisworker.on('error', function(error): void {
-            Log(`E`, false, `${options.label} worker failed to start\n${error}`);
+            onerror ? onerror(`${options.label} worker failed to start\n${error}`) : 0;
         })
 
         //on worker death
@@ -82,4 +81,45 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions): voi
 
         Global.workercount++;
     }
+
+    // handle worker failing to start up
+    function _worker_error_handler(e?:any) {
+        // worker startup failed
+        Log(`E`, false, `Worker died during startup. Aborting. ${e ? e : ''}`);
+        process.kill(process.pid, "SIGTERM");
+    }
+
+    // handle worker dying
+    function _worker_dead_handler() {
+        // if override set, do not revive worker
+        if(!WorkerKeepaliveOverride) {
+            CreateWorkers(1, env, options, () => {
+                Log(`I`, true, `Revived worker under ${options.label}`);
+            })
+        }
+    }
+
+    // create one worker initially to test
+    _createWorker(0, count, () => {
+        workers_started++;
+
+        // case for single worker server
+        if(workers_started === count) {
+            ondone ? ondone() : 0;
+        }
+
+        // create the rest of the workers
+        for(let i = 1; i < count - 1; i++) {
+            _createWorker(i, count, () => {
+                // increment started workers, call ondone if all started
+                workers_started++;
+
+                if(workers_started === count - 1) {
+                    ondone ? ondone() : 0;
+                }
+            }, _worker_error_handler, _worker_dead_handler);
+        }
+    }, 
+    _worker_error_handler, 
+    _worker_dead_handler)
 }

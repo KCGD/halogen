@@ -300,7 +300,7 @@ function Main(): void {
         //resume after config created (due to async)
         function _afterConfigCreated() {
             //load halogen config
-            Log(`I`, true, `Load configuration from "${ConfigPath}"`);
+            Log(`I`, false, `Load configuration from "${ConfigPath}"`);
             Config = ValidateConfig(parseSync(ConfigPath));
 
             //perform webroot setup for each server in config
@@ -317,7 +317,7 @@ function Main(): void {
                             //webroot setup completed
                             sync.resolve();
                         } else {
-                            Log(`E`, false, `Webroot setup failed for: ${thisServer.root}`);
+                            failwith(`Webroot setup failed for: ${thisServer.root}`);
                         }
                     });
                 } else {
@@ -358,11 +358,10 @@ function Main(): void {
 
                     // catch if no servers enabled
                     if(servers.length < 1) {
-                        Log(`E`, false, `No servers are enabled. Please enable at least one.`);
-                        process.exit(1);
+                        failwith(`No servers are enabled. Please enable at least one.`);
                     }
 
-                    Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
+                    Log(`I`, false, `Starting ${servers.length} servers: ${servers.join(', ')}`);
 
                     //set up port forwarding
                     for(let i = 0; i < servers.length; i++) {
@@ -410,8 +409,10 @@ function Main(): void {
 
                         //spawn workers if enabled
                         if(thisServer.enabled === "true") {
-                            Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
-                            CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
+                            // Log(`I`, false, `Starting ${workeramt} workers for ${servers[i]}`);
+                            CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]}, () => {
+                                Log(`I`, false, `[${servers[i]}] running on port ${Config.servers[servers[i]].port}`);
+                            });
                         }
                     }
                 } break;
@@ -638,7 +639,7 @@ if(cluster.isPrimary) {
     process.on('SIGTERM', (sig) => {HandleProcessExit(sig, 1)});
 
     function HandleProcessExit(code:any, exitcode?:number): void {
-        Log(`I`, true, `Kill signal ${code} recieved. Closing all workers.`);
+        Log(`I`, true, `Recieved ${code}`);
 
         //disable worker reviving
         WorkerKeepaliveOverride = true;
@@ -646,6 +647,7 @@ if(cluster.isPrimary) {
         //send each worker the 'SIGINT' signal
         //@ts-ignore - cluster.workers is an object with string properties. nodejs types it as a dict which is not marked as compatible, even though it is.
         if(cluster.workers){
+            Log(`I`, false, `Closing workers.`);
             for(const w of Object.keys(cluster.workers)) {
                 cluster.workers[w]?.send("SIGTERM")
             }  

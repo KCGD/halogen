@@ -88,6 +88,7 @@ export function CreateHalogenServer(targetServer:string): void {
                         //warn of redefenition of hostname
                         Log(`E`, false, `Hostname ${thisConfig.hostnames[ii]} is defined multiple times (between "${hostnameMap[thisConfig.hostnames[ii]].name}" and "${thisConfig.name}").`);
                         ipc.write(WORKER_SIGNALS.FAIL);
+                        process.exit(1);
                     }
                 }
             }
@@ -240,7 +241,9 @@ export function CreateHalogenServer(targetServer:string): void {
      * Ignore these signals in the actual worker process
      */
     process.on("SIGINT", () => {})
-    process.on("SIGTERM", () => {});
+    process.on("SIGTERM", () => {
+        process.exit(1);
+    });
 
     /**
      * Send successful startup to main thread
@@ -360,7 +363,7 @@ function HttpRequestHandler(req: Http2ServerRequest | IncomingMessage, res: Http
      * Post-request handler
      * All requests will terminate within the server's middleware
      */
-    request.res.on('finish', () => {})
+    request.res.on('finish', () => {});
 }
 
 
