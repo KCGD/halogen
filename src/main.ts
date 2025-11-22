@@ -101,6 +101,10 @@ for(let i = 0; i < process.argv.length; i++) {
             ProcessArgs.showHelpDoc = true;
         } break;
 
+        case "--debug": {
+            ProcessArgs.debug = true;
+        } break;
+
         case "--license": {
             ProcessArgs.printLicense = true;
         } break;
