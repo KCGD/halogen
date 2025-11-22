@@ -21,10 +21,11 @@ import { Mksite } from './lib/util/site';
 import { Spinlock } from './lib/util/spinlock';
 import { CreateWorkers } from './lib/workers/workers';
 import { isSea } from 'node:sea';
+import { failwith } from './lib/util/common';
 
 //rom import
 export let rom:any;
-const unpacked_rom_path = path.join(process.cwd(), "./src/.tsOut/rom.js");
+const unpacked_rom_path = path.join(process.cwd(), "./src/.tsOut/rom.mjs");
 
 //source map support
 require('source-map-support').install();
@@ -231,19 +232,16 @@ for(let i = 0; i < process.argv.length; i++) {
 
 
 //main function
-async function preload() {
+async function rom_preload() {
     if (isSea()) {
         //@ts-ignore
-        rom = (await import('./rom.js')).default;
+        rom = (await import('./rom.mjs')).default;
     } else {
         rom = (await import(unpacked_rom_path)).default;
     }
 
     Main();
 }
-
-preload();
-
 function Main(): void {
     if(ProcessArgs.showHelpDoc && cluster.isPrimary) {
         rom.readFile("src/assets/helpdoc", (err:any, res:any) => {
@@ -374,14 +372,18 @@ function Main(): void {
                     }
 
                     //create temporary paths
-                    if(fs.existsSync(Routes.tmp)) {
-                        fs.rmSync(Routes.tmp, {'recursive':true});
+                    try {
+                        if(fs.existsSync(Routes.tmp)) {
+                            fs.rmSync(Routes.tmp, {'recursive':true});
+                        }
+                        if(fs.existsSync(Routes.ipc)) {
+                            fs.rmSync(Routes.ipc, {'recursive':true});
+                        }
+                        fs.mkdirSync(Routes.tmp);
+                        fs.mkdirSync(Routes.ipc);
+                    } catch (e) {
+                        failwith(`Could not create ${Routes.tmp}. ${e}`);
                     }
-                    if(fs.existsSync(Routes.ipc)) {
-                        fs.rmSync(Routes.ipc, {'recursive':true});
-                    }
-                    fs.mkdirSync(Routes.tmp);
-                    fs.mkdirSync(Routes.ipc);
 
                     //start up workers (pass target server through env in cluster fork method). use worker lib.
                     //worker thread picks up in cluster is primary check at start of main
@@ -679,3 +681,5 @@ if(cluster.isPrimary) {
         }, 100);
     }
 }
+
+rom_preload();
