@@ -24,6 +24,8 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondo
     }
 
     function _createWorker(i:number, count:number, onlive?:() => any, onerror?:(e?:any) => any, ondead?:() => any) {
+        let worker_started = false;
+
         // check if worker failed to start
         if(worker_start_failed) {
             return;
@@ -40,6 +42,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondo
         workeripc.emitter.addListener("data", (data) => {
             switch(String(data)) {
                 case WORKER_SIGNALS.LIVE: {
+                    worker_started = true;
                     onlive ? onlive() : 0;
                 } break;
 
@@ -68,15 +71,13 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondo
         })
 
         //on worker death
-        thisworker.on('exit', function(): void {
-            //check if worker keep alive is specified OR the override is passed from main (happens when doing a graceful shutdown)
-            if(options.keepAlive && !WorkerKeepaliveOverride) {
-                Log(`I`, false, `Worker in section [${options.label}] died, restarting`);
-                thisworker.destroy();
-                CreateWorkers(1, thisenv, options);
-            } else {
-                // override enabled. let worker close without trying to revive it.
+        thisworker.on('exit', (c): void => {
+            // if dead before going live, error
+            if(!worker_started || c > 0) {
+                onerror ? onerror() : 0;
             }
+
+            ondead ? ondead() : 0;
         })
 
         Global.workercount++;
@@ -91,6 +92,11 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondo
 
     // handle worker dying
     function _worker_dead_handler() {
+        // if worker dies before going live, treat as an error
+        // if(!worker_started) {
+
+        // }
+
         // if override set, do not revive worker
         if(!WorkerKeepaliveOverride) {
             CreateWorkers(1, env, options, () => {
@@ -108,7 +114,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondo
             ondone ? ondone() : 0;
         }
 
-        // create the rest of the workers
+        //create the rest of the workers
         for(let i = 1; i < count - 1; i++) {
             _createWorker(i, count, () => {
                 // increment started workers, call ondone if all started

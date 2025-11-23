@@ -19,9 +19,10 @@ import { printProps } from './lib/util/query';
 import { make_shell } from './lib/util/shell';
 import { Mksite } from './lib/util/site';
 import { Spinlock } from './lib/util/spinlock';
-import { CreateWorkers } from './lib/workers/workers';
+import { CreateWorkers, WORKER_SIGNALS } from './lib/workers/workers';
 import { isSea } from 'node:sea';
 import { failwith } from './lib/util/common';
+import IPC from './lib/ipc/forkedIpc';
 
 //rom import
 export let rom:any;
@@ -91,7 +92,7 @@ export let Global = {
 export let Config:HalogenConfig = {} as HalogenConfig;
 
 //shutdown variable (for overriding the keepalive flag in workers)
-export let WorkerKeepaliveOverride:boolean = false;
+export let WorkerKeepaliveOverride:boolean = true;
 
 //parse process arguments
 for(let i = 0; i < process.argv.length; i++) {
@@ -243,8 +244,6 @@ async function rom_preload() {
     } else {
         rom = (await import(unpacked_rom_path)).default;
     }
-
-    Main();
 }
 function Main(): void {
     if(ProcessArgs.showHelpDoc && cluster.isPrimary) {
@@ -276,19 +275,35 @@ function Main(): void {
 
     //split based on cluster status
     if(cluster.isWorker) {
+        // create IPC wrapper instance between worker and parent
+        let ipc = new IPC();
+        ipc.check();
+
         //load config, get target server from env, start server, etc
         //started from worker lib in primary thread
         //by now all required setup has been completed and server should focus on starting and running
         //CHECK DEVNOTES FOR SPESIFICATION
-        Config = ValidateConfig(parseSync(ConfigPath));
+        try {
+            Config = ValidateConfig(parseSync(ConfigPath));
+        } catch (e) {
+            Log(`E`, false, e);
+            ipc.write(WORKER_SIGNALS.FAIL);
+            return;
+        }
 
         if(process.env.HALOGEN_TARGET_SERVER) {
             let targetServer:string = process.env.HALOGEN_TARGET_SERVER;
 
             //initialize the server
-            CreateHalogenServer(targetServer);
+            try {
+                CreateHalogenServer(targetServer);
+            } catch (e) {
+                Log(`E`, false, `Failed to start server: ${e}`);
+                ipc.write(WORKER_SIGNALS.FAIL);
+                return;
+            }
         } else {
-            Log(`E`, false, `variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
+            failwith(`variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
         }
     //process is primary process
     } else {
@@ -642,7 +657,12 @@ if(cluster.isPrimary) {
     // failed startup / abort
     process.on('SIGTERM', (sig) => {HandleProcessExit(sig, 1)});
 
+    let shuttingDown = false;
     function HandleProcessExit(code:any, exitcode?:number): void {
+        if(shuttingDown) {return};
+
+        shuttingDown = true;
+
         Log(`I`, true, `Recieved ${code}`);
 
         //disable worker reviving
@@ -668,9 +688,11 @@ if(cluster.isPrimary) {
             for(const w in cluster.workers) {
                 if(!cluster.workers[w]?.isDead()) {
                     all_closed = false;
+                    cluster.workers[w]?.kill();
                 }
             }
 
+            //console.log(`all closed: ${all_closed}`);
             return all_closed;
         }, () => {
             // all workers are closed.
@@ -688,4 +710,9 @@ if(cluster.isPrimary) {
     }
 }
 
-rom_preload();
+
+rom_preload().catch(() => {
+    console.error(`ERROR: Rom preload failed.`);
+}).then(() => {
+    Main();
+})

@@ -232,7 +232,7 @@ export function CreateHalogenServer(targetServer:string): void {
         if(message === "SIGTERM") {
             Log(`I`, true, `Recieved kill singnal. Closing servers.`, ServerLog(ipc, Config.logging.serverlog.path, Server.root));
             HTTP_SERVER.close();
-            process.exit(0);
+            process.exit(1);
         }
     })
 
@@ -242,6 +242,7 @@ export function CreateHalogenServer(targetServer:string): void {
      */
     process.on("SIGINT", () => {})
     process.on("SIGTERM", () => {
+        console.log("SIGTERM EXIT");
         process.exit(1);
     });
 

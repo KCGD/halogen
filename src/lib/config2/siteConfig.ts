@@ -1,5 +1,25 @@
 import { Log } from "../util/debug";
 import { boolString } from "./halogenConfig";
+import { z } from "zod";
+
+/**
+ * Define schemas for config validation
+ */
+export const BoolStringSchema = z.union([z.literal("true"), z.literal("false")]);
+export const SiteForwardSchema = z.record(z.string(), z.string());
+
+export const SiteConfigSchema = z.object({
+    name: z.string(),
+    enabled: BoolStringSchema,
+    hostnames: z.array(z.string()),
+    defaultPagePriority: z.array(z.string()),
+    root: z.string(),
+    default: z.string(),
+    forwards: SiteForwardSchema,
+    forwards_ws: SiteForwardSchema,
+    AllowIndexing: z.array(z.string()),
+  });
+
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
 export type SiteConfig = {
@@ -13,6 +33,8 @@ export type SiteConfig = {
     forwards_ws: SiteForward;
     AllowIndexing: string[];
 }
+
+
 
 /* Site (and websocket) Forwards */
 export type SiteForward = { [key: string]: string; }
@@ -59,6 +81,14 @@ export function ValidateSiteConfig(config:any): SiteConfig {
                 Log(`W`, false, `Unknown property "${prop}" in site config`);
                 obj[prop] = config[prop];
         }   
+    }
+
+    /**
+     * Do verifications on config
+     */
+    const test = SiteConfigSchema.safeParse(obj);
+    if(!test.success) {
+        throw new Error(`Config validation error: ${test.error}`);
     }
 
     //return config
