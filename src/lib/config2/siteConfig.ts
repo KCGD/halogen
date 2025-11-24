@@ -88,7 +88,10 @@ export function ValidateSiteConfig(config:any): SiteConfig {
      */
     const test = SiteConfigSchema.safeParse(obj);
     if(!test.success) {
-        throw new Error(`Config validation error: ${test.error}`);
+        let errors = test.error.issues.map((issue) => {
+            return `|\t${issue.message}. Reading property [${issue.path.join('.')}]`
+        })
+        throw new Error(`${errors.join('\n')}`);
     }
 
     //return config

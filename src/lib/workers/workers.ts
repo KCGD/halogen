@@ -13,11 +13,17 @@ export const WORKER_SIGNALS = {
     "LIVE": "WORKER_LIVE"
 }
 
+// in main thread, indicates if a worker has failed to boot.
+let worker_start_failed = false;
+
 export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondone?:() => any): void {
     // track worker pool startup
     // if worker dies before all workers created, abort startup
     let workers_started = 0;
-    let worker_start_failed = false;
+
+    // per create worker function. mark once all workers returned the LIVE signal.
+    // this changes worker death behavior (no longer considered boot errors and won't close the server)
+    let worker_boot_success = false;
 
     if(!cluster.isPrimary) {
         throw Error(`Workers can only be created by primary process`);
@@ -42,7 +48,8 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondo
         workeripc.emitter.addListener("data", (data) => {
             switch(String(data)) {
                 case WORKER_SIGNALS.LIVE: {
-                    worker_started = true;
+                    worker_started = true; // local per-worker scope
+                    worker_boot_success = true; // global per-server scope
                     onlive ? onlive() : 0;
                 } break;
 
@@ -86,17 +93,15 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondo
     // handle worker failing to start up
     function _worker_error_handler(e?:any) {
         // worker startup failed
-        Log(`E`, false, `Worker died during startup. Aborting. ${e ? e : ''}`);
-        process.kill(process.pid, "SIGTERM");
+        if(!worker_start_failed && !worker_boot_success) {
+            worker_start_failed = true;
+            Log(`E`, false, `Worker died during startup. Aborting. ${e ? e : ''}`);
+            process.kill(process.pid, "SIGTERM");
+        }
     }
 
     // handle worker dying
     function _worker_dead_handler() {
-        // if worker dies before going live, treat as an error
-        // if(!worker_started) {
-
-        // }
-
         // if override set, do not revive worker
         if(!WorkerKeepaliveOverride) {
             CreateWorkers(1, env, options, () => {
@@ -121,6 +126,7 @@ export function CreateWorkers(count:number, env:any, options:WorkerOptions, ondo
                 workers_started++;
 
                 if(workers_started === count - 1) {
+                    worker_boot_success = true;
                     ondone ? ondone() : 0;
                 }
             }, _worker_error_handler, _worker_dead_handler);

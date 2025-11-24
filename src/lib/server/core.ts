@@ -77,7 +77,13 @@ export function CreateHalogenServer(targetServer:string): void {
         let sites:string[] = readdirSync(join(Server.root, "www"));
         for(let i = 0; i < sites.length; i++) {
             //for each site, register hostname --> site config relation
-            let thisConfig:SiteConfig = ValidateSiteConfig(parseSync(join(Server.root, "www", sites[i], "site.conf")));
+            let thisConfig = {} as SiteConfig;
+            let thisConfigPath = join(Server.root, "www", sites[i], "site.conf");
+            try {
+                thisConfig = ValidateSiteConfig(parseSync(thisConfigPath))
+            } catch (e) {
+                throw new Error(`Config validation error:\n${thisConfigPath}:\n\n${e}\n`);
+            }
 
             //iterate hostnames if site enabled
             if(thisConfig.enabled === "true") {
