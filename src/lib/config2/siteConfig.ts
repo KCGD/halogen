@@ -1,6 +1,6 @@
+import { z } from "zod";
 import { Log } from "../util/debug";
 import { boolString } from "./halogenConfig";
-import { z } from "zod";
 
 /**
  * Define schemas for config validation
@@ -22,9 +22,9 @@ export const SiteConfigSchema = z.object({
     defaultPagePriority: z.array(z.string()),
     root: z.string(),
     default: z.string(),
-    forwards: SiteForwardSchema,
-    forwards_ws: SiteForwardSchema,
-    AllowIndexing: z.array(z.string()),
+    forwards: SiteForwardSchema.optional(),
+    forwards_ws: SiteForwardSchema.optional(),
+    AllowIndexing: z.array(z.string()).optional(),
   });
 
 
