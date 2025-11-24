@@ -1,11 +1,12 @@
 import { execSync } from "child_process";
 import { isSea } from "node:sea";
 
-
 export function suCommand(executable: string, args: string[]): void {
-    let escapedArgs = args.map(arg => {return `\\"${arg}\\"`});
-    let command = `su -c "${executable} ${escapedArgs.join(" ")}"`;
-    execSync(command, {'stdio':'inherit'});
+	let escapedArgs = args.map((arg) => {
+		return `\\"${arg}\\"`;
+	});
+	let command = `su -c "${executable} ${escapedArgs.join(" ")}"`;
+	execSync(command, { stdio: "inherit" });
 }
 
 /**
@@ -14,6 +15,6 @@ export function suCommand(executable: string, args: string[]): void {
  * when running packed (sea.isSea), only first arg is needed.
  */
 export function RequestRoot(): void {
-    let command = isSea()? `"${process.argv[0]}"` : `"${process.argv[0]}" "${process.argv[1]}"`;
-    suCommand(command, process.argv.slice(2))
+	let command = isSea() ? `"${process.argv[0]}"` : `"${process.argv[0]}" "${process.argv[1]}"`;
+	suCommand(command, process.argv.slice(2));
 }

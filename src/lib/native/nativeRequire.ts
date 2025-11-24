@@ -11,27 +11,25 @@ import { createRequire } from "module";
 const TMP = join(tmpdir(), `node-native-${randomUUID()}`);
 const MODULES = join(TMP, "node_modules");
 
-
 //allow requiring native
-export function requireNative(lib:string): NodeRequire {
-    if(!existsSync(TMP)) {
-        unpackNativeModules();
-    }
-    
-    let modulePath = join(MODULES, lib);
-    if(!existsSync(modulePath)) {
-        throw `Module ${lib} not present in bundled native libraries ${MODULES}`;
-    }
+export function requireNative(lib: string): NodeRequire {
+	if (!existsSync(TMP)) {
+		unpackNativeModules();
+	}
 
-    let req = createRequire(modulePath);
-    return req(JSON.parse(readFileSync(join(modulePath, "package.json")).toString()).name);
+	let modulePath = join(MODULES, lib);
+	if (!existsSync(modulePath)) {
+		throw `Module ${lib} not present in bundled native libraries ${MODULES}`;
+	}
+
+	let req = createRequire(modulePath);
+	return req(JSON.parse(readFileSync(join(modulePath, "package.json")).toString()).name);
 }
-
 
 //unpack natives into temporary directory
 export function unpackNativeModules() {
-    if(!existsSync(TMP)) {
-        mkdirSync(TMP);
-        rom.copyDirectorySync(".native", TMP);
-    }
+	if (!existsSync(TMP)) {
+		mkdirSync(TMP);
+		rom.copyDirectorySync(".native", TMP);
+	}
 }

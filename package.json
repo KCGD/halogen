@@ -1,50 +1,50 @@
 {
-  "name": "halogen",
-  "version": "1.0.5-4",
-  "description": "Halogen web server",
-  "packageOpts": {
-    "section": "base",
-    "priority": "optional",
-    "depends": "nano (>= 6.2-1), socat (>= 1.7.4.1-3)",
-    "builddepends": "curl, tar, gcc, python, dpkg, jq",
-    "maintainer": "KCGD <kcgdhosting@gmail.com>"
-  },
-  "scripts": {
-    "build": "node scripts/build",
-    "clean": "rm -r src/.tsOut; rm Build/executable.blob || true; git checkout sea-config.json || true",
-    "pkg-arch": "node scripts/packaging/mkcontrol arch_any && ./scripts/package_arch.sh $(cat package.json | jq -r .name)",
-    "pkg-debian": "yarn pkg-debian:$(uname -m)",
-    "pkg-debian:aarch64": "node scripts/packaging/mkcontrol debian_aarch64 && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
-    "pkg-debian:x86_64": "node scripts/packaging/mkcontrol debian_x86_64  && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
-    "pkg-all": "yarn pkg-arch && yarn pkg-debian",
-    "dev": "yarn run nodemon --watch src -e ts --exec \"yarn start\"",
-    "start": "yarn build auto --dev && yarn start:run",
-    "start:run": "sudo node src/.tsOut/main"
-  },
-  "author": "",
-  "license": "GPL-3.0-only",
-  "devDependencies": {
-    "@types/cli-color": "^2.0.2",
-    "@types/http-proxy": "^1.17.15",
-    "@types/mime-types": "^2.1.4",
-    "@types/node": "^20.12.7",
-    "@types/validator": "^13.11.9",
-    "@types/ws": "^8.5.10",
-    "cli-color": "^2.0.3",
-    "nodemon": "^3.1.4",
-    "postject": "^1.0.0-alpha.6",
-    "source-map-support": "^0.5.21",
-    "typescript": "^5.0.4"
-  },
-  "dependencies": {
-    "backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
-    "constants": "^0.0.2",
-    "esbuild": "^0.25.5",
-    "http-proxy": "^1.18.1",
-    "http2-proxy": "^5.0.53",
-    "mime-types": "^2.1.35",
-    "validator": "^13.11.0",
-    "ws": "^8.17.1",
-    "zod": "^4.1.12"
-  }
+	"name": "halogen",
+	"version": "1.0.5-4",
+	"description": "Halogen web server",
+	"packageOpts": {
+		"section": "base",
+		"priority": "optional",
+		"depends": "nano (>= 6.2-1), socat (>= 1.7.4.1-3)",
+		"builddepends": "curl, tar, gcc, python, dpkg, jq",
+		"maintainer": "KCGD <kcgdhosting@gmail.com>"
+	},
+	"scripts": {
+		"build": "node scripts/build",
+		"clean": "rm -r src/.tsOut; rm Build/executable.blob || true; git checkout sea-config.json || true",
+		"pkg-arch": "node scripts/packaging/mkcontrol arch_any && ./scripts/package_arch.sh $(cat package.json | jq -r .name)",
+		"pkg-debian": "yarn pkg-debian:$(uname -m)",
+		"pkg-debian:aarch64": "node scripts/packaging/mkcontrol debian_aarch64 && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
+		"pkg-debian:x86_64": "node scripts/packaging/mkcontrol debian_x86_64  && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
+		"pkg-all": "yarn pkg-arch && yarn pkg-debian",
+		"dev": "yarn run nodemon --watch src -e ts --exec \"yarn start\"",
+		"start": "yarn build auto --dev && yarn start:run",
+		"start:run": "sudo node src/.tsOut/main"
+	},
+	"author": "",
+	"license": "GPL-3.0-only",
+	"devDependencies": {
+		"@types/cli-color": "^2.0.2",
+		"@types/http-proxy": "^1.17.15",
+		"@types/mime-types": "^2.1.4",
+		"@types/node": "^20.12.7",
+		"@types/validator": "^13.11.9",
+		"@types/ws": "^8.5.10",
+		"cli-color": "^2.0.3",
+		"nodemon": "^3.1.4",
+		"postject": "^1.0.0-alpha.6",
+		"source-map-support": "^0.5.21",
+		"typescript": "^5.0.4"
+	},
+	"dependencies": {
+		"backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
+		"constants": "^0.0.2",
+		"esbuild": "^0.25.5",
+		"http-proxy": "^1.18.1",
+		"http2-proxy": "^5.0.53",
+		"mime-types": "^2.1.35",
+		"validator": "^13.11.0",
+		"ws": "^8.17.1",
+		"zod": "^4.1.12"
+	}
 }
