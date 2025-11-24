@@ -6,7 +6,7 @@ import { GetFullDate, Log } from "./debug";
 import { time_diff_days, time_diff_hours, time_diff_minutes, time_diff_months, time_diff_years } from "./diffs";
 
 export function InitCompressionSnapshot(log:LogParameters): void {
-    if(!log.compression) {
+    if(!log.compression || typeof log.compression === "undefined") {
         // no logging compression set.
         return;
     }
@@ -113,7 +113,7 @@ export function InitCompressionSnapshot(log:LogParameters): void {
             } break;
         };
 
-        if(take_snapshot) {
+        if(take_snapshot && typeof log.compression !== "undefined") {
             let date = GetFullDate();
             let yyyymmdd = `${date.year}-${date.month}-${date.day}`;
             let hhmmss = `${date.hours}-${date.minutes}-${date.seconds}`;

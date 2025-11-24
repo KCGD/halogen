@@ -1,6 +1,15 @@
 import { Log } from "../util/debug";
 
 
+/**
+ * 
+ * 
+ * Currently, halogen uses the config schema defined in these types for runtime, but validates against the schema defined in halogneConfigSchema.ts
+ * TODO::
+ *  Move primary halogen config to that inferred by the schema
+ * 
+ */
+
 /* ------------- START TYPEDEFS -------------*/
 export type HalogenConfig = {
     'halogen': Halogencfg;
@@ -112,7 +121,7 @@ export type LogParameters = {
     format: string | "any";
     path: string;
     fileFormat: string;
-    compression: CompressionParameters;
+    compression: CompressionParameters | undefined;
 }
 export type Logging = {
     [key:string]: LogParameters;
@@ -130,6 +139,8 @@ export type CompressionMetricString = string;
 export type numString = string;
 /* ------------- END TYPEDEFS -------------*/
 
+// import schema
+import { HalogenConfigSchema } from "./halogenConfigSchema";
 
 /**
  * ValidateConfig converts an object returned from the parser to a halogen config object
@@ -174,6 +185,17 @@ export function ValidateConfig(config:any): HalogenConfig {
                 Log(`W`, false, `Unknown property "${prop}" in config`);
                 obj[prop] = config[prop];
         }
+    }
+
+    /**
+     * Do verifications on config
+     */
+    const test = HalogenConfigSchema.safeParse(obj);
+    if(!test.success) {
+        let errors = test.error.issues.map((issue) => {
+            return `|\t${issue.message}. Reading property [${issue.path.join('.')}]`
+        })
+        throw (`${errors.join('\n')}`);
     }
 
     //return config

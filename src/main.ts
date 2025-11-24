@@ -320,7 +320,13 @@ function Main(): void {
         function _afterConfigCreated() {
             //load halogen config
             Log(`I`, false, `Load configuration from "${ConfigPath}"`);
-            Config = ValidateConfig(parseSync(ConfigPath));
+
+            // load config
+            try {
+                Config = ValidateConfig(parseSync(ConfigPath));
+            } catch (e) {
+                failwith(`Config validation error:\n${ConfigPath}:\n\n${e}\n`);
+            }
 
             //perform webroot setup for each server in config
             let servers = Object.keys(Config.servers);

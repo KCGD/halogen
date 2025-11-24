@@ -8,6 +8,13 @@ import { z } from "zod";
 export const BoolStringSchema = z.union([z.literal("true"), z.literal("false")]);
 export const SiteForwardSchema = z.record(z.string(), z.string());
 
+/**
+ * 
+ * Similarly to halogenConfig, this schema is currently only used for validation. The actual server uses the defined types.
+ * TODO::
+ *  Move site config to type inferred from schema
+ * 
+ */
 export const SiteConfigSchema = z.object({
     name: z.string(),
     enabled: BoolStringSchema,
@@ -91,7 +98,7 @@ export function ValidateSiteConfig(config:any): SiteConfig {
         let errors = test.error.issues.map((issue) => {
             return `|\t${issue.message}. Reading property [${issue.path.join('.')}]`
         })
-        throw new Error(`${errors.join('\n')}`);
+        throw (`${errors.join('\n')}`);
     }
 
     //return config
