@@ -74,10 +74,9 @@ export function parseSync(path: string): any {
 				throwParseError("Unexpexted array closure", path, i, line);
 			}
 		} else if (parsingArrayDepth > 0) {
-
-		/**
-		 * Array parse
-		 */
+			/**
+			 * Array parse
+			 */
 			let split: string[] = lineSepatare(line);
 
 			/**
@@ -111,10 +110,9 @@ export function parseSync(path: string): any {
 				}
 			}, config);
 		} else {
-
-		/**
-		 * Property parse
-		 */
+			/**
+			 * Property parse
+			 */
 			let split: string[] = lineSepatare(line);
 			if (!split[0]) {
 				throwParseError("Expected property definition", path, i, line);
@@ -208,10 +206,9 @@ function pullInVariables(line: string, config: any, assignmentHistory: any[]): s
 			// insert the upref value
 			line = line.split(`${VAR_INITIATOR}${thisvar}`).join(upval);
 		} else {
-
-		/**
-		 * Normal variable
-		 */
+			/**
+			 * Normal variable
+			 */
 			for (let ii = 0; ii < path.length; ii++) {
 				if (currentObject[path[ii]]) {
 					currentObject = currentObject[path[ii]];

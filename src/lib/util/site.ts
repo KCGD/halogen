@@ -11,7 +11,10 @@ export function Mksite(config: HalogenConfig): void {
 	/**
 	 * make sure target site and server are defined
 	 */
-	if (typeof ProcessArgs.targetServer === "undefined" || typeof ProcessArgs.targetSite === "undefined") {
+	if (
+		typeof ProcessArgs.targetServer === "undefined" ||
+		typeof ProcessArgs.targetSite === "undefined"
+	) {
 		Log(`E`, false, `Missing parameter for mksite. Use mksite <server> <site name>`);
 		process.exit(1);
 	} else {
@@ -74,8 +77,9 @@ export function Mksite(config: HalogenConfig): void {
 											return (
 												statSync(
 													join(
-														config.servers[ProcessArgs.targetServer as string]
-															.root,
+														config.servers[
+															ProcessArgs.targetServer as string
+														].root,
 														"www",
 														ProcessArgs.targetSite as string,
 														"site.conf"

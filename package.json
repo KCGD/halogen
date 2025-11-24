@@ -18,6 +18,7 @@
 		"pkg-debian:x86_64": "node scripts/packaging/mkcontrol debian_x86_64  && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
 		"pkg-all": "yarn pkg-arch && yarn pkg-debian",
 		"dev": "yarn run nodemon --watch src -e ts --exec \"yarn start\"",
+		"lint": "yarn prettier . --write",
 		"start": "yarn build auto --dev && yarn start:run",
 		"start:run": "sudo node src/.tsOut/main"
 	},

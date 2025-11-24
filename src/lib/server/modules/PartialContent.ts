@@ -18,7 +18,7 @@ function PartialContent(request: Request, next?: Next): void {
 	request.timings.push(["Partial content", new Date()]);
 	let range = request.req.headers["range"];
 
-	if(typeof request.site === "undefined") {
+	if (typeof request.site === "undefined") {
 		request.res.writeHead(400);
 		request.res.end(`Bad request: no site provided`);
 		return;

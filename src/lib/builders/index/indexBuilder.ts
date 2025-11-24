@@ -58,10 +58,9 @@ export function BuildIndexPage(directory: string, files: string[], request: Requ
 		if (line.includes("$hd")) {
 			write(tableHeader());
 		} else if (line.includes("$lst")) {
-
-		/**
-		 * Table body
-		 */
+			/**
+			 * Table body
+			 */
 			// write parent directory line
 			write(tableContent("..", "<== Parent Directory", "", ""), "utf-8", () => {});
 
