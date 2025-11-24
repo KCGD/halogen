@@ -109,15 +109,3 @@ PACKAGING:
 Web proxy note:
     It is redirecting client to destination (301) instead of proxying
     Use incognito for accurate
-
-Integration with legacy server:
-    halogen forwarding doesnt seem to be the problem.
-    Server sends malformed response when accessed via proxy (no headers and gibberish data)
-    problem is almost definately the current webserver (halite works, webserver doesn't)
-    forwarding to https links seems to break (causes 301 problem, http does not have this problem + TLS termination)
-    Unknown atm if halogen itself is causing any issues or if this is just the legacy server being weird
-
-use su for privelage change, pass process.argv (all but first two items) as arguments. use process.argv.slice(2)
-
-TODO:
-    New feature? --find option for query, highlights specified text if found in query result. specify multiple with ","

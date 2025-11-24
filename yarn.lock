@@ -224,7 +224,7 @@ anymatch@~3.1.2:
 
 "backpack-cli@git+https://github.com/KCGD/backpack-cli.git":
   version "0.0.2"
-  resolved "git+https://github.com/KCGD/backpack-cli.git#31b461b21974a2f124edc7dd891b895de21bf899"
+  resolved "git+https://github.com/KCGD/backpack-cli.git#cce901350eb66dc8561411010812e7b448bb6853"
   dependencies:
     compare-versions "^6.1.1"
     glob "^10.3.10"
@@ -909,3 +909,8 @@ yazl@^2.5.1:
   integrity sha512-phENi2PLiHnHb6QBVot+dJnaAZ0xosj7p3fWl+znIjBDlnMI2PsZCJZ306BPTFOaHf5qdDEI8x5qFrSOBN5vrw==
   dependencies:
     buffer-crc32 "~0.2.3"
+
+zod@^4.1.12:
+  version "4.1.12"
+  resolved "https://registry.yarnpkg.com/zod/-/zod-4.1.12.tgz#64f1ea53d00eab91853195653b5af9eee68970f0"
+  integrity sha512-JInaHOamG8pt5+Ey8kGmdcAcg3OL9reK8ltczgHTAwNhMys/6ThXHityHxVV2p3fkw/c+MAvBHFVYHFZDmjMCQ==

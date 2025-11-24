@@ -7,7 +7,7 @@
 import { statSync } from "fs";
 import { IncomingMessage, ServerResponse } from "http";
 import { Http2ServerResponse } from "http2";
-import { basename, join } from "path";
+import { join } from "path";
 import { createInterface } from "readline";
 import { rom } from "../../../main";
 import { Request } from "../../server/Request";
@@ -23,7 +23,13 @@ const TEMPLATE_PATH = "src/assets/templates/index/index.html"
 
 
 export function BuildIndexPage(directory:string, files:string[], request: Request): void {
-    let currentLocation = basename(directory);
+    if(!request.site || typeof request.site === "undefined") {
+        request.res.writeHead(400);
+        request.res.end(`Bad request - no site provided.`);
+        return;
+    }
+
+    let site = request.site;
 
     const rl = createInterface({
         input: rom.readStreamSync(TEMPLATE_PATH)
@@ -69,8 +75,7 @@ export function BuildIndexPage(directory:string, files:string[], request: Reques
             //special behavior for list
             for(let i = 0; i < files.length; i++) {
                 // double check this
-                //@ts-ignore - safe here (site has been confirmed)
-                let path = join(request.server.root, "www", request.site.name, request.site.root, decodeURI(request.explicitHeaders.pathname), files[i]);
+                let path = join(request.server.root, "www", site.name, site.root, decodeURI(request.explicitHeaders.pathname), files[i]);
 
                 // try getting file stats. this can fail unexpectedly in some cases.
                 let stat;

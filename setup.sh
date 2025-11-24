@@ -63,7 +63,7 @@ ln -s "$BIN/yarn-v$YARN/bin/yarn" "$BIN/bin/yarn"
 
 #applying changes to path
 echo "Apply changes to PATH"
-. ./.env
+. ./.paths
 
 #strip node debug symbols
 echo "Strip unneeded symbols from node"

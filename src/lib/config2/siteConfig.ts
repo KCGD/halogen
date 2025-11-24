@@ -1,5 +1,32 @@
+import { z } from "zod";
 import { Log } from "../util/debug";
 import { boolString } from "./halogenConfig";
+
+/**
+ * Define schemas for config validation
+ */
+export const BoolStringSchema = z.union([z.literal("true"), z.literal("false")]);
+export const SiteForwardSchema = z.record(z.string(), z.string());
+
+/**
+ * 
+ * Similarly to halogenConfig, this schema is currently only used for validation. The actual server uses the defined types.
+ * TODO::
+ *  Move site config to type inferred from schema
+ * 
+ */
+export const SiteConfigSchema = z.object({
+    name: z.string(),
+    enabled: BoolStringSchema,
+    hostnames: z.array(z.string()),
+    defaultPagePriority: z.array(z.string()),
+    root: z.string(),
+    default: z.string(),
+    forwards: SiteForwardSchema.optional(),
+    forwards_ws: SiteForwardSchema.optional(),
+    AllowIndexing: z.array(z.string()).optional(),
+  });
+
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
 export type SiteConfig = {
@@ -13,6 +40,8 @@ export type SiteConfig = {
     forwards_ws: SiteForward;
     AllowIndexing: string[];
 }
+
+
 
 /* Site (and websocket) Forwards */
 export type SiteForward = { [key: string]: string; }
@@ -59,6 +88,17 @@ export function ValidateSiteConfig(config:any): SiteConfig {
                 Log(`W`, false, `Unknown property "${prop}" in site config`);
                 obj[prop] = config[prop];
         }   
+    }
+
+    /**
+     * Do verifications on config
+     */
+    const test = SiteConfigSchema.safeParse(obj);
+    if(!test.success) {
+        let errors = test.error.issues.map((issue) => {
+            return `|\t${issue.message}. Reading property [${issue.path.join('.')}]`
+        })
+        throw (`${errors.join('\n')}`);
     }
 
     //return config

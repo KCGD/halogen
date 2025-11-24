@@ -1,9 +1,8 @@
 import * as fs from 'fs';
 import * as path from "path";
-
-//debug lib imports
-import { execSync } from 'child_process';
 import cluster from 'cluster';
+
+import { execSync } from 'child_process';
 import { cpus } from 'os';
 import { Async } from './lib/async/async';
 import { ConfigFileExists, ConfigPath, CreateConfig } from './lib/config2/configUtils';
@@ -20,10 +19,14 @@ import { printProps } from './lib/util/query';
 import { make_shell } from './lib/util/shell';
 import { Mksite } from './lib/util/site';
 import { Spinlock } from './lib/util/spinlock';
-import { CreateWorkers } from './lib/workers/workers';
+import { CreateWorkers, WORKER_SIGNALS } from './lib/workers/workers';
+import { isSea } from 'node:sea';
+import { failwith } from './lib/util/common';
+import IPC from './lib/ipc/forkedIpc';
 
 //rom import
-export const rom = require('./rom.js');
+export let rom:any;
+const unpacked_rom_path = path.join(process.cwd(), "./src/.tsOut/rom.mjs");
 
 //source map support
 require('source-map-support').install();
@@ -61,7 +64,7 @@ export type processArgs = {
 export var ProcessArgs:processArgs = {
     "showHelpDoc":false,
     "printLicense":false,
-    "debug":true,
+    "debug":false,
     action: Action.Start,
     targetSite: undefined,
     targetServer: undefined,
@@ -85,14 +88,11 @@ export let Global = {
     workercount:0,
 }
 
-
 //configuration export
 export let Config:HalogenConfig = {} as HalogenConfig;
 
-
 //shutdown variable (for overriding the keepalive flag in workers)
-export let WorkerKeepaliveOverride:boolean = false;
-
+export let WorkerKeepaliveOverride:boolean = true;
 
 //parse process arguments
 for(let i = 0; i < process.argv.length; i++) {
@@ -100,6 +100,10 @@ for(let i = 0; i < process.argv.length; i++) {
         case "--help":
         case "-h": {
             ProcessArgs.showHelpDoc = true;
+        } break;
+
+        case "--debug": {
+            ProcessArgs.debug = true;
         } break;
 
         case "--license": {
@@ -233,7 +237,14 @@ for(let i = 0; i < process.argv.length; i++) {
 
 
 //main function
-Main();
+async function rom_preload() {
+    if (isSea()) {
+        //@ts-ignore
+        rom = (await import('./rom.mjs')).default;
+    } else {
+        rom = (await import(unpacked_rom_path)).default;
+    }
+}
 function Main(): void {
     if(ProcessArgs.showHelpDoc && cluster.isPrimary) {
         rom.readFile("src/assets/helpdoc", (err:any, res:any) => {
@@ -264,19 +275,35 @@ function Main(): void {
 
     //split based on cluster status
     if(cluster.isWorker) {
+        // create IPC wrapper instance between worker and parent
+        let ipc = new IPC();
+        ipc.check();
+
         //load config, get target server from env, start server, etc
         //started from worker lib in primary thread
         //by now all required setup has been completed and server should focus on starting and running
         //CHECK DEVNOTES FOR SPESIFICATION
-        Config = ValidateConfig(parseSync(ConfigPath));
+        try {
+            Config = ValidateConfig(parseSync(ConfigPath));
+        } catch (e) {
+            Log(`E`, false, e);
+            ipc.write(WORKER_SIGNALS.FAIL);
+            return;
+        }
 
         if(process.env.HALOGEN_TARGET_SERVER) {
             let targetServer:string = process.env.HALOGEN_TARGET_SERVER;
 
             //initialize the server
-            CreateHalogenServer(targetServer);
+            try {
+                CreateHalogenServer(targetServer);
+            } catch (e) {
+                Log(`E`, false, `Failed to start server: ${e}`);
+                ipc.write(WORKER_SIGNALS.FAIL);
+                return;
+            }
         } else {
-            Log(`E`, false, `variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
+            failwith(`variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`);
         }
     //process is primary process
     } else {
@@ -292,14 +319,21 @@ function Main(): void {
         //resume after config created (due to async)
         function _afterConfigCreated() {
             //load halogen config
-            Log(`I`, true, `Load configuration from "${ConfigPath}"`);
-            Config = ValidateConfig(parseSync(ConfigPath));
+            Log(`I`, false, `Load configuration from "${ConfigPath}"`);
+
+            // load config
+            try {
+                Config = ValidateConfig(parseSync(ConfigPath));
+            } catch (e) {
+                failwith(`Config validation error:\n${ConfigPath}:\n\n${e}\n`);
+            }
 
             //perform webroot setup for each server in config
             let servers = Object.keys(Config.servers);
             let sync = new Async();
             sync.set(servers.length);
             sync.setCallback(_action);
+
             for(let i = 0; i < servers.length; i++) {
                 let thisServer:Server = Config.servers[servers[i]];
                 if(!fs.existsSync(thisServer.root) && thisServer.root !== "none") {
@@ -308,7 +342,7 @@ function Main(): void {
                             //webroot setup completed
                             sync.resolve();
                         } else {
-                            Log(`E`, false, `Webroot setup failed for: ${thisServer.root}`);
+                            failwith(`Webroot setup failed for: ${thisServer.root}`);
                         }
                     });
                 } else {
@@ -349,11 +383,10 @@ function Main(): void {
 
                     // catch if no servers enabled
                     if(servers.length < 1) {
-                        Log(`E`, false, `No servers are enabled. Please enable at least one.`);
-                        process.exit(1);
+                        failwith(`No servers are enabled. Please enable at least one.`);
                     }
 
-                    Log(`I`, true, `Starting ${servers.length} servers: ${servers.join(', ')}`);
+                    Log(`I`, false, `Starting ${servers.length} servers: ${servers.join(', ')}`);
 
                     //set up port forwarding
                     for(let i = 0; i < servers.length; i++) {
@@ -363,14 +396,18 @@ function Main(): void {
                     }
 
                     //create temporary paths
-                    if(fs.existsSync(Routes.tmp)) {
-                        fs.rmSync(Routes.tmp, {'recursive':true});
+                    try {
+                        if(fs.existsSync(Routes.tmp)) {
+                            fs.rmSync(Routes.tmp, {'recursive':true});
+                        }
+                        if(fs.existsSync(Routes.ipc)) {
+                            fs.rmSync(Routes.ipc, {'recursive':true});
+                        }
+                        fs.mkdirSync(Routes.tmp);
+                        fs.mkdirSync(Routes.ipc);
+                    } catch (e) {
+                        failwith(`Could not create ${Routes.tmp}. ${e}`);
                     }
-                    if(fs.existsSync(Routes.ipc)) {
-                        fs.rmSync(Routes.ipc, {'recursive':true});
-                    }
-                    fs.mkdirSync(Routes.tmp);
-                    fs.mkdirSync(Routes.ipc);
 
                     //start up workers (pass target server through env in cluster fork method). use worker lib.
                     //worker thread picks up in cluster is primary check at start of main
@@ -397,8 +434,10 @@ function Main(): void {
 
                         //spawn workers if enabled
                         if(thisServer.enabled === "true") {
-                            Log(`I`, true, `Starting ${workeramt} workers for ${servers[i]}`);
-                            CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]});
+                            // Log(`I`, false, `Starting ${workeramt} workers for ${servers[i]}`);
+                            CreateWorkers(workeramt, {'HALOGEN_TARGET_SERVER':servers[i]}, {keepAlive:true, label:servers[i]}, () => {
+                                Log(`I`, false, `[${servers[i]}] running on port ${Config.servers[servers[i]].port}`);
+                            });
                         }
                     }
                 } break;
@@ -521,10 +560,10 @@ function Main(): void {
                     }
                 } break;
 
-                //goto
-                // query style:
-                //      server: [type, name]
-                //      site: [type, name, name]
+                /**
+                 * "goto" command
+                 * Drop user into a shell based in the specified server / site
+                 */
                 case Action.Goto: {
                     //figure out path
                     switch (ProcessArgs.query[0]) {
@@ -591,17 +630,20 @@ function Main(): void {
                     }
                 } break;
 
-                // edconfig - general config
+                /**
+                 * Spawn editor for server config
+                 */
                 case Action.Edconfig: {
                     EditConfig(Config);
                 } break;
 
-                // edsite - site-spesific config
+                /**
+                 * Spawn editor for specified site configuration
+                 */
                 case Action.Edsite: {
                     EditConfig(Config, ProcessArgs.targetServer, ProcessArgs.targetSite);
                 } break;
 
-                // default case - fail
                 default: {
                     Log(`E`, false, `Unknown action: ${ProcessArgs.action}.`);
                     process.exit(1);
@@ -614,12 +656,20 @@ function Main(): void {
 
 //handle siginit/sigquit
 if(cluster.isPrimary) {
+    // standard exits
     process.on('SIGINT', HandleProcessExit);
-    process.on('SIGTERM', HandleProcessExit);
     process.on('SIGQUIT', HandleProcessExit);
 
-    function HandleProcessExit(code:any): void {
-        Log(`I`, false, `Kill signal ${code} recieved. Closing all workers.`);
+    // failed startup / abort
+    process.on('SIGTERM', (sig) => {HandleProcessExit(sig, 1)});
+
+    let shuttingDown = false;
+    function HandleProcessExit(code:any, exitcode?:number): void {
+        if(shuttingDown) {return};
+
+        shuttingDown = true;
+
+        Log(`I`, true, `Recieved ${code}`);
 
         //disable worker reviving
         WorkerKeepaliveOverride = true;
@@ -627,6 +677,7 @@ if(cluster.isPrimary) {
         //send each worker the 'SIGINT' signal
         //@ts-ignore - cluster.workers is an object with string properties. nodejs types it as a dict which is not marked as compatible, even though it is.
         if(cluster.workers){
+            Log(`I`, false, `Closing workers.`);
             for(const w of Object.keys(cluster.workers)) {
                 cluster.workers[w]?.send("SIGTERM")
             }  
@@ -643,9 +694,11 @@ if(cluster.isPrimary) {
             for(const w in cluster.workers) {
                 if(!cluster.workers[w]?.isDead()) {
                     all_closed = false;
+                    cluster.workers[w]?.kill();
                 }
             }
 
+            //console.log(`all closed: ${all_closed}`);
             return all_closed;
         }, () => {
             // all workers are closed.
@@ -658,7 +711,14 @@ if(cluster.isPrimary) {
 
             // shut down the server
             Log(`I`, false, `Shutdown.`);
-            process.exit(0);
+            process.exit(exitcode ?? 0);
         }, 100);
     }
 }
+
+
+rom_preload().catch(() => {
+    console.error(`ERROR: Rom preload failed.`);
+}).then(() => {
+    Main();
+})

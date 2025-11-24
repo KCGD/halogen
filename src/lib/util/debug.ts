@@ -40,7 +40,13 @@ export function Log(type:LogType, debug:boolean, message:any, options:logOpts={}
 
     //log message to console if not silenced and not forwarding to parent
     if(options && !options.silent && !options.forward) {
-        console.log(messageText);
+        if(debug) {
+            if(ProcessArgs.debug) {
+                console.log(messageText);
+            }
+        } else {
+            console.log(messageText);
+        }
     }
 
     //log to file if file property and not forwarding to parent
