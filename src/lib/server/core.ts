@@ -10,7 +10,7 @@
  */
 
 import * as constants from "constants";
-import { readFileSync, readdirSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import {
 	Http2SecureServer,
 	Http2ServerRequest,
@@ -104,6 +104,39 @@ export function CreateHalogenServer(targetServer: string): void {
 						);
 						ipc.write(WORKER_SIGNALS.FAIL);
 						process.exit(1);
+					}
+				}
+
+				// check if ssl_config enabled, if so, ensure that "cert" and "key" are present
+				if(thisConfig.ssl_config) {
+					let sec_keys = Object.keys(thisConfig.ssl_config);
+					if(!sec_keys.includes("cert") || !sec_keys.includes("key")) {
+						// error worker (incomplete cert description)
+						Log(`E`, false, `Incomplete secure context definition on site ${thisConfig.name}. Missing required fields cert, key.`);
+						ipc.write(WORKER_SIGNALS.FAIL);
+						process.exit(1);
+					}
+
+					// make sure files exist
+					const sitepath = join(Server.root, "www", thisConfig.name);
+					for(const k of Object.keys(thisConfig.ssl_config)) {
+						let key = k as keyof typeof thisConfig.ssl_config;
+						let keypath = thisConfig.ssl_config[key] as string;
+						let searchpath:string;
+
+						if(keypath.startsWith('/')) {
+							// absolute
+							searchpath = keypath;
+						} else {
+							// relative, join with site path
+							searchpath = join(sitepath, keypath);
+						}
+
+						if(!existsSync(searchpath)) {
+							Log(`E`, false, `ssl_config in site ${thisConfig.name}: cannot find "${key}" at ${searchpath}`);
+							ipc.write(WORKER_SIGNALS.FAIL);
+							process.exit(1);
+						}
 					}
 				}
 			}
