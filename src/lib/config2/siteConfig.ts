@@ -72,17 +72,8 @@ export function ValidateSiteConfig(config: any): SiteConfig {
 
 			//forwards
 			case "forwards":
-				{
-					let forwards = Object.keys(propvalue);
-					obj[prop] = {};
-					for (let ii = 0; ii < forwards.length; ii++) {
-						obj[prop][forwards[ii]] = propvalue[forwards[ii]];
-					}
-				}
-				break;
-
-			//websocket forwards
 			case "forwards_ws":
+			case "ssl_config":
 				{
 					let forwards = Object.keys(propvalue);
 					obj[prop] = {};
