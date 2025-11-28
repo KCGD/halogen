@@ -25,7 +25,7 @@ export function WsProxy(HttpServer: Http2SecureServer | HttpServer, Server: Serv
 				let site: SiteConfig = hostnameMap[req.headers["host"]];
 
 				// make sure site has forwards
-				if(!site.forwards_ws) {
+				if (!site.forwards_ws) {
 					// close socket and return
 					ws.close(1008);
 					return;

@@ -44,7 +44,7 @@ export type SiteConfig = {
 		cert?: string;
 		key?: string;
 		ca?: string;
-	}
+	};
 };
 
 /* Site (and websocket) Forwards */
