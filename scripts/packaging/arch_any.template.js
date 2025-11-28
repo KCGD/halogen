@@ -1,6 +1,7 @@
-const { delim_pkgbuild, remove_deb_versioning } = require("./pkgutils")
+const { delim_pkgbuild, remove_deb_versioning } = require("./pkgutils");
 
-module.exports = (package) => {return `
+module.exports = (package) => {
+	return `
 pkgname=${package.name}
 pkgver=${package.version}
 pkgrel=${package.release}
@@ -16,4 +17,5 @@ package() {
     mkdir -pv "$pkgdir/usr/local/bin/"
 	cp -v ./${package.name} "$pkgdir/usr/local/bin/${package.name}"
 }    
-`}
+`;
+};

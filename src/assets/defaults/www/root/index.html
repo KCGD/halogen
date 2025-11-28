@@ -1,131 +1,175 @@
-<!DOCTYPE html>
-    <head>
-        <title>Halogen - It Works!</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-    </head>
+<!doctype html>
+<head>
+	<title>Halogen - It Works!</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
 
-    <style>
-        body {
-            background-color: white;
-        }
+<style>
+	body {
+		background-color: white;
+	}
 
-        .background {
-            position: fixed;
-            z-index: 0;
-            left:0;
-            top:0;
-            width:100%;
-            height:100%;
+	.background {
+		position: fixed;
+		z-index: 0;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: 100%;
 
-            /* paper pattern */
-            background-color: #dbdbdb;
-            opacity: 0.1;
-            background-image:  linear-gradient(#000000 2px, transparent 2px), linear-gradient(90deg, #000000 2px, transparent 2px), linear-gradient(#000000 1px, transparent 1px), linear-gradient(90deg, #000000 1px, #dbdbdb 1px);
-            background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
-            background-position: -2px -2px, -2px -2px, -1px -1px, -1px -1px;
-        }
+		/* paper pattern */
+		background-color: #dbdbdb;
+		opacity: 0.1;
+		background-image:
+			linear-gradient(#000000 2px, transparent 2px),
+			linear-gradient(90deg, #000000 2px, transparent 2px),
+			linear-gradient(#000000 1px, transparent 1px),
+			linear-gradient(90deg, #000000 1px, #dbdbdb 1px);
+		background-size:
+			50px 50px,
+			50px 50px,
+			10px 10px,
+			10px 10px;
+		background-position:
+			-2px -2px,
+			-2px -2px,
+			-1px -1px,
+			-1px -1px;
+	}
 
-        .wrapper {
-            position: absolute;
-            left: 50%;
-            top:0;
-            transform: translate(-50%);
+	.wrapper {
+		position: absolute;
+		left: 50%;
+		top: 0;
+		transform: translate(-50%);
 
-            height:auto;
-            width: 900px;
-            max-width: 100%;
+		height: auto;
+		width: 900px;
+		max-width: 100%;
 
-            z-index: 1;
-        }
+		z-index: 1;
+	}
 
-        .segment {
-            position: relative;
-            margin: 0;
-            width:100%;
-            height:auto;
-        }
+	.segment {
+		position: relative;
+		margin: 0;
+		width: 100%;
+		height: auto;
+	}
 
-        .halogenLogo {
-            position: absolute;
-            left:50%;
-            top:50%;
-            height:100%;
-            transform:translate(-50%, -50%);
-        }
+	.halogenLogo {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		height: 100%;
+		transform: translate(-50%, -50%);
+	}
 
-        .topSegment {
-            border-top-left-radius: 10px;
-            border-top-right-radius: 10px;
-            overflow: hidden;
-            margin-top:5vh;
-            min-height:50vh;
-            height:1000px;
-        }
-        .topsegmentColorbar {
-            position: absolute;
-            top:0;
-            width:100%;
-            left:0;
-            height:10px;
-            background-color: #ff8801;
-        }
+	.topSegment {
+		border-top-left-radius: 10px;
+		border-top-right-radius: 10px;
+		overflow: hidden;
+		margin-top: 5vh;
+		min-height: 50vh;
+		height: 1000px;
+	}
+	.topsegmentColorbar {
+		position: absolute;
+		top: 0;
+		width: 100%;
+		left: 0;
+		height: 10px;
+		background-color: #ff8801;
+	}
 
-        .bodyText {
-            position: absolute;
-            width:95%;
-            top:30px;
-            left:50%;
-            transform: translate(-50%);
-            color:black;
-            font-family:system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-            font-size: large;
-            text-wrap:stable;
-        }
+	.bodyText {
+		position: absolute;
+		width: 95%;
+		top: 30px;
+		left: 50%;
+		transform: translate(-50%);
+		color: black;
+		font-family:
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			"Segoe UI",
+			Roboto,
+			Oxygen,
+			Ubuntu,
+			Cantarell,
+			"Open Sans",
+			"Helvetica Neue",
+			sans-serif;
+		font-size: large;
+		text-wrap: stable;
+	}
 
-        pre {
-            background-color: white;
-            border-radius: 10px;
-            padding: 10px;
-            border: 1px solid gray;
-        }
-    </style>
+	pre {
+		background-color: white;
+		border-radius: 10px;
+		padding: 10px;
+		border: 1px solid gray;
+	}
+</style>
 
-    <body>
-        <div class="background"></div>
+<body>
+	<div class="background"></div>
 
-        <div class="wrapper">
-            <div class="segment" style="height: 25vh; margin-top:5vh; border: none">
-                <img class="halogenLogo" src="./logo.png" alt="logo">
-            </div>
+	<div class="wrapper">
+		<div class="segment" style="height: 25vh; margin-top: 5vh; border: none">
+			<img class="halogenLogo" src="./logo.png" alt="logo" />
+		</div>
 
-            <div class="segment topSegment" style="background-color: rgb(236, 236, 236);">
-                <div class="topsegmentColorbar"></div>
-                <div class="segment">
-                    <div class="bodyText">
-<h1 id="itworks">It Works!</h1>
-<p>This is the default page used to test the functionality of Halogen after installation. If you are reading this page, it means that Halogen was installed correctly and is serving content. Before putting your HTTP server into use, please <strong>replace this file</strong>, as well as the <strong>currently installed (dummy) SSL certificate</strong>.</p>
-<p>If you are a normal user and do not know what this page is, this likely means the owner of this website has not yet configured the server or is performing maintenance. If this problem continues, please contact the owners of this site.</p>
-<h1 id="configuration">Configuration</h1>
-<p>The primary configuration for halogen is stored in<code>/etc/halogen/halogen.conf</code>. Site configurations are stored in their respective servers webroots in the format <code>[server webroot]/www/[site name]/site.conf</code>. Each server can specify it's own individual webroot, or no webroot if the server does not serve content that is locally stored.</p>
-<pre><code>Primary configuration:
+		<div class="segment topSegment" style="background-color: rgb(236, 236, 236)">
+			<div class="topsegmentColorbar"></div>
+			<div class="segment">
+				<div class="bodyText">
+					<h1 id="itworks">It Works!</h1>
+					<p>
+						This is the default page used to test the functionality of Halogen after
+						installation. If you are reading this page, it means that Halogen was
+						installed correctly and is serving content. Before putting your HTTP server
+						into use, please <strong>replace this file</strong>, as well as the
+						<strong>currently installed (dummy) SSL certificate</strong>.
+					</p>
+					<p>
+						If you are a normal user and do not know what this page is, this likely
+						means the owner of this website has not yet configured the server or is
+						performing maintenance. If this problem continues, please contact the owners
+						of this site.
+					</p>
+					<h1 id="configuration">Configuration</h1>
+					<p>
+						The primary configuration for halogen is stored
+						in<code>/etc/halogen/halogen.conf</code>. Site configurations are stored in
+						their respective servers webroots in the format
+						<code>[server webroot]/www/[site name]/site.conf</code>. Each server can
+						specify it's own individual webroot, or no webroot if the server does not
+						serve content that is locally stored.
+					</p>
+					<pre><code>Primary configuration:
 /etc/halogen/halogen.conf
 
 Site-level configurations:
 [webroot]/www/[site name]
 | - - site1/site.conf
 </code></pre>
-<h2 id="configurationbreakdown">Configuration breakdown</h2>
-<p><details>
-    <summary> Server configuration </summary>
-    * yippee
-    * wahooo
-</details></p>
-<p><details>
-    <summary> Site configuration </summary>
-    * oh no
-    * it exploded
-</details></p>
-                    </div>
-                </div>
-            </div>
-        </div>
+					<h2 id="configurationbreakdown">Configuration breakdown</h2>
+					<p>
+						<details>
+							<summary>Server configuration</summary>
+							* yippee * wahooo
+						</details>
+					</p>
+					<p>
+						<details>
+							<summary>Site configuration</summary>
+							* oh no * it exploded
+						</details>
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
