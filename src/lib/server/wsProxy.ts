@@ -20,8 +20,17 @@ export function WsProxy(HttpServer: Http2SecureServer | HttpServer, Server: Serv
 
 			if (!req.headers["host"] || !hostnameMap[req.headers["host"]]) {
 				ws.close();
+				return;
 			} else {
 				let site: SiteConfig = hostnameMap[req.headers["host"]];
+
+				// make sure site has forwards
+				if(!site.forwards_ws) {
+					// close socket and return
+					ws.close(1008);
+					return;
+				}
+
 				let fwds: string[] = Object.keys(site.forwards_ws);
 				let doingFwd: boolean = false;
 
