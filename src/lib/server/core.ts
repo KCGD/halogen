@@ -172,7 +172,7 @@ export function CreateHalogenServer(targetServer: string): void {
 
 			//iterate hostnames if site enabled
 			if (thisConfig.enabled === "true") {
-				let hostnames = thisConfig.hostnames.map(h => normalizeHost(h));
+				let hostnames = [...new Set(thisConfig.hostnames.map(h => normalizeHost(h)))];
 
 				for (let ii = 0; ii < hostnames.length; ii++) {
 					if (!hostnameMap[hostnames[ii]]) {
