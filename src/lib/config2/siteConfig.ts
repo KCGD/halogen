@@ -7,6 +7,7 @@ import { boolString } from "./halogenConfig";
  */
 export const BoolStringSchema = z.union([z.literal("true"), z.literal("false")]);
 export const SiteForwardSchema = z.record(z.string(), z.string());
+export const SslConfigSchema = z.record(z.string(), z.string());
 
 /**
  *
@@ -24,7 +25,8 @@ export const SiteConfigSchema = z.object({
 	default: z.string(),
 	forwards: SiteForwardSchema.optional(),
 	forwards_ws: SiteForwardSchema.optional(),
-	AllowIndexing: z.array(z.string()).optional()
+	AllowIndexing: z.array(z.string()).optional(),
+	ssl_configL: SslConfigSchema.optional()
 });
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
@@ -35,9 +37,14 @@ export type SiteConfig = {
 	defaultPagePriority: string[];
 	root: string;
 	default: string;
-	forwards: SiteForward;
-	forwards_ws: SiteForward;
+	forwards?: SiteForward;
+	forwards_ws?: SiteForward;
 	AllowIndexing: string[];
+	ssl_config?: {
+		cert?: string;
+		key?: string;
+		ca?: string;
+	};
 };
 
 /* Site (and websocket) Forwards */
@@ -65,17 +72,8 @@ export function ValidateSiteConfig(config: any): SiteConfig {
 
 			//forwards
 			case "forwards":
-				{
-					let forwards = Object.keys(propvalue);
-					obj[prop] = {};
-					for (let ii = 0; ii < forwards.length; ii++) {
-						obj[prop][forwards[ii]] = propvalue[forwards[ii]];
-					}
-				}
-				break;
-
-			//websocket forwards
 			case "forwards_ws":
+			case "ssl_config":
 				{
 					let forwards = Object.keys(propvalue);
 					obj[prop] = {};

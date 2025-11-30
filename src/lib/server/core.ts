@@ -10,7 +10,7 @@
  */
 
 import * as constants from "constants";
-import { readFileSync, readdirSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import {
 	Http2SecureServer,
 	Http2ServerRequest,
@@ -49,6 +49,8 @@ import Success from "./modules/Success";
 import { WsProxy } from "./wsProxy";
 import RelativePathProtect from "./modules/RelativePathProtections";
 import { WORKER_SIGNALS } from "../workers/workers";
+import { createSecureContext, SecureContext, SecureContextOptions } from "tls";
+import { isRelative } from "../util/common";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
@@ -61,6 +63,7 @@ export const RESPONSE_DATA_STREAM_NAME: string = "res";
 //this is ok because each worker will only operate on one server
 //needs to be calculated per-worker
 export let hostnameMap: { [key: string]: SiteConfig } = {};
+export let secureContextMap: { [key: string]: SecureContext } = {};
 
 /**
  * Initializes the halogen server
@@ -68,11 +71,83 @@ export let hostnameMap: { [key: string]: SiteConfig } = {};
  * @param targetServer - the server to start (must exist as server object in config)
  */
 export function CreateHalogenServer(targetServer: string): void {
-	let Server: Server = Config.servers[targetServer];
-
 	// create IPC wrapper instance between worker and parent
 	let ipc = new IPC();
 	ipc.check();
+
+	// define server from targetserver
+	let Server: Server = Config.servers[targetServer];
+	if (!Server) {
+		Log(`E`, false, `Server ${targetServer} does not exist.`);
+		ipc.write(WORKER_SIGNALS.FAIL);
+		process.exit(1);
+	}
+
+	/**
+	 * Define server protocol settings
+	 */
+	// no tls1_3 option - no constant found SSL_OP_NO_TLSv1_3
+	let sec = {
+		tlsv1: Server.security?.TLS?.["1.0"] === "false" ? constants.SSL_OP_NO_TLSv1 : 0,
+		tlsv1_1: Server.security?.TLS?.["1.1"] === "false" ? constants.SSL_OP_NO_TLSv1_1 : 0,
+		tlsv1_2: Server.security?.TLS?.["1.2"] === "false" ? constants.SSL_OP_NO_TLSv1_2 : 0,
+		ssl2_0: Server.security?.SSL?.["2.0"] === "false" ? constants.SSL_OP_NO_SSLv2 : 0,
+		ssl3_0: Server.security?.SSL?.["3.0"] === "false" ? constants.SSL_OP_NO_SSLv3 : 0
+	};
+
+	/**
+	 * Define server TLS and HTTP options
+	 */
+	// default secure context for the server
+	const DEFAULT_CTX_OPTIONS: SecureContextOptions = {
+		key:
+			Server.ssl && Server.ssl_config?.key ? readFileSync(Server.ssl_config?.key) : undefined,
+		cert:
+			Server.ssl && Server.ssl_config?.cert
+				? readFileSync(Server.ssl_config?.cert)
+				: undefined,
+		ca: Server.ssl && Server.ssl_config?.ca ? readFileSync(Server.ssl_config?.ca) : undefined,
+		secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0,
+		honorCipherOrder: Server.security?.useCipherList && Server.security.ciphers ? true : false,
+		ciphers:
+			Server.security?.useCipherList && Server.security.ciphers
+				? Server.security.ciphers.join(":")
+				: undefined
+	};
+
+	// create the default context
+	const DEFAULT_CTX = createSecureContext(DEFAULT_CTX_OPTIONS);
+
+	// http(s) server settings
+	let serverSettings: SecureServerOptions = {
+		// import options from default context
+		key: DEFAULT_CTX_OPTIONS.key,
+		cert: DEFAULT_CTX_OPTIONS.cert,
+		ca: DEFAULT_CTX_OPTIONS.ca,
+		secureOptions: DEFAULT_CTX_OPTIONS.secureOptions,
+		honorCipherOrder: DEFAULT_CTX_OPTIONS.honorCipherOrder,
+		ciphers: DEFAULT_CTX_OPTIONS.ciphers,
+
+		allowHTTP1: Server.allowHttp1 === "true",
+		keepAlive: true,
+		settings: { initialWindowSize: 12 * 1024 * 1024 },
+		handshakeTimeout: 60000,
+
+		/**
+		 * SNI callback (uses secureContextMap on hostname)
+		 */
+		SNICallback(servername, cb) {
+			let norm = servername.toLocaleLowerCase().replace(/\.$/, "");
+			let ctx = secureContextMap[norm] ?? DEFAULT_CTX;
+
+			if (cb) {
+				cb(null, ctx);
+				return;
+			} else {
+				return ctx;
+			}
+		}
+	};
 
 	/**
 	 * Generate hostname --> site config map if the server is not rootless
@@ -106,44 +181,87 @@ export function CreateHalogenServer(targetServer: string): void {
 						process.exit(1);
 					}
 				}
+
+				/**
+				 * SNI
+				 * check if ssl_config enabled, if so, ensure that "cert" and "key" are present
+				 */
+				if (thisConfig.ssl_config) {
+					let sec_keys = Object.keys(thisConfig.ssl_config);
+					if (!sec_keys.includes("cert") || !sec_keys.includes("key")) {
+						// error worker (incomplete cert description)
+						Log(
+							`E`,
+							false,
+							`Incomplete secure context definition on site ${thisConfig.name}. Missing required fields cert, key.`
+						);
+						ipc.write(WORKER_SIGNALS.FAIL);
+						process.exit(1);
+					}
+
+					// make sure files exist
+					const sitepath = join(Server.root, "www", thisConfig.name);
+					for (const k of Object.keys(thisConfig.ssl_config)) {
+						let key = k as keyof typeof thisConfig.ssl_config;
+						let keypath = thisConfig.ssl_config[key] as string;
+						let searchpath: string;
+
+						if (keypath.startsWith("/")) {
+							// absolute
+							searchpath = keypath;
+						} else {
+							// relative, join with site path
+							searchpath = join(sitepath, keypath);
+						}
+
+						if (!existsSync(searchpath)) {
+							Log(
+								`E`,
+								false,
+								`ssl_config in site ${thisConfig.name}: cannot find "${key}" at ${searchpath}`
+							);
+							ipc.write(WORKER_SIGNALS.FAIL);
+							process.exit(1);
+						}
+					}
+
+					// create the secure context -- store in secureContextMap (hostname --> context)
+					let ctx;
+					try {
+						let ssl = thisConfig.ssl_config;
+						let certpath =
+							ssl.cert && isRelative(ssl.cert) ? join(sitepath, ssl.cert) : ssl.cert;
+						let keypath =
+							ssl.key && isRelative(ssl.key) ? join(sitepath, ssl.key) : ssl.key;
+						let capath = ssl.ca && isRelative(ssl.ca) ? join(sitepath, ssl.ca) : ssl.ca;
+						let ctx_options: SecureContextOptions = {
+							cert: certpath ? readFileSync(certpath) : undefined,
+							key: keypath ? readFileSync(keypath) : undefined,
+							ca: capath ? readFileSync(capath) : undefined,
+							secureOptions: DEFAULT_CTX_OPTIONS.secureOptions,
+							honorCipherOrder: DEFAULT_CTX_OPTIONS.honorCipherOrder,
+							ciphers: DEFAULT_CTX_OPTIONS.ciphers
+						};
+
+						ctx = createSecureContext(ctx_options);
+					} catch (e) {
+						Log(
+							`E`,
+							false,
+							`Error creating secure context for ${thisConfig.name}: ${e}`
+						);
+						ipc.write(WORKER_SIGNALS.FAIL);
+						process.exit(1);
+					}
+
+					// assign secure context to context map
+					for (const name of thisConfig.hostnames) {
+						secureContextMap[name] = ctx;
+					}
+				}
 			}
 		}
 	}
-
-	/**
-	 * Define server protocol settings
-	 */
-	// no tls1_3 option - no constant found SSL_OP_NO_TLSv1_3
-	let sec = {
-		tlsv1: Server.security?.TLS?.["1.0"] === "false" ? constants.SSL_OP_NO_TLSv1 : 0,
-		tlsv1_1: Server.security?.TLS?.["1.1"] === "false" ? constants.SSL_OP_NO_TLSv1_1 : 0,
-		tlsv1_2: Server.security?.TLS?.["1.2"] === "false" ? constants.SSL_OP_NO_TLSv1_2 : 0,
-		ssl2_0: Server.security?.SSL?.["2.0"] === "false" ? constants.SSL_OP_NO_SSLv2 : 0,
-		ssl3_0: Server.security?.SSL?.["3.0"] === "false" ? constants.SSL_OP_NO_SSLv3 : 0
-	};
-
-	/**
-	 * Define server TLS and HTTP options
-	 */
-	let serverSettings: SecureServerOptions = {
-		key:
-			Server.ssl && Server.ssl_config?.key ? readFileSync(Server.ssl_config?.key) : undefined,
-		cert:
-			Server.ssl && Server.ssl_config?.cert
-				? readFileSync(Server.ssl_config?.cert)
-				: undefined,
-		ca: Server.ssl && Server.ssl_config?.ca ? readFileSync(Server.ssl_config?.ca) : undefined,
-		allowHTTP1: Server.allowHttp1 === "true",
-		ciphers:
-			Server.security?.useCipherList && Server.security.ciphers
-				? Server.security.ciphers.join(":")
-				: undefined,
-		honorCipherOrder: Server.security?.useCipherList && Server.security.ciphers ? true : false,
-		secureOptions: sec.tlsv1 | sec.tlsv1_1 | sec.tlsv1_2 | sec.ssl2_0 | sec.ssl3_0,
-		keepAlive: true,
-		settings: { initialWindowSize: 12 * 1024 * 1024 },
-		handshakeTimeout: 60000
-	};
 
 	/**
 	 * Establish pipeline
