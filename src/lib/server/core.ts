@@ -66,13 +66,18 @@ export let hostnameMap: { [key: string]: SiteConfig } = {};
 export let secureContextMap: { [key: string]: SecureContext } = {};
 
 /**
+ * Define IPC
+ */
+let ipc:IPC;
+
+/**
  * Initializes the halogen server
  * @param config - the server configuration object
  * @param targetServer - the server to start (must exist as server object in config)
  */
 export function CreateHalogenServer(targetServer: string): void {
 	// create IPC wrapper instance between worker and parent
-	let ipc = new IPC();
+	ipc = new IPC();
 	ipc.check();
 
 	// define server from targetserver
@@ -167,15 +172,17 @@ export function CreateHalogenServer(targetServer: string): void {
 
 			//iterate hostnames if site enabled
 			if (thisConfig.enabled === "true") {
-				for (let ii = 0; ii < thisConfig.hostnames.length; ii++) {
-					if (!hostnameMap[thisConfig.hostnames[ii]]) {
-						hostnameMap[thisConfig.hostnames[ii]] = thisConfig;
+				let hostnames = thisConfig.hostnames.map(h => normalizeHost(h));
+
+				for (let ii = 0; ii < hostnames.length; ii++) {
+					if (!hostnameMap[hostnames[ii]]) {
+						hostnameMap[hostnames[ii]] = thisConfig;
 					} else {
 						//warn of redefenition of hostname
 						Log(
 							`E`,
 							false,
-							`Hostname ${thisConfig.hostnames[ii]} is defined multiple times (between "${hostnameMap[thisConfig.hostnames[ii]].name}" and "${thisConfig.name}").`
+							`Hostname ${hostnames[ii]} is defined multiple times (between "${hostnameMap[hostnames[ii]].name}" and "${thisConfig.name}").`
 						);
 						ipc.write(WORKER_SIGNALS.FAIL);
 						process.exit(1);
@@ -255,7 +262,7 @@ export function CreateHalogenServer(targetServer: string): void {
 					}
 
 					// assign secure context to context map
-					for (const name of thisConfig.hostnames) {
+					for (const name of hostnames) {
 						secureContextMap[name] = ctx;
 					}
 				}
@@ -408,9 +415,6 @@ function HttpRequestHandler(
 	Server: Server,
 	pipelineStart: HalogenModule
 ) {
-	let testipc = new IPC();
-	testipc.check();
-
 	let explicitHeaders: ExplicitHeaders = {} as ExplicitHeaders;
 	/**
 	 * Define url explicit header
@@ -474,7 +478,7 @@ function HttpRequestHandler(
 	}
 
 	// normalize host header
-	explicitHeaders.host = explicitHeaders.host?.toLowerCase().split(":")[0].replace(/\.$/, "");
+	explicitHeaders.host = explicitHeaders.host ? normalizeHost(explicitHeaders.host) : undefined;
 
 	/**
 	 * Define scheme explicit header
@@ -502,7 +506,7 @@ function HttpRequestHandler(
 			`I`,
 			false,
 			LogFormat(Config.logging.accesslog.format, info),
-			AccessLog(testipc, Config.logging.accesslog.path, Server.root)
+			AccessLog(ipc, Config.logging.accesslog.path, Server.root)
 		);
 	});
 
@@ -525,10 +529,21 @@ function HttpRequestHandler(
 	request.res.on("finish", () => {});
 }
 
+/**
+ * Terminate request with code and message
+ * @param res 
+ * @param code 
+ * @param message 
+ * @returns 
+ */
 export function terminate(res:Http2ServerResponse<Http2ServerRequest> | ServerResponse<IncomingMessage>, code:number, message?:string): void {
 	res.writeHead(code);
 	res.end(message ?? String(code));
 	return;
+}
+
+function normalizeHost(h: string): string {
+    return h.toLowerCase().split(":")[0].replace(/\.$/, "");
 }
 
 //temporary handlers for error pages
