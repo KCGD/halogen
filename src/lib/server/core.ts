@@ -427,11 +427,13 @@ function HttpRequestHandler(
 	//throw 400 if url still undefined
 	url = req.url ?? (Array.isArray(pathheader) ? pathheader[0] : pathheader);
 	if (url) {
-		explicitHeaders.url = decodeURIComponent(url);
+		try {
+			explicitHeaders.url = decodeURIComponent(url);
+		} catch (e) {
+			return terminate(res, 400, `Error 400 / Malformed URL.`);
+		}
 	} else {
-		res.writeHead(400);
-		res.end("Error 400 / Bad request");
-		return;
+		return terminate(res, 400, `Error 400 / no URL provided.`);
 	}
 
 	/** define pathname */
@@ -447,10 +449,7 @@ function HttpRequestHandler(
 			explicitHeaders.pathname = explicitHeaders.url.split("?")[0];
 		}
 	} catch (e) {
-		res.writeHead(400);
-		res.end("bad request");
-		console.log(e);
-		return;
+		return terminate(res, 400, `Error 400 / Bad Request.`);
 	}
 
 	/**
@@ -524,6 +523,12 @@ function HttpRequestHandler(
 	 * All requests will terminate within the server's middleware
 	 */
 	request.res.on("finish", () => {});
+}
+
+export function terminate(res:Http2ServerResponse<Http2ServerRequest> | ServerResponse<IncomingMessage>, code:number, message?:string): void {
+	res.writeHead(code);
+	res.end(message ?? String(code));
+	return;
 }
 
 //temporary handlers for error pages
