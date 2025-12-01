@@ -9,7 +9,7 @@ const buildsequencesTemplate = require("./buildsequences.template");
  * these fields are the basis for all other fields and can be defined independantly
  */
 //version
-const NODE_VERSION = "21.7.3";
+const NODE_VERSION = "22.21.1";
 //arch (possitilities: x64, arm64)
 const ARCH = os.arch();
 //platform (possitilities: linux, win, darwin)
