@@ -68,7 +68,7 @@ export let secureContextMap: { [key: string]: SecureContext } = {};
 /**
  * Define IPC
  */
-let ipc:IPC;
+let ipc: IPC;
 
 /**
  * Initializes the halogen server
@@ -172,7 +172,7 @@ export function CreateHalogenServer(targetServer: string): void {
 
 			//iterate hostnames if site enabled
 			if (thisConfig.enabled === "true") {
-				let hostnames = [...new Set(thisConfig.hostnames.map(h => normalizeHost(h)))];
+				let hostnames = [...new Set(thisConfig.hostnames.map((h) => normalizeHost(h)))];
 
 				for (let ii = 0; ii < hostnames.length; ii++) {
 					if (!hostnameMap[hostnames[ii]]) {
@@ -531,19 +531,23 @@ function HttpRequestHandler(
 
 /**
  * Terminate request with code and message
- * @param res 
- * @param code 
- * @param message 
- * @returns 
+ * @param res
+ * @param code
+ * @param message
+ * @returns
  */
-export function terminate(res:Http2ServerResponse<Http2ServerRequest> | ServerResponse<IncomingMessage>, code:number, message?:string): void {
+export function terminate(
+	res: Http2ServerResponse<Http2ServerRequest> | ServerResponse<IncomingMessage>,
+	code: number,
+	message?: string
+): void {
 	res.writeHead(code);
 	res.end(message ?? String(code));
 	return;
 }
 
 function normalizeHost(h: string): string {
-    return h.toLowerCase().split(":")[0].replace(/\.$/, "");
+	return h.toLowerCase().split(":")[0].replace(/\.$/, "");
 }
 
 //temporary handlers for error pages
