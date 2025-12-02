@@ -301,7 +301,11 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	//sanitize url components (XSS Prevention)
 	//Logging not needed
-	SanitizeURL.setNext(FileAccess);
+	SanitizeURL.setNext(DefaultPagePriority);
+
+	//Default page
+	//No logging needed
+	DefaultPagePriority.setNext(FileAccess);
 
 	//LOCAL FILES
 	//Logged
@@ -313,11 +317,7 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	//Indexing
 	//Logged - Reveiw for resbytes
-	Indexing.setNext(DefaultPagePriority);
-
-	//Default page
-	//No logging needed
-	DefaultPagePriority.setNext(PartialContent);
+	Indexing.setNext(PartialContent);
 
 	//Partial content
 	PartialContent.setNext(Success);
@@ -392,7 +392,6 @@ export function CreateHalogenServer(targetServer: string): void {
 	 */
 	process.on("SIGINT", () => {});
 	process.on("SIGTERM", () => {
-		console.log("SIGTERM EXIT");
 		process.exit(1);
 	});
 
@@ -554,6 +553,11 @@ function normalizeHost(h: string): string {
 export function TEMP_Serve404(request: Request): void {
 	request.res.writeHead(404);
 	request.res.end(`Error 404: No file exists at "${request.explicitHeaders.url}"`);
+}
+
+export function TEMP_Serve403(request: Request): void {
+	request.res.writeHead(403);
+	request.res.end(`Error 403: No allowed to read resource at ${request.explicitHeaders.url}`);
 }
 
 export function TEMP_Serve401(request: Request): void {

@@ -1,8 +1,8 @@
-import { existsSync } from "fs";
+import { existsSync, statSync } from "fs";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
-import { isAbsolute, join, relative } from "path";
-import { TEMP_Serve401, TEMP_Serve404 } from "../core";
+import { isAbsolute, join, normalize, relative } from "path";
+import { TEMP_Serve401, TEMP_Serve403, TEMP_Serve404 } from "../core";
 import { Contains, GetPerms } from "../../fsUtil/access";
 
 /**
@@ -76,6 +76,58 @@ function FileAccess(request: Request, next?: Next): void {
 				rescode: "401",
 				useragent: request.explicitHeaders.useragent
 			});
+		}
+
+		// check if reading a directory
+		// if path not in indexed directories, 403
+		else if (statSync(path).isDirectory()) {
+			let doing_index = false;
+			let norm = normalize(path);
+
+			if(norm.endsWith('/')) {
+				norm = norm.slice(0, -1);
+			}
+
+			if (request.site.AllowIndexing) {
+				for (const shared of request.site.AllowIndexing) {
+					// wildcard path, check by start
+					if(shared.endsWith('*')) {
+						let shared_n = normalize(shared.slice(0, -1));
+
+						if(shared_n.endsWith('/')) {
+							shared_n = shared_n.slice(0, -1);
+						}
+						
+						console.log(norm, shared_n, norm.endsWith(shared_n));
+
+						if (norm.endsWith(shared_n)) {
+							doing_index = true;
+						}
+					}
+					
+					// single path, check by end
+					else if (norm.endsWith(normalize(shared))) {
+						doing_index = true;
+					}
+				}
+			}
+
+			// trying to access non-indexed directory, 403
+			if (!doing_index) {
+				TEMP_Serve403(request);
+				request.logger({
+					host: request.explicitHeaders.host,
+					ip: request.explicitHeaders.ip,
+					request: decodeURI(request.explicitHeaders.url),
+					resbytes: "0",
+					rescode: "403",
+					useragent: request.explicitHeaders.useragent
+				});
+				return;
+			}
+
+			// forward request to be indexed
+			next ? next(request) : null;
 		}
 
 		//path is good
