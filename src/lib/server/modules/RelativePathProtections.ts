@@ -21,8 +21,7 @@ function RelativePathProtect(request: Request, next?: Next): void {
 		let root = join(request.server.root, "www", request.site.name, "root");
 		let bad;
 		try {
-			bad = relative(resolve(join(root, decodeURI(request.explicitHeaders.url))), root).startsWith('..');
-			//bad = false;
+			bad = !resolve(join(root, decodeURI(request.explicitHeaders.url))).startsWith(root);
 		} catch (e) {
 			bad = true;
 		}
