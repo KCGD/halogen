@@ -1,4 +1,4 @@
-import { isAbsolute, join } from "path";
+import { isAbsolute, join, relative, resolve } from "path";
 import { HalogenModule, Next } from "../halogenModule";
 import { Request } from "../Request";
 import { TEMP_Serve401, TEMP_Serve404 } from "../core";
@@ -18,37 +18,21 @@ function RelativePathProtect(request: Request, next?: Next): void {
 		});
 	} else {
 		//generate path and check for existance
-		let path: string;
-		//split based on if site specifies absolute root or not. if not absolute, join with: server root, www, site name, [site relative root]
-
-		if (isAbsolute(request.site.root)) {
-			//is absolute, join request url to site root
-			path = join(request.site.root, decodeURI(request.explicitHeaders.pathname));
-		} else {
-			//is relative
-			//join request url with generated root
-			path = join(
-				request.server.root,
-				"www",
-				request.site.name,
-				request.site.root,
-				decodeURI(request.explicitHeaders.pathname)
-			);
+		let root = join(request.server.root, "www", request.site.name, "root");
+		let bad;
+		try {
+			bad = relative(resolve(join(root, decodeURI(request.explicitHeaders.url))), root).startsWith('..');
+			//bad = false;
+		} catch (e) {
+			bad = true;
 		}
 
-		if (!path.startsWith(request.server.root)) {
-			TEMP_Serve401(request);
-			request.logger({
-				host: request.explicitHeaders.host,
-				ip: request.explicitHeaders.ip,
-				request: decodeURI(request.explicitHeaders.url),
-				resbytes: "0",
-				rescode: "401 - ATTACK",
-				useragent: request.explicitHeaders.useragent
-			});
+		if(bad) {
+			request.res.writeHead(403);
+			request.res.end("Bad request");
+			return;
 		} else {
-			// path contained in server root
-			next ? next(request) : null;
+			next ? next(request) : 0;
 		}
 	}
 }
