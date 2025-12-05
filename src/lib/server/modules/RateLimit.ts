@@ -17,9 +17,7 @@ function RateLimit(request: Request, next?: Next): void {
 		next ? next(request) : null;
 	} else {
 		const IP: string | null = request.req.socket.remoteAddress || null;
-		const useragent: string = request.req.headers["user-agent"] || "unknown";
-		const hostname: string = request.req.headers["host"] || "unknown";
-		const resource: string = request.explicitHeaders.pathname || "unknown";
+		const pathBucket = request.explicitHeaders.pathname?.split("?")[0] ?? "/";
 
 		//verify existance of nessicary fields (ip/hostname)
 		if (!IP) {
@@ -27,7 +25,7 @@ function RateLimit(request: Request, next?: Next): void {
 		}
 
 		//define agent string (ip-userAgent-hostname-resourcePath)
-		let agent: string = `${IP}-${useragent}-${hostname}-${resource}`;
+		let agent: string = `${IP}-${pathBucket}`;
 
 		//if limit counter exist, process, else increment and forward
 		if (limitCounter[agent]) {
