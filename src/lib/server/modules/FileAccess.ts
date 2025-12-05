@@ -2,8 +2,8 @@ import { existsSync, statSync } from "fs";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 import { isAbsolute, join, normalize, relative } from "path";
-import { TEMP_Serve401, TEMP_Serve403, TEMP_Serve404 } from "../core";
 import { Contains, GetPerms } from "../../fsUtil/access";
+import { terminate } from "../core";
 
 /**
  * WORKFLOW:
@@ -20,15 +20,7 @@ function FileAccess(request: Request, next?: Next): void {
 	request.timings.push(["FileAccess", new Date()]);
 	//site must be registered in sever to access files.
 	if (!request.site) {
-		TEMP_Serve404(request);
-		request.logger({
-			host: request.explicitHeaders.host,
-			ip: request.explicitHeaders.ip,
-			request: decodeURI(request.explicitHeaders.url),
-			resbytes: "0",
-			rescode: "404",
-			useragent: request.explicitHeaders.useragent
-		});
+		return terminate(request, 400);
 	} else {
 		//generate path and check for existance
 		let path: string;
@@ -51,31 +43,13 @@ function FileAccess(request: Request, next?: Next): void {
 
 		//check if path exists
 		if (!existsSync(path)) {
-			//console.log(path);
-			//path doesnt exist
-			TEMP_Serve404(request);
-			request.logger({
-				host: request.explicitHeaders.host,
-				ip: request.explicitHeaders.ip,
-				request: decodeURI(request.explicitHeaders.url),
-				resbytes: "0",
-				rescode: "404",
-				useragent: request.explicitHeaders.useragent
-			});
+			return terminate(request, 404);
 		}
 
 		//check if accessable
 		else if (!Contains(GetPerms(path), ["r"])) {
 			//halogen not allowed to read resource
-			TEMP_Serve401(request);
-			request.logger({
-				host: request.explicitHeaders.host,
-				ip: request.explicitHeaders.ip,
-				request: decodeURI(request.explicitHeaders.url),
-				resbytes: "0",
-				rescode: "401",
-				useragent: request.explicitHeaders.useragent
-			});
+			return terminate(request, 401);
 		}
 
 		// check if reading a directory
@@ -114,16 +88,7 @@ function FileAccess(request: Request, next?: Next): void {
 
 			// trying to access non-indexed directory, 403
 			if (!doing_index) {
-				TEMP_Serve403(request);
-				request.logger({
-					host: request.explicitHeaders.host,
-					ip: request.explicitHeaders.ip,
-					request: decodeURI(request.explicitHeaders.url),
-					resbytes: "0",
-					rescode: "403",
-					useragent: request.explicitHeaders.useragent
-				});
-				return;
+				return terminate(request, 403);
 			}
 
 			// forward request to be indexed

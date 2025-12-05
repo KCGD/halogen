@@ -3,6 +3,7 @@
  */
 
 import { Request } from "../Request";
+import { terminate } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 
 function HttpRedirect(request: Request, next?: Next): void {
@@ -12,19 +13,7 @@ function HttpRedirect(request: Request, next?: Next): void {
 
 	// fail if no hostname provided
 	if (!host) {
-		request.res.writeHead(400);
-		request.res.end("400 - Bad request (no hostname)");
-
-		request.logger({
-			host: host,
-			ip: request.explicitHeaders.ip,
-			request: request.explicitHeaders.url,
-			resbytes: "0",
-			rescode: "400",
-			useragent: request.explicitHeaders.useragent
-		});
-
-		return;
+		return terminate(request, 400);
 	}
 
 	// see if host is excluded
@@ -41,9 +30,11 @@ function HttpRedirect(request: Request, next?: Next): void {
 		let newurl = request.server.redirect.uri
 			.replace("$host", host)
 			.replace("$path", request.explicitHeaders.url);
+
+		// redirect user
 		request.res.writeHead(302, {
-			location: newurl,
-			"accept-encoding": "text/html"
+			Location: newurl,
+			"Content-Type": "text/html; charset=utf-8"
 		});
 		request.res.end();
 

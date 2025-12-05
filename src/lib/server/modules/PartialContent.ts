@@ -2,6 +2,7 @@ import { createReadStream, statSync } from "fs";
 import { join } from "path";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
+import { terminate } from "../core";
 
 /**
  * This module handles reading the file off of the webroot. Handles partial content as well.
@@ -19,9 +20,7 @@ function PartialContent(request: Request, next?: Next): void {
 	let range = request.req.headers["range"];
 
 	if (typeof request.site === "undefined") {
-		request.res.writeHead(400);
-		request.res.end(`Bad request: no site provided`);
-		return;
+		return terminate(request, 400);
 	}
 
 	//ignore is safe. Site has been confirmed to exist by this point

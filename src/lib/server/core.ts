@@ -33,7 +33,7 @@ import Http2Https from "./modules/HttpRedirect";
 import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
 
-import { Server as HttpServer, IncomingMessage, ServerResponse, createServer } from "http";
+import { Server as HttpServer, IncomingMessage, OutgoingHttpHeaders, ServerResponse, createServer } from "http";
 import { LogFormat } from "../util/logFormatter";
 import { HalogenModule } from "./halogenModule";
 import ConvertURL from "./modules/ConvertURL";
@@ -51,6 +51,7 @@ import RelativePathProtect from "./modules/RelativePathProtections";
 import { WORKER_SIGNALS } from "../workers/workers";
 import { createSecureContext, SecureContext, SecureContextOptions } from "tls";
 import { isRelative } from "../util/common";
+import { PAGES } from "../builders/pages/error";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
@@ -433,10 +434,14 @@ function HttpRequestHandler(
 		try {
 			explicitHeaders.url = decodeURIComponent(url);
 		} catch (e) {
-			return terminate(res, 400, `Error 400 / Malformed URL.`);
+			res.writeHead(400);
+			res.end(PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly."));
+			return;
 		}
 	} else {
-		return terminate(res, 400, `Error 400 / no URL provided.`);
+		res.writeHead(400);
+		res.end(PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly."));
+		return;
 	}
 
 	/** define pathname */
@@ -452,7 +457,9 @@ function HttpRequestHandler(
 			explicitHeaders.pathname = explicitHeaders.url.split("?")[0];
 		}
 	} catch (e) {
-		return terminate(res, 400, `Error 400 / Bad Request.`);
+		res.writeHead(400);
+		res.end(PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly."));
+		return;
 	}
 
 	/**
@@ -535,34 +542,81 @@ function HttpRequestHandler(
  * @param message
  * @returns
  */
-export function terminate(
-	res: Http2ServerResponse<Http2ServerRequest> | ServerResponse<IncomingMessage>,
+interface TerminateOptionalPrarams {
+	content?: any;
+	forward?: any;
+	rescode?: string;
+	bytes?: number;
+}
+export function terminate (
+	request: Request,
 	code: number,
-	message?: string
+	headers?: OutgoingHttpHeaders,
+	opts?: TerminateOptionalPrarams
 ): void {
-	res.writeHead(code);
-	res.end(message ?? String(code));
-	return;
+	request.res.writeHead(code, headers);
+	
+	if(opts?.content) {
+		request.res.end(opts.content);
+	} else {
+		switch(code) {
+			case 400: {
+				request.res.end(PAGES.ERROR(
+					"400",
+					"Bad Request",
+					"Request was malformed or unacceptable."
+				));
+			} break;
+
+			case 401: {
+				request.res.end(PAGES.ERROR(
+					"401",
+					"Unauthorized",
+					"Request not authorized."
+				))
+			} break;
+
+			case 403: {
+				request.res.end(PAGES.ERROR(
+					"403",
+					"Not Allowed",
+					"Server was not allowed to access the requested resource."
+				))
+			} break;
+
+			case 404: {
+				request.res.end(PAGES.ERROR(
+					"404",
+					"Not Found",
+					"The requested resource was not found."
+				))
+			} break;
+
+			case 429: {
+				request.res.end(PAGES.ERROR(
+					"429",
+					"Too many requests",
+					"Too many requests have been made to this resource."
+				))
+			} break;
+
+			default: {
+				request.res.end(opts?.content);
+			}
+		}
+	}
+
+	request.logger({
+		"host": request.explicitHeaders.host,
+		"ip": request.explicitHeaders.ip,
+		"request": request.explicitHeaders.url,
+		"resbytes": opts?.bytes?.toString(),
+		"forward": opts?.forward,
+		"rescode": String(code),
+		"useragent": request.explicitHeaders.useragent,
+	})
 }
 
 function normalizeHost(h: string): string {
 	return h.toLowerCase().split(":")[0].replace(/\.$/, "");
-}
-
-//temporary handlers for error pages
-export function TEMP_Serve404(request: Request): void {
-	request.res.writeHead(404);
-	request.res.end(`Error 404: No file exists at "${request.explicitHeaders.url}"`);
-}
-
-export function TEMP_Serve403(request: Request): void {
-	request.res.writeHead(403);
-	request.res.end(`Error 403: No allowed to read resource at ${request.explicitHeaders.url}`);
-}
-
-export function TEMP_Serve401(request: Request): void {
-	request.res.writeHead(401);
-	request.res.end(
-		`Error 401: Not allowed to access resource at "${request.explicitHeaders.url}"`
-	);
 }

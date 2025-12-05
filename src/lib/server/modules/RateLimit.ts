@@ -3,6 +3,7 @@
  */
 
 import { Request } from "../Request";
+import { terminate } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 
 //rate limit table
@@ -22,17 +23,7 @@ function RateLimit(request: Request, next?: Next): void {
 
 		//verify existance of nessicary fields (ip/hostname)
 		if (!IP) {
-			request.res.writeHead(400);
-			request.res.end(`400 - Bad request (no IP)`);
-			request.logger({
-				host: hostname,
-				ip: undefined,
-				request: request.explicitHeaders.url,
-				resbytes: "0",
-				rescode: "400",
-				useragent: request.explicitHeaders.useragent
-			});
-			return;
+			return terminate(request, 400, undefined, {rescode: "No IP"});
 		}
 
 		//define agent string (ip-userAgent-hostname-resourcePath)
@@ -49,17 +40,7 @@ function RateLimit(request: Request, next?: Next): void {
 				if (limitCounter[agent].count > parseInt(request.server.ratelimit.limit)) {
 					//429 too many requests
 					limitCounter[agent].count++;
-					request.res.writeHead(429);
-					request.res.end("429 - Too many requests");
-
-					request.logger({
-						host: hostname,
-						ip: request.explicitHeaders.ip,
-						request: request.explicitHeaders.url,
-						resbytes: "0",
-						rescode: "429",
-						useragent: request.explicitHeaders.useragent
-					});
+					return terminate(request, 429);
 				} else {
 					//requests are under limit - allow request
 					limitCounter[agent].count++;
