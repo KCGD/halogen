@@ -1,4 +1,4 @@
-import { isAbsolute, join, relative, resolve } from "path";
+import { isAbsolute, join, relative, resolve, sep } from "path";
 import { HalogenModule, Next } from "../halogenModule";
 import { Request } from "../Request";
 import { terminate } from "../core";
@@ -10,10 +10,17 @@ function RelativePathProtect(request: Request, next?: Next): void {
 		return terminate(request, 404);
 	} else {
 		//generate path and check for existance
-		let root = join(request.server.root, "www", request.site.name, "root");
+		const pathname = request.explicitHeaders.pathname || "/";
+		let rootPath = join(request.server.root, "www", request.site.name, request.site.root);
 		let bad;
 		try {
-			bad = !resolve(join(root, decodeURI(request.explicitHeaders.url))).startsWith(root);
+			const rootWithSep = rootPath.endsWith(sep)
+    			? rootPath
+    			: rootPath + sep;
+
+			const resolved = resolve(rootPath, "." + (pathname || "/"));
+
+			bad = !(resolved === rootPath || resolved.startsWith(rootWithSep));
 		} catch (e) {
 			bad = true;
 		}
