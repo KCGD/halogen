@@ -32,11 +32,15 @@ function HttpRedirect(request: Request, next?: Next): void {
 			.replace("$path", request.explicitHeaders.url);
 
 		// redirect user
-		request.res.writeHead(302, {
-			Location: newurl,
-			"Content-Type": "text/html; charset=utf-8"
-		});
-		request.res.end();
+		try {
+			request.res.writeHead(302, {
+				Location: newurl,
+				"Content-Type": "text/html; charset=utf-8"
+			});
+			request.res.end();
+		} catch (e) {
+			return terminate(request, 400);
+		}
 
 		//log redirection
 		request.logger({
