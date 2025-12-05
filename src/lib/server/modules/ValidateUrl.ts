@@ -24,10 +24,10 @@ function ValidateUrl(request: Request, next?: Next): void {
 			allow_query_components: true,
 			require_tld: false
 		});
-		if (!valid) {
+
+		// if invalid, terminate
+		if (!valid || url.length > MAX_URL_SIZE) {
 			return terminate(request, 400, undefined, {rescode: "Invalid URL"});
-		} else {
-			next ? next(request) : undefined;
 		}
 	}
 }
