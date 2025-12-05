@@ -56,6 +56,12 @@ import { PAGES } from "../builders/pages/error";
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
 
+// RES CODES
+export const CODES = {
+	NOIP: "NO_IP",
+	FWDFAIL: "FORWARD_FAILED"
+}
+
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
 //sites can have multiple hostnames, map hostname --> site name and index sites objects by name. so hostname --> name --> site

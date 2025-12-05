@@ -9,7 +9,7 @@ import Http2Proxy from "http2-proxy";
 import { join, normalize, relative, sep } from "path";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
-import { terminate } from "../core";
+import { CODES, terminate } from "../core";
 
 const PROXY_TIMEOUT_MS = 60 * 1000;
 
@@ -58,7 +58,7 @@ function HttpFwd(request: Request, next?: Next): void {
 							},
 							(err) => {
 								if (err) {
-									return terminate(request, 500, undefined, {forward: fwdUrl.toString(), rescode: "FORWARD_FAILED"})
+									return terminate(request, 500, undefined, {forward: fwdUrl.toString(), rescode: CODES.FWDFAIL})
 								}
 							}
 						);
@@ -78,7 +78,7 @@ function HttpFwd(request: Request, next?: Next): void {
 								protocolRewrite: fwd_protocol
 							} as ServerOptions,
 							(err) => {
-								return terminate(request, 500, undefined, {rescode: "FORWARD_FAILED"})
+								return terminate(request, 500, undefined, {rescode: CODES.FWDFAIL})
 							}
 						);
 					}

@@ -3,7 +3,7 @@
  */
 
 import { Request } from "../Request";
-import { terminate } from "../core";
+import { CODES, terminate } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 
 //rate limit table
@@ -23,7 +23,7 @@ function RateLimit(request: Request, next?: Next): void {
 
 		//verify existance of nessicary fields (ip/hostname)
 		if (!IP) {
-			return terminate(request, 400, undefined, {rescode: "No IP"});
+			return terminate(request, 400, undefined, {rescode: CODES.NOIP});
 		}
 
 		//define agent string (ip-userAgent-hostname-resourcePath)
