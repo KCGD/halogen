@@ -73,6 +73,7 @@ export function ValidateSiteConfig(config: any): SiteConfig {
 			case "root":
 			case "default":
 			case "AllowIndexing":
+			case "follow_symlinks":
 			case "allow_dangerous_extensions":
 			case "dangerous_extension_override":
 				obj[prop] = propvalue;
