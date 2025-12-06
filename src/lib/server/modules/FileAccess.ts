@@ -28,7 +28,7 @@ function FileAccess(request: Request, next?: Next): void {
 
 		if (isAbsolute(request.site.root)) {
 			//is absolute, join request url to site root
-			path = join(request.site.root, decodeURI(request.explicitHeaders.pathname));
+			path = join(request.site.root, request.explicitHeaders.pathname);
 		} else {
 			//is relative
 			//join request url with generated root
@@ -37,7 +37,7 @@ function FileAccess(request: Request, next?: Next): void {
 				"www",
 				request.site.name,
 				request.site.root,
-				decodeURI(request.explicitHeaders.pathname)
+				request.explicitHeaders.pathname
 			);
 		}
 
@@ -71,8 +71,6 @@ function FileAccess(request: Request, next?: Next): void {
 						if(shared_n.endsWith('/')) {
 							shared_n = shared_n.slice(0, -1);
 						}
-						
-						console.log(norm, shared_n, norm.endsWith(shared_n));
 
 						if (norm.endsWith(shared_n)) {
 							doing_index = true;
