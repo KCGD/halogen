@@ -71,7 +71,7 @@ export function BuildIndexPage(directory: string, files: string[], request: Requ
 					"www",
 					site.name,
 					site.root,
-					decodeURI(request.explicitHeaders.pathname),
+					request.explicitHeaders.pathname,
 					files[i]
 				);
 
