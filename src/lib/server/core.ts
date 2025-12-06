@@ -567,11 +567,6 @@ function HttpRequestHandler(
 		);
 	});
 
-	/*******************
-            ISSUE
-    *******************/
-	//Request pipeline might be being re-defined every request. LOTS of overhead.
-
 	//set site config if applicable
 	if (request.explicitHeaders.host) {
 		request.setSite(hostnameMap[request.explicitHeaders.host]);
