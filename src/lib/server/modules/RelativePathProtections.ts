@@ -14,9 +14,7 @@ function RelativePathProtect(request: Request, next?: Next): void {
 		let rootPath = join(request.server.root, "www", request.site.name, request.site.root);
 		let bad;
 		try {
-			const rootWithSep = rootPath.endsWith(sep)
-    			? rootPath
-    			: rootPath + sep;
+			const rootWithSep = rootPath.endsWith(sep) ? rootPath : rootPath + sep;
 
 			const resolved = resolve(rootPath, "." + (pathname || "/"));
 
@@ -25,7 +23,7 @@ function RelativePathProtect(request: Request, next?: Next): void {
 			bad = true;
 		}
 
-		if(bad) {
+		if (bad) {
 			return terminate(request, 400);
 		} else {
 			next ? next(request) : 0;

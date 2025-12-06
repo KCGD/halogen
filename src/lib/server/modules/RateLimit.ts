@@ -21,7 +21,7 @@ function RateLimit(request: Request, next?: Next): void {
 
 		//verify existance of nessicary fields (ip/hostname)
 		if (!IP) {
-			return terminate(request, 400, undefined, {rescode: CODES.NOIP});
+			return terminate(request, 400, undefined, { rescode: CODES.NOIP });
 		}
 
 		//define agent string (ip-userAgent-hostname-resourcePath)

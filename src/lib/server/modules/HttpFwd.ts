@@ -58,7 +58,10 @@ function HttpFwd(request: Request, next?: Next): void {
 							},
 							(err) => {
 								if (err) {
-									return terminate(request, 500, undefined, {forward: fwdUrl.toString(), rescode: CODES.FWDFAIL})
+									return terminate(request, 500, undefined, {
+										forward: fwdUrl.toString(),
+										rescode: CODES.FWDFAIL
+									});
 								}
 							}
 						);
@@ -78,7 +81,9 @@ function HttpFwd(request: Request, next?: Next): void {
 								protocolRewrite: fwd_protocol
 							} as ServerOptions,
 							(err) => {
-								return terminate(request, 500, undefined, {rescode: CODES.FWDFAIL})
+								return terminate(request, 500, undefined, {
+									rescode: CODES.FWDFAIL
+								});
 							}
 						);
 					}

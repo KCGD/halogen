@@ -33,7 +33,13 @@ import Http2Https from "./modules/HttpRedirect";
 import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
 
-import { Server as HttpServer, IncomingMessage, OutgoingHttpHeaders, ServerResponse, createServer } from "http";
+import {
+	Server as HttpServer,
+	IncomingMessage,
+	OutgoingHttpHeaders,
+	ServerResponse,
+	createServer
+} from "http";
 import { LogFormat } from "../util/logFormatter";
 import { HalogenModule } from "./halogenModule";
 import ConvertURL from "./modules/ConvertURL";
@@ -61,7 +67,7 @@ export const CODES = {
 	NOIP: "NO_IP",
 	FWDFAIL: "FORWARD_FAILED",
 	NO_FOLLOW_SYMLINKS: "NO_FOLLOW_SYMLINKS"
-}
+};
 
 // dangerous extensions
 export const DANGEROUS_EXTENSIONS = [
@@ -474,12 +480,16 @@ function HttpRequestHandler(
 			explicitHeaders.url = decodeURIComponent(url);
 		} catch (e) {
 			res.writeHead(400);
-			res.end(PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly."));
+			res.end(
+				PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly.")
+			);
 			return;
 		}
 	} else {
 		res.writeHead(400);
-		res.end(PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly."));
+		res.end(
+			PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly.")
+		);
 		return;
 	}
 
@@ -497,7 +507,9 @@ function HttpRequestHandler(
 		}
 	} catch (e) {
 		res.writeHead(400);
-		res.end(PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly."));
+		res.end(
+			PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly.")
+		);
 		return;
 	}
 
@@ -587,57 +599,63 @@ interface TerminateOptionalPrarams {
 	rescode?: string;
 	bytes?: number;
 }
-export function terminate (
+export function terminate(
 	request: Request,
 	code: number,
 	headers?: OutgoingHttpHeaders,
 	opts?: TerminateOptionalPrarams
 ): void {
 	request.res.writeHead(code, headers);
-	
-	if(opts?.content) {
+
+	if (opts?.content) {
 		request.res.end(opts.content);
 	} else {
-		switch(code) {
-			case 400: {
-				request.res.end(PAGES.ERROR(
-					"400",
-					"Bad Request",
-					"Request was malformed or unacceptable."
-				));
-			} break;
+		switch (code) {
+			case 400:
+				{
+					request.res.end(
+						PAGES.ERROR("400", "Bad Request", "Request was malformed or unacceptable.")
+					);
+				}
+				break;
 
-			case 401: {
-				request.res.end(PAGES.ERROR(
-					"401",
-					"Unauthorized",
-					"Request not authorized."
-				))
-			} break;
+			case 401:
+				{
+					request.res.end(PAGES.ERROR("401", "Unauthorized", "Request not authorized."));
+				}
+				break;
 
-			case 403: {
-				request.res.end(PAGES.ERROR(
-					"403",
-					"Not Allowed",
-					"Server was not allowed to access the requested resource."
-				))
-			} break;
+			case 403:
+				{
+					request.res.end(
+						PAGES.ERROR(
+							"403",
+							"Not Allowed",
+							"Server was not allowed to access the requested resource."
+						)
+					);
+				}
+				break;
 
-			case 404: {
-				request.res.end(PAGES.ERROR(
-					"404",
-					"Not Found",
-					"The requested resource was not found."
-				))
-			} break;
+			case 404:
+				{
+					request.res.end(
+						PAGES.ERROR("404", "Not Found", "The requested resource was not found.")
+					);
+				}
+				break;
 
-			case 429: {
-				request.res.end(PAGES.ERROR(
-					"429",
-					"Too many requests",
-					"Too many requests have been made to this resource."
-				))
-			} break;
+			case 429:
+				{
+					request.res.end(
+						PAGES.ERROR(
+							"429",
+							"Too many requests",
+							"Too many requests have been made to this resource."
+						)
+					);
+				}
+				break;
 
 			default: {
 				request.res.end(opts?.content);
@@ -646,14 +664,14 @@ export function terminate (
 	}
 
 	request.logger({
-		"host": request.explicitHeaders.host,
-		"ip": request.explicitHeaders.ip,
-		"request": request.explicitHeaders.url,
-		"resbytes": opts?.bytes?.toString(),
-		"forward": opts?.forward,
-		"rescode": String(code),
-		"useragent": request.explicitHeaders.useragent,
-	})
+		host: request.explicitHeaders.host,
+		ip: request.explicitHeaders.ip,
+		request: request.explicitHeaders.url,
+		resbytes: opts?.bytes?.toString(),
+		forward: opts?.forward,
+		rescode: String(code),
+		useragent: request.explicitHeaders.useragent
+	});
 }
 
 function normalizeHost(h: string): string {

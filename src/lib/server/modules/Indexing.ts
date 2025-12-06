@@ -28,7 +28,7 @@ function Indexing(request: Request, next?: Next): void {
 			 */
 			let path: string;
 			//split based on if site specifies absolute root or not. if not absolute, join with: server root, www, site name, [site relative root]
-	
+
 			if (isAbsolute(request.site.root)) {
 				//is absolute, join request url to site root
 				path = join(request.site.root, request.explicitHeaders.pathname);
@@ -46,17 +46,23 @@ function Indexing(request: Request, next?: Next): void {
 
 			let doing_index = false;
 			let norm = normalize(path);
-			if(norm.endsWith('/')) {
+			if (norm.endsWith("/")) {
 				norm = norm.slice(0, -1);
 			}
 
 			if (request.site.AllowIndexing) {
 				for (const shared of request.site.AllowIndexing) {
 					// wildcard path, check by start
-					if(shared.endsWith('*')) {
-						let shared_n = join(request.server.root, "www", request.site.name, request.site.root, normalize(shared.slice(0, -1)));
+					if (shared.endsWith("*")) {
+						let shared_n = join(
+							request.server.root,
+							"www",
+							request.site.name,
+							request.site.root,
+							normalize(shared.slice(0, -1))
+						);
 
-						if(shared_n.endsWith('/')) {
+						if (shared_n.endsWith("/")) {
 							shared_n = shared_n.slice(0, -1);
 						}
 
@@ -64,9 +70,18 @@ function Indexing(request: Request, next?: Next): void {
 							doing_index = true;
 						}
 					}
-					
+
 					// single path, check by end
-					else if (norm === (join(request.server.root, "www", request.site.name, request.site.root, normalize(shared)))) {
+					else if (
+						norm ===
+						join(
+							request.server.root,
+							"www",
+							request.site.name,
+							request.site.root,
+							normalize(shared)
+						)
+					) {
 						doing_index = true;
 					}
 				}
@@ -79,13 +94,23 @@ function Indexing(request: Request, next?: Next): void {
 				let files = readdirSync(join(root, request.explicitHeaders.pathname));
 				let site = request.site;
 
-				if(!(request.site.allow_dangerous_extensions && request.site.allow_dangerous_extensions === "true")) {
+				if (
+					!(
+						request.site.allow_dangerous_extensions &&
+						request.site.allow_dangerous_extensions === "true"
+					)
+				) {
 					// if extension is dangerous
 					files = files.filter((file) => {
 						let ext = parse(file).ext;
-						if(DANGEROUS_EXTENSIONS.includes(ext)) {
+						if (DANGEROUS_EXTENSIONS.includes(ext)) {
 							// if extension not in override list
-							if(!(site.dangerous_extension_override && site.dangerous_extension_override.includes(ext))) {
+							if (
+								!(
+									site.dangerous_extension_override &&
+									site.dangerous_extension_override.includes(ext)
+								)
+							) {
 								return false;
 							}
 						}
@@ -93,13 +118,9 @@ function Indexing(request: Request, next?: Next): void {
 						return true;
 					});
 				}
-				
+
 				request.res.writeHead(200);
-				BuildIndexPage(
-					request.explicitHeaders.pathname,
-					files,
-					request
-				);
+				BuildIndexPage(request.explicitHeaders.pathname, files, request);
 
 				//reveiw this one
 				request.logger({
@@ -112,7 +133,7 @@ function Indexing(request: Request, next?: Next): void {
 				});
 
 				return;
-			} else if(isdir) {
+			} else if (isdir) {
 				// accessing directory without indexing allowed
 				console.log("directory read without index");
 				return terminate(request, 403);

@@ -27,7 +27,7 @@ function ValidateUrl(request: Request, next?: Next): void {
 
 		// if invalid, terminate
 		if (!valid || url.length > MAX_URL_SIZE) {
-			return terminate(request, 400, undefined, {rescode: "Invalid URL"});
+			return terminate(request, 400, undefined, { rescode: "Invalid URL" });
 		}
 
 		next ? next(request) : 0;

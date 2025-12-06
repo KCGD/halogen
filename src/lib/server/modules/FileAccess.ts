@@ -45,11 +45,21 @@ function FileAccess(request: Request, next?: Next): void {
 		// check if file contains dangerous extension
 		let ext = parse(path).ext;
 		// if allowing dangerous extensions NOT enabled
-		if(!(request.site.allow_dangerous_extensions && request.site.allow_dangerous_extensions === "true")) {
+		if (
+			!(
+				request.site.allow_dangerous_extensions &&
+				request.site.allow_dangerous_extensions === "true"
+			)
+		) {
 			// if extension is dangerous
-			if(DANGEROUS_EXTENSIONS.includes(ext)) {
+			if (DANGEROUS_EXTENSIONS.includes(ext)) {
 				// if extension not in override list
-				if(!(request.site.dangerous_extension_override && request.site.dangerous_extension_override.includes(ext))) {
+				if (
+					!(
+						request.site.dangerous_extension_override &&
+						request.site.dangerous_extension_override.includes(ext)
+					)
+				) {
 					// 404 - pretend it does not exist
 					return terminate(request, 404);
 				}
@@ -60,9 +70,9 @@ function FileAccess(request: Request, next?: Next): void {
 		const STAT = lstatSync(path);
 
 		// check if accessing a symlink
-		if(STAT.isSymbolicLink() && !request.site.follow_symlinks) {
+		if (STAT.isSymbolicLink() && !request.site.follow_symlinks) {
 			// do not follow symbolic links if not allowed
-			return terminate(request, 403, undefined, {rescode: CODES.NO_FOLLOW_SYMLINKS})
+			return terminate(request, 403, undefined, { rescode: CODES.NO_FOLLOW_SYMLINKS });
 		}
 
 		// check if reading a directory
@@ -71,17 +81,23 @@ function FileAccess(request: Request, next?: Next): void {
 			let doing_index = false;
 			let norm = normalize(path);
 
-			if(norm.endsWith('/')) {
+			if (norm.endsWith("/")) {
 				norm = norm.slice(0, -1);
 			}
 
 			if (request.site.AllowIndexing) {
 				for (const shared of request.site.AllowIndexing) {
 					// wildcard path, check by start
-					if(shared.endsWith('*')) {
-						let shared_n = join(request.server.root, "www", request.site.name, request.site.root, normalize(shared.slice(0, -1)));
+					if (shared.endsWith("*")) {
+						let shared_n = join(
+							request.server.root,
+							"www",
+							request.site.name,
+							request.site.root,
+							normalize(shared.slice(0, -1))
+						);
 
-						if(shared_n.endsWith('/')) {
+						if (shared_n.endsWith("/")) {
 							shared_n = shared_n.slice(0, -1);
 						}
 
@@ -89,9 +105,18 @@ function FileAccess(request: Request, next?: Next): void {
 							doing_index = true;
 						}
 					}
-					
+
 					// single path, check by end
-					else if (norm === (join(request.server.root, "www", request.site.name, request.site.root, normalize(shared)))) {
+					else if (
+						norm ===
+						join(
+							request.server.root,
+							"www",
+							request.site.name,
+							request.site.root,
+							normalize(shared)
+						)
+					) {
 						doing_index = true;
 					}
 				}

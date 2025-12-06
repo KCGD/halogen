@@ -1,9 +1,9 @@
 export const PAGES = {
-    ERROR: page_error
-}
+	ERROR: page_error
+};
 
-function page_error(code:string, summary:string, message:string): string {
-    return `
+function page_error(code: string, summary: string, message: string): string {
+	return `
     <!DOCTYPE html>
     <head>
         <title>${code} -- ${summary}</title>
