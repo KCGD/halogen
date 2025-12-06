@@ -7,7 +7,7 @@ import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 import { readdirSync, statSync } from "fs";
 import { BuildIndexPage } from "../../builders/index/indexBuilder";
-import { terminate } from "../core";
+import { DANGEROUS_EXTENSIONS, terminate } from "../core";
 
 function Indexing(request: Request, next?: Next): void {
 	request.timings.push(["Indexing", new Date()]);
@@ -54,19 +54,19 @@ function Indexing(request: Request, next?: Next): void {
 				for (const shared of request.site.AllowIndexing) {
 					// wildcard path, check by start
 					if(shared.endsWith('*')) {
-						let shared_n = normalize(shared.slice(0, -1));
+						let shared_n = join(request.server.root, "www", request.site.name, request.site.root, normalize(shared.slice(0, -1)));
 
 						if(shared_n.endsWith('/')) {
 							shared_n = shared_n.slice(0, -1);
 						}
 
-						if (norm.endsWith(shared_n)) {
+						if (norm.startsWith(shared_n)) {
 							doing_index = true;
 						}
 					}
 					
 					// single path, check by end
-					else if (norm.endsWith(normalize(shared))) {
+					else if (norm === (join(request.server.root, "www", request.site.name, request.site.root, normalize(shared)))) {
 						doing_index = true;
 					}
 				}
@@ -76,10 +76,28 @@ function Indexing(request: Request, next?: Next): void {
 			 * Proceed based on indexingAllowed boolean
 			 */
 			if (doing_index) {
+				let files = readdirSync(join(root, request.explicitHeaders.pathname));
+				let site = request.site;
+
+				if(!(request.site.allow_dangerous_extensions && request.site.allow_dangerous_extensions === "true")) {
+					// if extension is dangerous
+					files = files.filter((file) => {
+						let ext = parse(file).ext;
+						if(DANGEROUS_EXTENSIONS.includes(ext)) {
+							// if extension not in override list
+							if(!(site.dangerous_extension_override && site.dangerous_extension_override.includes(ext))) {
+								return false;
+							}
+						}
+
+						return true;
+					});
+				}
+				
 				request.res.writeHead(200);
 				BuildIndexPage(
 					request.explicitHeaders.pathname,
-					readdirSync(join(root, request.explicitHeaders.pathname)),
+					files,
 					request
 				);
 

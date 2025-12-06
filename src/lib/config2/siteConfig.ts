@@ -23,10 +23,13 @@ export const SiteConfigSchema = z.object({
 	defaultPagePriority: z.array(z.string()),
 	root: z.string(),
 	default: z.string(),
+	follow_symlinks: z.string().optional(),
+	allow_dangerous_extensions: z.string().optional(),
+	dangerous_extension_override: z.array(z.string()).optional(),
 	forwards: SiteForwardSchema.optional(),
 	forwards_ws: SiteForwardSchema.optional(),
 	AllowIndexing: z.array(z.string()).optional(),
-	ssl_configL: SslConfigSchema.optional()
+	ssl_config: SslConfigSchema.optional()
 });
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
@@ -37,6 +40,9 @@ export type SiteConfig = {
 	defaultPagePriority: string[];
 	root: string;
 	default: string;
+	follow_symlinks?: boolString;
+	allow_dangerous_extensions?: boolString;
+	dangerous_extension_override?: string[];
 	forwards?: SiteForward;
 	forwards_ws?: SiteForward;
 	AllowIndexing: string[];
@@ -67,6 +73,8 @@ export function ValidateSiteConfig(config: any): SiteConfig {
 			case "root":
 			case "default":
 			case "AllowIndexing":
+			case "allow_dangerous_extensions":
+			case "dangerous_extension_override":
 				obj[prop] = propvalue;
 				break;
 

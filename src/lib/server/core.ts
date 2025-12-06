@@ -59,8 +59,41 @@ export const RESPONSE_DATA_STREAM_NAME: string = "res";
 // RES CODES
 export const CODES = {
 	NOIP: "NO_IP",
-	FWDFAIL: "FORWARD_FAILED"
+	FWDFAIL: "FORWARD_FAILED",
+	NO_FOLLOW_SYMLINKS: "NO_FOLLOW_SYMLINKS"
 }
+
+// dangerous extensions
+export const DANGEROUS_EXTENSIONS = [
+	// keys / certs
+	".key",
+	".pem",
+	".crt",
+	".cer",
+	".pfx",
+	".p12",
+	".der",
+
+	// config
+	".conf",
+	".cnf",
+	".ini",
+	".env",
+	".yaml",
+	".yml",
+	".toml",
+	".json",
+
+	// logs / backups
+	".log",
+	".bak",
+	".old",
+	".swp",
+
+	// misc secrets
+	".htpasswd",
+	".htaccess"
+];
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
