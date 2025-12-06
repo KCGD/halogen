@@ -2,7 +2,7 @@
  * Module handles directory indexing
  */
 
-import { isAbsolute, join, normalize, parse, relative } from "path";
+import { isAbsolute, join, normalize, parse, relative, sep } from "path";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 import { readdirSync, statSync } from "fs";
@@ -46,7 +46,7 @@ function Indexing(request: Request, next?: Next): void {
 
 			let doing_index = false;
 			let norm = normalize(path);
-			if (norm.endsWith("/")) {
+			if (norm.endsWith(sep)) {
 				norm = norm.slice(0, -1);
 			}
 
@@ -62,7 +62,7 @@ function Indexing(request: Request, next?: Next): void {
 							normalize(shared.slice(0, -1))
 						);
 
-						if (shared_n.endsWith("/")) {
+						if (shared_n.endsWith(sep)) {
 							shared_n = shared_n.slice(0, -1);
 						}
 
@@ -136,7 +136,7 @@ function Indexing(request: Request, next?: Next): void {
 			} else if (isdir) {
 				// accessing directory without indexing allowed
 				console.log("directory read without index");
-				return terminate(request, 403);
+				return terminate(request, 404);
 			} else {
 				// normal directory
 				next ? next(request) : 0;
