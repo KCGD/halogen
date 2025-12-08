@@ -40,7 +40,11 @@ import {
 	ServerResponse,
 	createServer
 } from "http";
+import { SecureContext, SecureContextOptions, createSecureContext } from "tls";
+import { PAGES } from "../builders/pages/error";
+import { isRelative } from "../util/common";
 import { LogFormat } from "../util/logFormatter";
+import { WORKER_SIGNALS } from "../workers/workers";
 import { HalogenModule } from "./halogenModule";
 import ConvertURL from "./modules/ConvertURL";
 import DefaultPagePriority from "./modules/DefaultPagePriority";
@@ -50,14 +54,9 @@ import HttpFwd from "./modules/HttpFwd";
 import Indexing from "./modules/Indexing";
 import MimeType from "./modules/MimeType";
 import PartialContent from "./modules/PartialContent";
-import SanitizeURL from "./modules/SanitizeURL";
-import Success from "./modules/Success";
-import { WsProxy } from "./wsProxy";
 import RelativePathProtect from "./modules/RelativePathProtections";
-import { WORKER_SIGNALS } from "../workers/workers";
-import { createSecureContext, SecureContext, SecureContextOptions } from "tls";
-import { isRelative } from "../util/common";
-import { PAGES } from "../builders/pages/error";
+import SanitizeURL from "./modules/SanitizeURL";
+import { WsProxy } from "./wsProxy";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
@@ -317,7 +316,8 @@ export function CreateHalogenServer(targetServer: string): void {
 	}
 
 	/**
-	 * Establish pipeline
+	 *
+	 * ----- START PIPELINE -----
 	 */
 
 	//Logged
@@ -365,8 +365,11 @@ export function CreateHalogenServer(targetServer: string): void {
 	//Logged - Reveiw for resbytes
 	Indexing.setNext(PartialContent);
 
-	//Partial content
-	PartialContent.setNext(Success);
+	/**
+	 *
+	 *  ----- END PIPELINE -----
+	 *
+	 */
 
 	/**
 	 * Create the HTTP server
@@ -375,7 +378,12 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	if (Server.ssl === "true") {
 		HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
-			HttpRequestHandler(req, res, Server, Http2Https);
+			try {
+				HttpRequestHandler(req, res, Server, Http2Https);
+			} catch (e) {
+				Log(`E`, false, `Worker threw error: ${e}`);
+				console.error(e);
+			}
 		});
 
 		// TODO: move these values to config system
@@ -396,7 +404,12 @@ export function CreateHalogenServer(targetServer: string): void {
 		});
 	} else {
 		HTTP_SERVER = createServer({ keepAlive: true }, (req, res): void => {
-			HttpRequestHandler(req, res, Server, Http2Https);
+			try {
+				HttpRequestHandler(req, res, Server, Http2Https);
+			} catch (e) {
+				Log(`E`, false, `Worker threw error: ${e}`);
+				console.error(e);
+			}
 		});
 
 		// additional security settings

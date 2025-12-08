@@ -3,8 +3,11 @@ import { HalogenModule, Next } from "../halogenModule";
 
 function success(request: Request, next?: Next): void {
 	request.timings.push(["Sucess", new Date()]);
-	console.log("writehead", request.statusCode);
-
+	try {
+		request.res.end();
+	} catch (e) {
+		// already ended
+	}
 	/**
 	 * REQUEST FINISH
 	 */
