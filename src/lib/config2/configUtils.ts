@@ -6,28 +6,25 @@ import { Contains, FindClosestParent, GetPerms } from "../fsUtil/access";
 import { Log } from "../util/debug";
 import { RequestRoot } from "../util/suCommand";
 
-//export consts
-export const ConfigPath: string = "/etc/halogen/halogen.conf";
-
 //check if config file exists
 export function ConfigFileExists(): boolean {
-	return existsSync(ConfigPath);
+	return existsSync(ProcessArgs.config_path);
 }
 
 //create configuration path and directory
 export function CreateConfig(callback: Function): void {
-	Log(`I`, true, `Dropping default configuration in "${ConfigPath}"`);
-	if (Contains(GetPerms(FindClosestParent(ConfigPath)), ["r", "w"])) {
-		mkdirSync(dirname(ConfigPath), { recursive: true });
+	Log(`I`, true, `Dropping default configuration in "${ProcessArgs.config_path}"`);
+	if (Contains(GetPerms(FindClosestParent(ProcessArgs.config_path)), ["r", "w"])) {
+		mkdirSync(dirname(ProcessArgs.config_path), { recursive: true });
 		rom.readFile("src/assets/defaults/config/halogen.conf", (err: any, file: Buffer): void => {
-			writeFileSync(join(dirname(ConfigPath), "halogen.conf"), file);
+			writeFileSync(join(dirname(ProcessArgs.config_path), "halogen.conf"), file);
 			callback();
 		});
 	} else {
 		Log(
 			`E`,
 			false,
-			`Cannot create config (Insufficient permissions for "${dirname(ConfigPath)}")`
+			`Cannot create config (Insufficient permissions for "${dirname(ProcessArgs.config_path)}")`
 		);
 		process.exit(1);
 	}
