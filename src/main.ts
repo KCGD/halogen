@@ -78,12 +78,6 @@ export var ProcessArgs: processArgs = {
 	config_path: "/etc/halogen/halogen.conf"
 };
 
-//export routes
-export const Routes = {
-	tmp: "/tmp/halogen",
-	ipc: "/tmp/halogen/ipc"
-};
-
 //export global variables
 export let Global = {
 	workercount: 0
@@ -462,20 +456,6 @@ function Main(): void {
 								parseInt(thisServer.port),
 								parseInt(thisServer.workerport)
 							);
-						}
-
-						//create temporary paths
-						try {
-							if (fs.existsSync(Routes.tmp)) {
-								fs.rmSync(Routes.tmp, { recursive: true });
-							}
-							if (fs.existsSync(Routes.ipc)) {
-								fs.rmSync(Routes.ipc, { recursive: true });
-							}
-							fs.mkdirSync(Routes.tmp);
-							fs.mkdirSync(Routes.ipc);
-						} catch (e) {
-							failwith(`Could not create ${Routes.tmp}. ${e}`);
 						}
 
 						//start up workers (pass target server through env in cluster fork method). use worker lib.
