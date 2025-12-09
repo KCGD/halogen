@@ -53,7 +53,7 @@ export type SiteConfig = {
 		key?: string;
 		ca?: string;
 	};
-	headers?: {[key:string]: string};
+	headers?: { [key: string]: string };
 };
 
 /* Site (and websocket) Forwards */

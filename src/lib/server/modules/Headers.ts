@@ -6,23 +6,23 @@ import { Request } from "../Request";
  * Module responsible for applying per-site additional headers
  * Specified in site.conf headers property
  */
-function Headers(request:Request, next?:Next): any {
-    if(!request.site) {
-        return terminate(request, 403);
-    }
+function Headers(request: Request, next?: Next): any {
+	if (!request.site) {
+		return terminate(request, 403);
+	}
 
-    // skip if no headers specified
-    if(!request.site.headers) {
-        return next ? next(request) : 0;
-    }
+	// skip if no headers specified
+	if (!request.site.headers) {
+		return next ? next(request) : 0;
+	}
 
-    // apply each header
-    for(const header of Object.keys(request.site.headers)) {
-        request.res.setHeader(header, request.site.headers[header]);
-    }
+	// apply each header
+	for (const header of Object.keys(request.site.headers)) {
+		request.res.setHeader(header, request.site.headers[header]);
+	}
 
-    // forward request
-    next ? next(request) : 0;
+	// forward request
+	next ? next(request) : 0;
 }
 
 export default new HalogenModule(Headers, { isSource: false, isSync: false, name: "Headers" });
