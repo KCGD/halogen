@@ -92,7 +92,7 @@ export let WorkerKeepaliveOverride: boolean = true;
 //parse process arguments
 for (let i = 0; i < process.argv.length; i++) {
 	const arg = process.argv[i];
-	const next = process.argv[i+1];
+	const next = process.argv[i + 1];
 
 	switch (arg) {
 		case "--help":
@@ -130,13 +130,15 @@ for (let i = 0; i < process.argv.length; i++) {
 			}
 			break;
 
-		case "--config": {
-			if(!next) {
-				failwith(`--config argument requires a value.`);
-			}
+		case "--config":
+			{
+				if (!next) {
+					failwith(`--config argument requires a value.`);
+				}
 
-			ProcessArgs.config_path = next;
-		} break;
+				ProcessArgs.config_path = next;
+			}
+			break;
 
 		// specify editor with -ed (overrides editor in config)
 		case "-ed":
@@ -151,7 +153,9 @@ for (let i = 0; i < process.argv.length; i++) {
 
 		case "testparse":
 			{
-				console.log(JSON.stringify(ValidateConfig(parseSync(ProcessArgs.config_path)), null, 2));
+				console.log(
+					JSON.stringify(ValidateConfig(parseSync(ProcessArgs.config_path)), null, 2)
+				);
 				process.exit(0);
 			}
 			break;
