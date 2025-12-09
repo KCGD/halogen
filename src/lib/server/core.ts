@@ -56,6 +56,7 @@ import MimeType from "./modules/MimeType";
 import PartialContent from "./modules/PartialContent";
 import RelativePathProtect from "./modules/RelativePathProtections";
 import SanitizeURL from "./modules/SanitizeURL";
+import Headers from "./modules/Headers";
 import { WsProxy } from "./wsProxy";
 
 //CONSTANTS
@@ -359,7 +360,10 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	//TESTING - Mimes
 	//Logging not needed
-	MimeType.setNext(Indexing);
+	MimeType.setNext(Headers);
+
+	// HEADERS
+	Headers.setNext(Indexing);
 
 	//Indexing
 	//Logged - Reveiw for resbytes

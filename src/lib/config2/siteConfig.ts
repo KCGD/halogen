@@ -8,6 +8,7 @@ import { boolString } from "./halogenConfig";
 export const BoolStringSchema = z.union([z.literal("true"), z.literal("false")]);
 export const SiteForwardSchema = z.record(z.string(), z.string());
 export const SslConfigSchema = z.record(z.string(), z.string());
+export const HeadersConfigSchema = z.record(z.string(), z.string());
 
 /**
  *
@@ -29,7 +30,8 @@ export const SiteConfigSchema = z.object({
 	forwards: SiteForwardSchema.optional(),
 	forwards_ws: SiteForwardSchema.optional(),
 	AllowIndexing: z.array(z.string()).optional(),
-	ssl_config: SslConfigSchema.optional()
+	ssl_config: SslConfigSchema.optional(),
+	headers: HeadersConfigSchema.optional()
 });
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
@@ -51,6 +53,7 @@ export type SiteConfig = {
 		key?: string;
 		ca?: string;
 	};
+	headers?: {[key:string]: string};
 };
 
 /* Site (and websocket) Forwards */
@@ -83,6 +86,7 @@ export function ValidateSiteConfig(config: any): SiteConfig {
 			case "forwards":
 			case "forwards_ws":
 			case "ssl_config":
+			case "headers":
 				{
 					let forwards = Object.keys(propvalue);
 					obj[prop] = {};
