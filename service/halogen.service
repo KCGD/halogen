@@ -1,0 +1,11 @@
+[Unit]
+Description=Halogen WebServer
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=halogen
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
