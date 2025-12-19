@@ -5,7 +5,7 @@ import cluster from "cluster";
 import { execSync } from "child_process";
 import { cpus } from "os";
 import { Async } from "./lib/async/async";
-import { ConfigFileExists, ConfigPath, CreateConfig } from "./lib/config2/configUtils";
+import { ConfigFileExists, CreateConfig } from "./lib/config2/configUtils";
 import { HalogenConfig, Server, ValidateConfig } from "./lib/config2/halogenConfig";
 import { parseSync } from "./lib/config2/parseSync";
 import { ValidateSiteConfig } from "./lib/config2/siteConfig";
@@ -59,6 +59,7 @@ export type processArgs = {
 	query: string[];
 	find: string[];
 	specify_editor: string | undefined;
+	config_path: string;
 };
 //define object for process arguments
 export var ProcessArgs: processArgs = {
@@ -73,13 +74,8 @@ export var ProcessArgs: processArgs = {
 	queryType: Query.Server,
 	query: [],
 	find: [],
-	specify_editor: undefined
-};
-
-//export routes
-export const Routes = {
-	tmp: "/tmp/halogen",
-	ipc: "/tmp/halogen/ipc"
+	specify_editor: undefined,
+	config_path: "/etc/halogen/halogen.conf"
 };
 
 //export global variables
@@ -95,7 +91,10 @@ export let WorkerKeepaliveOverride: boolean = true;
 
 //parse process arguments
 for (let i = 0; i < process.argv.length; i++) {
-	switch (process.argv[i]) {
+	const arg = process.argv[i];
+	const next = process.argv[i + 1];
+
+	switch (arg) {
 		case "--help":
 		case "-h":
 			{
@@ -131,6 +130,16 @@ for (let i = 0; i < process.argv.length; i++) {
 			}
 			break;
 
+		case "--config":
+			{
+				if (!next) {
+					failwith(`--config argument requires a value.`);
+				}
+
+				ProcessArgs.config_path = next;
+			}
+			break;
+
 		// specify editor with -ed (overrides editor in config)
 		case "-ed":
 			{
@@ -144,7 +153,9 @@ for (let i = 0; i < process.argv.length; i++) {
 
 		case "testparse":
 			{
-				console.log(JSON.stringify(ValidateConfig(parseSync(ConfigPath)), null, 2));
+				console.log(
+					JSON.stringify(ValidateConfig(parseSync(ProcessArgs.config_path)), null, 2)
+				);
 				process.exit(0);
 			}
 			break;
@@ -315,7 +326,7 @@ function Main(): void {
 		//by now all required setup has been completed and server should focus on starting and running
 		//CHECK DEVNOTES FOR SPESIFICATION
 		try {
-			Config = ValidateConfig(parseSync(ConfigPath));
+			Config = ValidateConfig(parseSync(ProcessArgs.config_path));
 		} catch (e) {
 			Log(`E`, false, e);
 			ipc.write(WORKER_SIGNALS.FAIL);
@@ -352,13 +363,13 @@ function Main(): void {
 		//resume after config created (due to async)
 		function _afterConfigCreated() {
 			//load halogen config
-			Log(`I`, false, `Load configuration from "${ConfigPath}"`);
+			Log(`I`, false, `Load configuration from "${ProcessArgs.config_path}"`);
 
 			// load config
 			try {
-				Config = ValidateConfig(parseSync(ConfigPath));
+				Config = ValidateConfig(parseSync(ProcessArgs.config_path));
 			} catch (e) {
-				failwith(`Config validation error:\n${ConfigPath}:\n\n${e}\n`);
+				failwith(`Config validation error:\n${ProcessArgs.config_path}:\n\n${e}\n`);
 			}
 
 			//perform webroot setup for each server in config
@@ -449,20 +460,6 @@ function Main(): void {
 								parseInt(thisServer.port),
 								parseInt(thisServer.workerport)
 							);
-						}
-
-						//create temporary paths
-						try {
-							if (fs.existsSync(Routes.tmp)) {
-								fs.rmSync(Routes.tmp, { recursive: true });
-							}
-							if (fs.existsSync(Routes.ipc)) {
-								fs.rmSync(Routes.ipc, { recursive: true });
-							}
-							fs.mkdirSync(Routes.tmp);
-							fs.mkdirSync(Routes.ipc);
-						} catch (e) {
-							failwith(`Could not create ${Routes.tmp}. ${e}`);
 						}
 
 						//start up workers (pass target server through env in cluster fork method). use worker lib.

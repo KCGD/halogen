@@ -8,6 +8,7 @@ import { boolString } from "./halogenConfig";
 export const BoolStringSchema = z.union([z.literal("true"), z.literal("false")]);
 export const SiteForwardSchema = z.record(z.string(), z.string());
 export const SslConfigSchema = z.record(z.string(), z.string());
+export const HeadersConfigSchema = z.record(z.string(), z.string());
 
 /**
  *
@@ -23,10 +24,14 @@ export const SiteConfigSchema = z.object({
 	defaultPagePriority: z.array(z.string()),
 	root: z.string(),
 	default: z.string(),
+	follow_symlinks: z.string().optional(),
+	allow_dangerous_extensions: z.string().optional(),
+	dangerous_extension_override: z.array(z.string()).optional(),
 	forwards: SiteForwardSchema.optional(),
 	forwards_ws: SiteForwardSchema.optional(),
 	AllowIndexing: z.array(z.string()).optional(),
-	ssl_configL: SslConfigSchema.optional()
+	ssl_config: SslConfigSchema.optional(),
+	headers: HeadersConfigSchema.optional()
 });
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
@@ -37,6 +42,9 @@ export type SiteConfig = {
 	defaultPagePriority: string[];
 	root: string;
 	default: string;
+	follow_symlinks?: boolString;
+	allow_dangerous_extensions?: boolString;
+	dangerous_extension_override?: string[];
 	forwards?: SiteForward;
 	forwards_ws?: SiteForward;
 	AllowIndexing: string[];
@@ -45,6 +53,7 @@ export type SiteConfig = {
 		key?: string;
 		ca?: string;
 	};
+	headers?: { [key: string]: string };
 };
 
 /* Site (and websocket) Forwards */
@@ -67,6 +76,9 @@ export function ValidateSiteConfig(config: any): SiteConfig {
 			case "root":
 			case "default":
 			case "AllowIndexing":
+			case "follow_symlinks":
+			case "allow_dangerous_extensions":
+			case "dangerous_extension_override":
 				obj[prop] = propvalue;
 				break;
 
@@ -74,6 +86,7 @@ export function ValidateSiteConfig(config: any): SiteConfig {
 			case "forwards":
 			case "forwards_ws":
 			case "ssl_config":
+			case "headers":
 				{
 					let forwards = Object.keys(propvalue);
 					obj[prop] = {};

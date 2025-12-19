@@ -1,6 +1,7 @@
 import { createReadStream, statSync } from "fs";
 import { join } from "path";
 import { Request } from "../Request";
+import { terminate } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 
 /**
@@ -11,17 +12,12 @@ import { HalogenModule, Next } from "../halogenModule";
 
 //FOLLOW: https://medium.com/the-curious-noob/streaming-206-partial-content-and-vainilla-nodejs-part-iii-final-6272ba409686
 
-// Define constants
-const CHUNK_SIZE: number = 1024 * 1000;
-
 function PartialContent(request: Request, next?: Next): void {
 	request.timings.push(["Partial content", new Date()]);
 	let range = request.req.headers["range"];
 
 	if (typeof request.site === "undefined") {
-		request.res.writeHead(400);
-		request.res.end(`Bad request: no site provided`);
-		return;
+		return terminate(request, 400);
 	}
 
 	//ignore is safe. Site has been confirmed to exist by this point
@@ -30,7 +26,7 @@ function PartialContent(request: Request, next?: Next): void {
 		"www",
 		request.site.name,
 		request.site.root,
-		decodeURI(request.explicitHeaders.pathname)
+		request.explicitHeaders.pathname
 	);
 
 	//get file stats
@@ -96,13 +92,6 @@ function PartialContent(request: Request, next?: Next): void {
 		request.res.appendHeader("Connection", "keep-alive");
 		request.statusCode = 206;
 
-		//serve content to stream
-		//FIX: createStream uses internal stream which isnt compatible with readStreams, use writeableStream instead
-		//console.log(`partial: ${start}-${end}`);
-
-		//temporary end - THIS WORKS????
-		//problem is in the transformer???
-		//what??????
 		request.res.writeHead(206);
 		createReadStream(path, { start: start, end: end }).pipe(request.res);
 
@@ -116,10 +105,7 @@ function PartialContent(request: Request, next?: Next): void {
 		});
 	}
 
-	/**
-	 * Forward request
-	 */
-	//next? next(request) : null;
+	next ? next(request) : 0;
 }
 
 export default new HalogenModule(PartialContent, {

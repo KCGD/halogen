@@ -1,8 +1,9 @@
 import { existsSync } from "fs";
 import { join } from "path";
-import { ConfigPath, EditFile } from "../config2/configUtils";
+import { EditFile } from "../config2/configUtils";
 import { HalogenConfig } from "../config2/halogenConfig";
 import { Log } from "./debug";
+import { ProcessArgs } from "../../main";
 
 export function EditConfig(config: HalogenConfig, server?: string, site?: string): void {
 	/**
@@ -10,7 +11,7 @@ export function EditConfig(config: HalogenConfig, server?: string, site?: string
 	 * if not, edit server config
 	 */
 	if (!server || !site) {
-		EditFile(ConfigPath);
+		EditFile(ProcessArgs.config_path);
 	} else {
 		/**
 		 * Make sure server exists

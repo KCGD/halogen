@@ -33,8 +33,18 @@ import Http2Https from "./modules/HttpRedirect";
 import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
 
-import { Server as HttpServer, IncomingMessage, ServerResponse, createServer } from "http";
+import {
+	Server as HttpServer,
+	IncomingMessage,
+	OutgoingHttpHeaders,
+	ServerResponse,
+	createServer
+} from "http";
+import { SecureContext, SecureContextOptions, createSecureContext } from "tls";
+import { PAGES } from "../builders/pages/error";
+import { isRelative } from "../util/common";
 import { LogFormat } from "../util/logFormatter";
+import { WORKER_SIGNALS } from "../workers/workers";
 import { HalogenModule } from "./halogenModule";
 import ConvertURL from "./modules/ConvertURL";
 import DefaultPagePriority from "./modules/DefaultPagePriority";
@@ -44,16 +54,52 @@ import HttpFwd from "./modules/HttpFwd";
 import Indexing from "./modules/Indexing";
 import MimeType from "./modules/MimeType";
 import PartialContent from "./modules/PartialContent";
-import SanitizeURL from "./modules/SanitizeURL";
-import Success from "./modules/Success";
-import { WsProxy } from "./wsProxy";
 import RelativePathProtect from "./modules/RelativePathProtections";
-import { WORKER_SIGNALS } from "../workers/workers";
-import { createSecureContext, SecureContext, SecureContextOptions } from "tls";
-import { isRelative } from "../util/common";
+import SanitizeURL from "./modules/SanitizeURL";
+import Headers from "./modules/Headers";
+import { WsProxy } from "./wsProxy";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
+
+// RES CODES
+export const CODES = {
+	NOIP: "NO_IP",
+	FWDFAIL: "FORWARD_FAILED",
+	NO_FOLLOW_SYMLINKS: "NO_FOLLOW_SYMLINKS"
+};
+
+// dangerous extensions
+export const DANGEROUS_EXTENSIONS = [
+	// keys / certs
+	".key",
+	".pem",
+	".crt",
+	".cer",
+	".pfx",
+	".p12",
+	".der",
+
+	// config
+	".conf",
+	".cnf",
+	".ini",
+	".env",
+	".yaml",
+	".yml",
+	".toml",
+	".json",
+
+	// logs / backups
+	".log",
+	".bak",
+	".old",
+	".swp",
+
+	// misc secrets
+	".htpasswd",
+	".htaccess"
+];
 
 //hostname --> server mapping
 //sites is an index of all site configs in the current webroot (SERVER.root/www)
@@ -68,7 +114,7 @@ export let secureContextMap: { [key: string]: SecureContext } = {};
 /**
  * Define IPC
  */
-let ipc:IPC;
+let ipc: IPC;
 
 /**
  * Initializes the halogen server
@@ -172,7 +218,7 @@ export function CreateHalogenServer(targetServer: string): void {
 
 			//iterate hostnames if site enabled
 			if (thisConfig.enabled === "true") {
-				let hostnames = [...new Set(thisConfig.hostnames.map(h => normalizeHost(h)))];
+				let hostnames = [...new Set(thisConfig.hostnames.map((h) => normalizeHost(h)))];
 
 				for (let ii = 0; ii < hostnames.length; ii++) {
 					if (!hostnameMap[hostnames[ii]]) {
@@ -271,7 +317,8 @@ export function CreateHalogenServer(targetServer: string): void {
 	}
 
 	/**
-	 * Establish pipeline
+	 *
+	 * ----- START PIPELINE -----
 	 */
 
 	//Logged
@@ -301,7 +348,11 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	//sanitize url components (XSS Prevention)
 	//Logging not needed
-	SanitizeURL.setNext(FileAccess);
+	SanitizeURL.setNext(DefaultPagePriority);
+
+	//Default page
+	//No logging needed
+	DefaultPagePriority.setNext(FileAccess);
 
 	//LOCAL FILES
 	//Logged
@@ -309,18 +360,20 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	//TESTING - Mimes
 	//Logging not needed
-	MimeType.setNext(Indexing);
+	MimeType.setNext(Headers);
+
+	// HEADERS
+	Headers.setNext(Indexing);
 
 	//Indexing
 	//Logged - Reveiw for resbytes
-	Indexing.setNext(DefaultPagePriority);
+	Indexing.setNext(PartialContent);
 
-	//Default page
-	//No logging needed
-	DefaultPagePriority.setNext(PartialContent);
-
-	//Partial content
-	PartialContent.setNext(Success);
+	/**
+	 *
+	 *  ----- END PIPELINE -----
+	 *
+	 */
 
 	/**
 	 * Create the HTTP server
@@ -329,7 +382,12 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	if (Server.ssl === "true") {
 		HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
-			HttpRequestHandler(req, res, Server, Http2Https);
+			try {
+				HttpRequestHandler(req, res, Server, Http2Https);
+			} catch (e) {
+				Log(`E`, false, `Worker threw error: ${e}`);
+				console.error(e);
+			}
 		});
 
 		// TODO: move these values to config system
@@ -350,7 +408,12 @@ export function CreateHalogenServer(targetServer: string): void {
 		});
 	} else {
 		HTTP_SERVER = createServer({ keepAlive: true }, (req, res): void => {
-			HttpRequestHandler(req, res, Server, Http2Https);
+			try {
+				HttpRequestHandler(req, res, Server, Http2Https);
+			} catch (e) {
+				Log(`E`, false, `Worker threw error: ${e}`);
+				console.error(e);
+			}
 		});
 
 		// additional security settings
@@ -392,7 +455,6 @@ export function CreateHalogenServer(targetServer: string): void {
 	 */
 	process.on("SIGINT", () => {});
 	process.on("SIGTERM", () => {
-		console.log("SIGTERM EXIT");
 		process.exit(1);
 	});
 
@@ -434,10 +496,18 @@ function HttpRequestHandler(
 		try {
 			explicitHeaders.url = decodeURIComponent(url);
 		} catch (e) {
-			return terminate(res, 400, `Error 400 / Malformed URL.`);
+			res.writeHead(400);
+			res.end(
+				PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly.")
+			);
+			return;
 		}
 	} else {
-		return terminate(res, 400, `Error 400 / no URL provided.`);
+		res.writeHead(400);
+		res.end(
+			PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly.")
+		);
+		return;
 	}
 
 	/** define pathname */
@@ -453,7 +523,11 @@ function HttpRequestHandler(
 			explicitHeaders.pathname = explicitHeaders.url.split("?")[0];
 		}
 	} catch (e) {
-		return terminate(res, 400, `Error 400 / Bad Request.`);
+		res.writeHead(400);
+		res.end(
+			PAGES.ERROR("400", "Malformed URL", "The url requested was formatted incorrectly.")
+		);
+		return;
 	}
 
 	/**
@@ -510,11 +584,6 @@ function HttpRequestHandler(
 		);
 	});
 
-	/*******************
-            ISSUE
-    *******************/
-	//Request pipeline might be being re-defined every request. LOTS of overhead.
-
 	//set site config if applicable
 	if (request.explicitHeaders.host) {
 		request.setSite(hostnameMap[request.explicitHeaders.host]);
@@ -531,30 +600,92 @@ function HttpRequestHandler(
 
 /**
  * Terminate request with code and message
- * @param res 
- * @param code 
- * @param message 
- * @returns 
+ * @param res
+ * @param code
+ * @param message
+ * @returns
  */
-export function terminate(res:Http2ServerResponse<Http2ServerRequest> | ServerResponse<IncomingMessage>, code:number, message?:string): void {
-	res.writeHead(code);
-	res.end(message ?? String(code));
-	return;
+interface TerminateOptionalPrarams {
+	content?: any;
+	forward?: any;
+	rescode?: string;
+	bytes?: number;
+}
+export function terminate(
+	request: Request,
+	code: number,
+	headers?: OutgoingHttpHeaders,
+	opts?: TerminateOptionalPrarams
+): void {
+	request.res.writeHead(code, headers);
+
+	if (opts?.content) {
+		request.res.end(opts.content);
+	} else {
+		switch (code) {
+			case 400:
+				{
+					request.res.end(
+						PAGES.ERROR("400", "Bad Request", "Request was malformed or unacceptable.")
+					);
+				}
+				break;
+
+			case 401:
+				{
+					request.res.end(PAGES.ERROR("401", "Unauthorized", "Request not authorized."));
+				}
+				break;
+
+			case 403:
+				{
+					request.res.end(
+						PAGES.ERROR(
+							"403",
+							"Not Allowed",
+							"Server was not allowed to access the requested resource."
+						)
+					);
+				}
+				break;
+
+			case 404:
+				{
+					request.res.end(
+						PAGES.ERROR("404", "Not Found", "The requested resource was not found.")
+					);
+				}
+				break;
+
+			case 429:
+				{
+					request.res.end(
+						PAGES.ERROR(
+							"429",
+							"Too many requests",
+							"Too many requests have been made to this resource."
+						)
+					);
+				}
+				break;
+
+			default: {
+				request.res.end(opts?.content);
+			}
+		}
+	}
+
+	request.logger({
+		host: request.explicitHeaders.host,
+		ip: request.explicitHeaders.ip,
+		request: request.explicitHeaders.url,
+		resbytes: opts?.bytes?.toString(),
+		forward: opts?.forward,
+		rescode: String(code),
+		useragent: request.explicitHeaders.useragent
+	});
 }
 
 function normalizeHost(h: string): string {
-    return h.toLowerCase().split(":")[0].replace(/\.$/, "");
-}
-
-//temporary handlers for error pages
-export function TEMP_Serve404(request: Request): void {
-	request.res.writeHead(404);
-	request.res.end(`Error 404: No file exists at "${request.explicitHeaders.url}"`);
-}
-
-export function TEMP_Serve401(request: Request): void {
-	request.res.writeHead(401);
-	request.res.end(
-		`Error 401: Not allowed to access resource at "${request.explicitHeaders.url}"`
-	);
+	return h.toLowerCase().split(":")[0].replace(/\.$/, "");
 }

@@ -119,7 +119,6 @@ export type CompressionParameters = {
 export type LogParameters = {
 	format: string | "any";
 	path: string;
-	fileFormat: string;
 	compression: CompressionParameters | undefined;
 };
 export type Logging = {

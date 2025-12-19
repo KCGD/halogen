@@ -38,7 +38,7 @@ module.exports = (build) => {
 		],
 		"linux-dev": [
 			{ command: "mkdir -v src/.tsOut", name: "mkdir", failureAllowed: true },
-			{ command: "yarn run tsc --pretty", name: "tsc --pretty" },
+			{ command: "yarn run tsgo --pretty", name: "tsgo --pretty" },
 			{
 				command: "yarn run backpack-cli --use-sea --passthrough",
 				name: "backpack-cli --use-sea --passthrough"

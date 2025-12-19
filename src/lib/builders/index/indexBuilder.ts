@@ -13,6 +13,7 @@ import { rom } from "../../../main";
 import { Request } from "../../server/Request";
 import { Log } from "../../util/debug";
 import { humanFileSize, tableContent, tableHeader } from "./indexTableTempalte";
+import { terminate } from "../../server/core";
 
 /**
  * Consts denote what variable names to look for in template (replaced with passed in data)
@@ -23,9 +24,7 @@ const TEMPLATE_PATH = "src/assets/templates/index/index.html";
 
 export function BuildIndexPage(directory: string, files: string[], request: Request): void {
 	if (!request.site || typeof request.site === "undefined") {
-		request.res.writeHead(400);
-		request.res.end(`Bad request - no site provided.`);
-		return;
+		return terminate(request, 400);
 	}
 
 	let site = request.site;
@@ -72,7 +71,7 @@ export function BuildIndexPage(directory: string, files: string[], request: Requ
 					"www",
 					site.name,
 					site.root,
-					decodeURI(request.explicitHeaders.pathname),
+					request.explicitHeaders.pathname,
 					files[i]
 				);
 

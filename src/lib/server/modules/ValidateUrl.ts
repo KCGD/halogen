@@ -5,6 +5,7 @@
 import validator from "validator";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
+import { terminate } from "../core";
 
 //consts
 const MAX_URL_SIZE: number = 2048;
@@ -12,16 +13,7 @@ const MAX_URL_SIZE: number = 2048;
 function ValidateUrl(request: Request, next?: Next): void {
 	request.timings.push(["ValidateUrl", new Date()]);
 	if (!(request.explicitHeaders.url || request.explicitHeaders.host)) {
-		request.res.writeHead(400);
-		request.res.end("400 - Bad request (Malformed URL 1)");
-
-		request.logger({
-			ip: request.explicitHeaders.ip,
-			request: request.explicitHeaders.url,
-			resbytes: "0",
-			rescode: "400",
-			useragent: request.explicitHeaders.useragent
-		});
+		return terminate(request, 400);
 	} else {
 		let url = `${request.explicitHeaders.scheme}://${request.explicitHeaders.host}${encodeURI(request.explicitHeaders.url)}`;
 		let valid: boolean = validator.isURL(url, {
@@ -32,20 +24,13 @@ function ValidateUrl(request: Request, next?: Next): void {
 			allow_query_components: true,
 			require_tld: false
 		});
-		if (!valid) {
-			request.res.writeHead(400);
-			request.res.end(`400 - Bad request (Malformed URL 2) ${url}`);
 
-			request.logger({
-				ip: request.explicitHeaders.ip,
-				request: request.explicitHeaders.url,
-				resbytes: "0",
-				rescode: "400",
-				useragent: request.explicitHeaders.useragent
-			});
-		} else {
-			next ? next(request) : undefined;
+		// if invalid, terminate
+		if (!valid || url.length > MAX_URL_SIZE) {
+			return terminate(request, 400, undefined, { rescode: "Invalid URL" });
 		}
+
+		next ? next(request) : 0;
 	}
 }
 

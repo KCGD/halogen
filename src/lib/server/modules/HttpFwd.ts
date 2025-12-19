@@ -9,6 +9,7 @@ import Http2Proxy from "http2-proxy";
 import { join, normalize, relative, sep } from "path";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
+import { CODES, terminate } from "../core";
 
 const PROXY_TIMEOUT_MS = 60 * 1000;
 
@@ -57,20 +58,10 @@ function HttpFwd(request: Request, next?: Next): void {
 							},
 							(err) => {
 								if (err) {
-									request.res.writeHead(500);
-									request.res.end(
-										`Error 500 - Internal forward failed: ${String(err)}`
-									);
-									request.logger({
+									return terminate(request, 500, undefined, {
 										forward: fwdUrl.toString(),
-										host: request.explicitHeaders.host,
-										ip: request.explicitHeaders.ip,
-										request: request.explicitHeaders.url,
-										resbytes: "0",
-										rescode: "FORWARD_FAILED",
-										useragent: request.explicitHeaders.useragent
+										rescode: CODES.FWDFAIL
 									});
-									return;
 								}
 							}
 						);
@@ -90,20 +81,9 @@ function HttpFwd(request: Request, next?: Next): void {
 								protocolRewrite: fwd_protocol
 							} as ServerOptions,
 							(err) => {
-								request.res.writeHead(500);
-								request.res.end(
-									`Error 500 - Internal forward failed: ${String(err)}`
-								);
-								request.logger({
-									forward: fwdUrl.toString(),
-									host: request.explicitHeaders.host,
-									ip: request.explicitHeaders.ip,
-									request: request.explicitHeaders.url,
-									resbytes: "0",
-									rescode: "FORWARD_FAILED",
-									useragent: request.explicitHeaders.useragent
+								return terminate(request, 500, undefined, {
+									rescode: CODES.FWDFAIL
 								});
-								return;
 							}
 						);
 					}
@@ -128,17 +108,7 @@ function HttpFwd(request: Request, next?: Next): void {
 		}
 	} else {
 		// no hostname or hostname not mapped to a site
-		request.res.writeHead(400);
-		request.res.end("400 Bad request - no hostname or hostname not registered");
-
-		request.logger({
-			host: request.explicitHeaders.host,
-			ip: request.explicitHeaders.ip,
-			request: request.explicitHeaders.url,
-			resbytes: "0",
-			rescode: "400",
-			useragent: request.explicitHeaders.useragent
-		});
+		return terminate(request, 400);
 	}
 }
 

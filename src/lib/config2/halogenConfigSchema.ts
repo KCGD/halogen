@@ -111,7 +111,6 @@ export const CompressionParametersSchema = z.object({
 export const LogParametersSchema = z.object({
 	format: z.union([z.string(), z.literal("any")]),
 	path: z.string(),
-	fileFormat: z.array(z.string()),
 	compression: CompressionParametersSchema.optional()
 });
 
