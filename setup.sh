@@ -2,11 +2,16 @@
 
 echo "Starting setup"
 
+# get platform
+PLATFORM=$(uname -s | awk '{print tolower($0)}')
+
 #get architecture
 architecture=$(uname -m)
 if [ "$architecture" = "x86_64" ]; then
     ARCH="x64"
 elif [ "$architecture" = "aarch64" ]; then
+    ARCH="arm64"
+elif [ "$architecture" = "arm64" ]; then
     ARCH="arm64"
 else
     echo "Unsupported architecture: $architecture"
@@ -14,10 +19,10 @@ else
 fi
 
 #node definitions
-NODEVER="22.21.1"
-NODE="v$NODEVER-linux-$ARCH"
+NODEVER="22.18.0"
+NODE="v$NODEVER-$PLATFORM-$ARCH"
 NODEURL="https://nodejs.org/dist/v$NODEVER/node-$NODE.tar.xz"
-YARN="1.22.21"
+YARN="1.22.22"
 YARNURL="https://yarnpkg.com/downloads/$YARN/yarn-v$YARN.tar.gz"
 
 #paths
@@ -58,16 +63,20 @@ tar -xzf "$CACHE/$(basename "$YARNURL")" -C "$BIN"
 #linking
 echo "Linking node"
 ln -s "$BIN/node-$NODE/bin/node" "$BIN/bin/node"
-echo "Linking yarn"
-ln -s "$BIN/yarn-v$YARN/bin/yarn" "$BIN/bin/yarn"
+
+# use link script if on darwin, otherwise use symbolic link
+if [ "$PLATFORM" = "darwin" ]; then
+    echo "Using link script instead of symbolic link for yarn (Darwin compat)"
+    echo "#\!/bin/bash\nnode .bin/yarn-v$YARN/bin/yarn.js \"\$@\"" > ".bin/bin/yarn"
+    chmod +x ".bin/bin/yarn"
+else 
+    echo "Linking yarn"
+    ln -s "$BIN/yarn-v$YARN/bin/yarn" "$BIN/bin/yarn"
+fi
 
 #applying changes to path
 echo "Apply changes to PATH"
 . ./.paths
-
-#strip node debug symbols
-echo "Strip unneeded symbols from node"
-strip "$BIN/bin/node"
 
 #yarn test
 echo "Install dependencies"
@@ -77,37 +86,31 @@ yarn install
 echo "Install native modules"
 cd .native && yarn install && cd ..
 
-#gyp rebuild
-#echo "Running node-pty rebuild"
-#yarn run gyp-rebuild > /dev/null 2>&1
+for arg in "$@"; do
+    if [ "$arg" = "--build" ]; then
+        echo "Running initial build"
+        yarn run build
+    fi
 
-#build program (if given flag)
-if [[ $* == *--build* ]]; then
-    echo "Running initial build"
-    yarn run build
-fi
+    if [ "$arg" = "--pkg-arch" ]; then 
+        echo "Packaging for arch"
+        yarn pkg-arch
+    fi
 
-#clean program (if given flag)
-if [[ $* == *--clean* ]]; then
-    echo "Cleaning build"
-    yarn run clean
-fi
+    if [ "$arg" = "--pkg-debian" ]; then 
+        echo "Packaging for debian"
+        yarn pkg-debian
+    fi
 
+    if [ "$arg" = "--pkg-all" ]; then 
+        echo "Packaging for all platforms"
+        yarn pkg-all
+    fi
 
-#packaging flags
-if [[ $* == *--pkg-arch* ]]; then
-    echo "Packaging for arch"
-    yarn pkg-arch
-fi
-
-if [[ $* == *--pkg-deb* ]]; then
-    echo "Packaging for debian"
-    yarn pkg-debian
-fi
-
-if [[ $* == *--pkg-all* ]]; then
-    echo "Packaging for all platforms"
-    yarn pkg-all
-fi
+    if [ "$arg" = "--clean" ]; then 
+        echo "Cleaning build"
+        yarn run clean
+    fi
+done
 
 echo "Done"
