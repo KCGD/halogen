@@ -1,7 +1,7 @@
 node_modules/
 Build/
 Dist/
-src/.tsOut
+.tsOut
 .vars
 .bin
 package-lock.json
