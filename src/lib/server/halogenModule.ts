@@ -44,9 +44,9 @@ export class HalogenModule {
 
 	public run(req: Request): void {
 		try {
+			this.runner(req, this.next);
 		} catch (e) {
 			Log(`I`, false, `Error occured in module: ${this.name}: ${e}`);
 		}
-		this.runner(req, this.next);
 	}
 }
