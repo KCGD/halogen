@@ -58,6 +58,7 @@ import RelativePathProtect from "./modules/RelativePathProtections";
 import SanitizeURL from "./modules/SanitizeURL";
 import Headers from "./modules/Headers";
 import { WsProxy } from "./wsProxy";
+import Fallbacks from "./modules/Fallbacks";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
@@ -348,7 +349,10 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	//sanitize url components (XSS Prevention)
 	//Logging not needed
-	SanitizeURL.setNext(DefaultPagePriority);
+	SanitizeURL.setNext(Fallbacks);
+
+	// URL / SPA fallbacks
+	Fallbacks.setNext(DefaultPagePriority);
 
 	//Default page
 	//No logging needed
