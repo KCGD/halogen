@@ -60,7 +60,7 @@ function RateLimit(request: Request, next?: Next): void {
 export default new HalogenModule(RateLimit, {
 	isSource: false,
 	isSync: true,
-	name: "Rate Limit",
+	name: "RateLimit",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

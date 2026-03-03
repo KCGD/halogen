@@ -36,7 +36,7 @@ function ValidateUrl(request: Request, next?: Next): void {
 export default new HalogenModule(ValidateUrl, {
 	isSource: false,
 	isSync: false,
-	name: "Validate URL",
+	name: "ValidateUrl",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

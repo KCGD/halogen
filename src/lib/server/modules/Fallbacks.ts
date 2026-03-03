@@ -66,7 +66,7 @@ function Fallbacks(request: Request, next?: Next): void {
 export default new HalogenModule(Fallbacks, {
 	isSource: false,
 	isSync: false,
-	name: "HSTS",
+	name: "Fallbacks",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

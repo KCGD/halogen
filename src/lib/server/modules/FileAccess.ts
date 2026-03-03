@@ -141,7 +141,7 @@ function FileAccess(request: Request, next?: Next): void {
 export default new HalogenModule(FileAccess, {
 	isSource: false,
 	isSync: false,
-	name: "File Access",
+	name: "FileAccess",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

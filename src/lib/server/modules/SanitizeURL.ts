@@ -23,7 +23,7 @@ function Sanitize(request: Request, next?: Next): void {
 export default new HalogenModule(Sanitize, {
 	isSource: false,
 	isSync: false,
-	name: "URL Sanitize",
+	name: "SanitizeUrl",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

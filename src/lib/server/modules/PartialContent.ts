@@ -110,7 +110,7 @@ function PartialContent(request: Request, next?: Next): void {
 export default new HalogenModule(PartialContent, {
 	isSource: false,
 	isSync: false,
-	name: "Partial Content",
+	name: "Content",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

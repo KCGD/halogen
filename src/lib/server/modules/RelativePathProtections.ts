@@ -33,7 +33,7 @@ function RelativePathProtect(request: Request, next?: Next): void {
 export default new HalogenModule(RelativePathProtect, {
 	isSource: false,
 	isSync: false,
-	name: "Path protection",
+	name: "PathProtect",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

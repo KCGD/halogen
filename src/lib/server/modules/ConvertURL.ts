@@ -16,7 +16,7 @@ function URLConv(request: Request, next?: Next): void {
 export default new HalogenModule(URLConv, {
 	isSource: false,
 	isSync: false,
-	name: "Convert URL",
+	name: "ConvertUrl",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

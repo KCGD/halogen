@@ -27,7 +27,7 @@ function Headers(request: Request, next?: Next): any {
 export default new HalogenModule(Headers, {
 	isSource: false,
 	isSync: false,
-	name: "Headers",
+	name: "HttpHeaders",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

@@ -31,7 +31,7 @@ function MimeType(request: Request, next?: Next): void {
 export default new HalogenModule(MimeType, {
 	isSource: false,
 	isSync: false,
-	name: "Mime Time",
+	name: "MimeTime",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

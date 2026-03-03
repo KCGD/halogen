@@ -148,7 +148,7 @@ function Indexing(request: Request, next?: Next): void {
 export default new HalogenModule(Indexing, {
 	isSource: false,
 	isSync: false,
-	name: "Index Page",
+	name: "Index",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
 });

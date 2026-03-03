@@ -29,7 +29,7 @@ import { ExplicitHeaders, Request } from "./Request";
 import { join } from "path";
 import { parseSync } from "../config2/parseSync";
 import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
-import Http2Https from "./modules/HttpRedirect";
+import HttpUpgrade from "./modules/HttpRedirect";
 import RateLimit from "./modules/RateLimit";
 import ValidateUrl from "./modules/ValidateUrl";
 
@@ -323,7 +323,7 @@ export function CreateHalogenServer(targetServer: string): void {
 	 */
 
 	//Logged
-	Http2Https.setNext(RateLimit);
+	HttpUpgrade.setNext(RateLimit);
 	//TESTING AREA
 
 	//Logged
@@ -387,7 +387,7 @@ export function CreateHalogenServer(targetServer: string): void {
 	if (Server.ssl === "true") {
 		HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
 			try {
-				HttpRequestHandler(req, res, Server, Http2Https);
+				HttpRequestHandler(req, res, Server, HttpUpgrade);
 			} catch (e) {
 				Log(`E`, false, `Worker threw error: ${e}`);
 				console.error(e);
@@ -413,7 +413,7 @@ export function CreateHalogenServer(targetServer: string): void {
 	} else {
 		HTTP_SERVER = createServer({ keepAlive: true }, (req, res): void => {
 			try {
-				HttpRequestHandler(req, res, Server, Http2Https);
+				HttpRequestHandler(req, res, Server, HttpUpgrade);
 			} catch (e) {
 				Log(`E`, false, `Worker threw error: ${e}`);
 				console.error(e);
