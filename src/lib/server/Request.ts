@@ -39,9 +39,7 @@ interface TerminateOptionalPrarams {
 	bytes?: number;
 }
 interface TerminateFunction {
-	(code: number,
-	headers?: OutgoingHttpHeaders,
-	opts?: TerminateOptionalPrarams): void
+	(code: number, headers?: OutgoingHttpHeaders, opts?: TerminateOptionalPrarams): void;
 }
 export function terminate(
 	request: Request,

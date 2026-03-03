@@ -6,7 +6,6 @@ import validator from "validator";
 import { Request } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
-
 //consts
 const MAX_URL_SIZE: number = 2048;
 

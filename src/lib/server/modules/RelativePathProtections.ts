@@ -2,7 +2,6 @@ import { isAbsolute, join, relative, resolve, sep } from "path";
 import { HalogenModule, Next } from "../halogenModule";
 import { Request } from "../Request";
 
-
 function RelativePathProtect(request: Request, next?: Next): void {
 	request.timings.push(["RelativePathProtection", new Date()]);
 	//site must be registered in sever to access files.
