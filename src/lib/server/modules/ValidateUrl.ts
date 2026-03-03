@@ -3,7 +3,7 @@
  */
 
 import validator from "validator";
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
 //consts
@@ -36,5 +36,7 @@ function ValidateUrl(request: Request, next?: Next): void {
 export default new HalogenModule(ValidateUrl, {
 	isSource: false,
 	isSync: false,
-	name: "Validate URL"
+	name: "Validate URL",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
 });

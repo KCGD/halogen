@@ -2,7 +2,7 @@
  * This module is responsible for handling base redirects (eg: http --> https)
  */
 
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 
 import { HalogenModule, Next } from "../halogenModule";
 
@@ -60,5 +60,7 @@ function HttpRedirect(request: Request, next?: Next): void {
 export default new HalogenModule(HttpRedirect, {
 	isSource: false,
 	isSync: false,
-	name: "Http Redirect"
+	name: "Http Redirect",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
 });

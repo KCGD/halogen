@@ -1,6 +1,6 @@
 import { isAbsolute, join, relative, resolve, sep } from "path";
 import { HalogenModule, Next } from "../halogenModule";
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 
 function RelativePathProtect(request: Request, next?: Next): void {
 	request.timings.push(["RelativePathProtection", new Date()]);
@@ -33,5 +33,7 @@ function RelativePathProtect(request: Request, next?: Next): void {
 export default new HalogenModule(RelativePathProtect, {
 	isSource: false,
 	isSync: false,
-	name: "Path protection"
+	name: "Path protection",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
 });

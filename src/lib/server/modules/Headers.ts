@@ -1,5 +1,5 @@
 import { HalogenModule, Next } from "../halogenModule";
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 
 /**
  * Module responsible for applying per-site additional headers
@@ -24,4 +24,10 @@ function Headers(request: Request, next?: Next): any {
 	next ? next(request) : 0;
 }
 
-export default new HalogenModule(Headers, { isSource: false, isSync: false, name: "Headers" });
+export default new HalogenModule(Headers, {
+	isSource: false,
+	isSync: false,
+	name: "Headers",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+});

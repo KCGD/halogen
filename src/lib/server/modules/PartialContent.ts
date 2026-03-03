@@ -1,6 +1,6 @@
 import { createReadStream, statSync } from "fs";
 import { join } from "path";
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
 /**
@@ -110,5 +110,7 @@ function PartialContent(request: Request, next?: Next): void {
 export default new HalogenModule(PartialContent, {
 	isSource: false,
 	isSync: false,
-	name: "Partial Content"
+	name: "Partial Content",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
 });

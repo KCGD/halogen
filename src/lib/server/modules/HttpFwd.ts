@@ -7,7 +7,7 @@ import HttpProxy, { ServerOptions } from "http-proxy";
 import { Http2ServerRequest, Http2ServerResponse } from "http2";
 import Http2Proxy from "http2-proxy";
 import { join, normalize, relative, sep } from "path";
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 import { CODES } from "../core";
 
@@ -112,4 +112,10 @@ function HttpFwd(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(HttpFwd, { isSource: false, isSync: false, name: "Http Forward" });
+export default new HalogenModule(HttpFwd, {
+	isSource: false,
+	isSync: false,
+	name: "Http Forward",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+});

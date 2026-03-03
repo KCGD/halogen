@@ -2,7 +2,7 @@
  * This module is responsible for handling base redirects (eg: http --> https)
  */
 
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 import { CODES } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 
@@ -57,4 +57,10 @@ function RateLimit(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(RateLimit, { isSource: false, isSync: true, name: "Rate Limit" });
+export default new HalogenModule(RateLimit, {
+	isSource: false,
+	isSync: true,
+	name: "Rate Limit",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+});

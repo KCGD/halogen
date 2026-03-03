@@ -3,7 +3,7 @@
  */
 
 import { isAbsolute, join, normalize, parse, sep } from "path";
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 import { readdirSync, statSync } from "fs";
 import { BuildIndexPage } from "../../builders/index/indexBuilder";
@@ -145,4 +145,10 @@ function Indexing(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(Indexing, { isSource: false, isSync: false, name: "Index Page" });
+export default new HalogenModule(Indexing, {
+	isSource: false,
+	isSync: false,
+	name: "Index Page",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+});

@@ -1,5 +1,5 @@
 import { existsSync, lstatSync } from "fs";
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 import { isAbsolute, join, normalize, parse, relative } from "path";
 import { Contains, GetPerms } from "../../fsUtil/access";
@@ -141,5 +141,7 @@ function FileAccess(request: Request, next?: Next): void {
 export default new HalogenModule(FileAccess, {
 	isSource: false,
 	isSync: false,
-	name: "File Access"
+	name: "File Access",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
 });

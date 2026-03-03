@@ -5,6 +5,8 @@ import { SiteConfig } from "../config2/siteConfig";
 import { logFormatInfo } from "../util/logFormatter";
 import { PAGES } from "../builders/pages/error";
 
+export const REQUEST_API_VERSION: number = 1;
+
 type Range = {
 	start: number;
 	end: number;

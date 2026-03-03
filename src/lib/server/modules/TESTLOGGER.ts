@@ -1,4 +1,4 @@
-import { Request } from "../Request";
+import { Request, REQUEST_API_VERSION } from "../Request";
 import { HalogenModule, Next } from "../halogenModule";
 
 function LOGTEST(request: Request, next?: Next): void {
@@ -13,4 +13,10 @@ function LOGTEST(request: Request, next?: Next): void {
 	});
 }
 
-export default new HalogenModule(LOGTEST, { isSource: false, isSync: false, name: "Test Logger" });
+export default new HalogenModule(LOGTEST, {
+	isSource: false,
+	isSync: false,
+	name: "Test Logger",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+});
