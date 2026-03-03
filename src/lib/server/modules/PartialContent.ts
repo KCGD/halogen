@@ -1,7 +1,6 @@
 import { createReadStream, statSync } from "fs";
 import { join } from "path";
 import { Request } from "../Request";
-import { terminate } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 
 /**
@@ -17,7 +16,7 @@ function PartialContent(request: Request, next?: Next): void {
 	let range = request.req.headers["range"];
 
 	if (typeof request.site === "undefined") {
-		return terminate(request, 400);
+		return request.terminate(400);
 	}
 
 	//ignore is safe. Site has been confirmed to exist by this point

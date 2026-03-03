@@ -3,7 +3,7 @@
  */
 
 import { Request } from "../Request";
-import { terminate } from "../core";
+
 import { HalogenModule, Next } from "../halogenModule";
 
 function HttpRedirect(request: Request, next?: Next): void {
@@ -13,7 +13,7 @@ function HttpRedirect(request: Request, next?: Next): void {
 
 	// fail if no hostname provided
 	if (!host) {
-		return terminate(request, 400);
+		return request.terminate(400);
 	}
 
 	// see if host is excluded
@@ -39,7 +39,7 @@ function HttpRedirect(request: Request, next?: Next): void {
 			});
 			request.res.end();
 		} catch (e) {
-			return terminate(request, 400);
+			return request.terminate(400);
 		}
 
 		//log redirection

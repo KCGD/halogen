@@ -3,13 +3,12 @@
  */
 import { join, normalize } from "path";
 import { Request } from "../Request";
-import { terminate } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 import { existsSync } from "fs";
 
 function Fallbacks(request: Request, next?: Next): void {
     if(typeof request.site === "undefined") {
-        return terminate(request, 400);
+        return request.terminate(400);
     }
 
     // continue immidiately if no fallbacks defined for site

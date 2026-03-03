@@ -3,7 +3,7 @@
  */
 
 import { Request } from "../Request";
-import { CODES, terminate } from "../core";
+import { CODES } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 
 //rate limit table
@@ -21,7 +21,7 @@ function RateLimit(request: Request, next?: Next): void {
 
 		//verify existance of nessicary fields (ip/hostname)
 		if (!IP) {
-			return terminate(request, 400, undefined, { rescode: CODES.NOIP });
+			return request.terminate(400, undefined, { rescode: CODES.NOIP });
 		}
 
 		//define agent string (ip-userAgent-hostname-resourcePath)
@@ -38,7 +38,7 @@ function RateLimit(request: Request, next?: Next): void {
 				if (limitCounter[agent].count > parseInt(request.server.ratelimit.limit)) {
 					//429 too many requests
 					limitCounter[agent].count++;
-					return terminate(request, 429);
+					return request.terminate(429);
 				} else {
 					//requests are under limit - allow request
 					limitCounter[agent].count++;

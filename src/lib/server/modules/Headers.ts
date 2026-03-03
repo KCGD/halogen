@@ -1,4 +1,3 @@
-import { terminate } from "../core";
 import { HalogenModule, Next } from "../halogenModule";
 import { Request } from "../Request";
 
@@ -8,7 +7,7 @@ import { Request } from "../Request";
  */
 function Headers(request: Request, next?: Next): any {
 	if (!request.site) {
-		return terminate(request, 403);
+		return request.terminate(403);
 	}
 
 	// skip if no headers specified
