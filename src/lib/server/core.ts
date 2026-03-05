@@ -29,9 +29,7 @@ import { ExplicitHeaders, Request } from "./Request";
 import { join } from "path";
 import { parseSync } from "../config2/parseSync";
 import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
-import HttpUpgrade from "./modules/HttpRedirect";
-import RateLimit from "./modules/RateLimit";
-import ValidateUrl from "./modules/ValidateUrl";
+import HttpUpgrade from "./modules/HttpUpgrade";
 
 import {
 	Server as HttpServer,
@@ -45,20 +43,9 @@ import { PAGES } from "../builders/pages/error";
 import { isRelative } from "../util/common";
 import { LogFormat } from "../util/logFormatter";
 import { WORKER_SIGNALS } from "../workers/workers";
-import { HalogenModule } from "./halogenModule";
-import ConvertURL from "./modules/ConvertURL";
-import DefaultPagePriority from "./modules/DefaultPagePriority";
-import FileAccess from "./modules/FileAccess";
-import HSTS from "./modules/HSTS";
-import HttpFwd from "./modules/HttpFwd";
-import Indexing from "./modules/Indexing";
-import MimeType from "./modules/MimeType";
-import PartialContent from "./modules/PartialContent";
-import RelativePathProtect from "./modules/RelativePathProtections";
-import SanitizeURL from "./modules/SanitizeURL";
-import Headers from "./modules/Headers";
+import { HalogenModule, HalogenModuleInfoSchema, HalogenModuleSchema } from "./halogenModule";
 import { WsProxy } from "./wsProxy";
-import Fallbacks from "./modules/Fallbacks";
+import { NATIVE_MODULES } from "./modules/modules";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
@@ -318,66 +305,79 @@ export function CreateHalogenServer(targetServer: string): void {
 	}
 
 	/**
-	 *
-	 * ----- START PIPELINE -----
+	 * 
+	 * Load modules
+	 * 
 	 */
+	let MODULE_REG = {} as {[key:string]: HalogenModule};
 
-	//Logged
-	HttpUpgrade.setNext(RateLimit);
-	//TESTING AREA
+	// module register function
+	function _register_module(mod:HalogenModule) {
+		// test module against schema
+		let test_module = HalogenModuleSchema.safeParse(mod);
+		if(!test_module.success) {
+			let errors = test_module.error.issues.map((issue) => {
+				return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
+			});
+			throw `Module loading error: ${errors.join("\n")}`;
+		}
 
-	//Logged
-	RateLimit.setNext(ValidateUrl);
+		let info = mod.info();
+		let info_test = HalogenModuleInfoSchema.safeParse(info);
+		if(!info_test.success) {
+			let errors = info_test.error.issues.map((issue) => {
+				return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
+			});
+			throw `Module info verification error: ${errors.join("\n")}`;
+		}
 
-	//Logged
-	ValidateUrl.setNext(HSTS);
+		// register module
+		if(typeof MODULE_REG[info.name] !== "undefined") {
+			throw `Module conflict: ${info.name} previously registered.`;
+		}
 
-	//HSTS
-	//Logging not needed
-	HSTS.setNext(RelativePathProtect);
-
-	// Relative path protections
-	RelativePathProtect.setNext(HttpFwd);
-
-	//forwarding
-	//Logged
-	HttpFwd.setNext(ConvertURL);
-
-	//convert url out of url form
-	//Logging not needed
-	ConvertURL.setNext(SanitizeURL);
-
-	//sanitize url components (XSS Prevention)
-	//Logging not needed
-	SanitizeURL.setNext(Fallbacks);
-
-	// URL / SPA fallbacks
-	Fallbacks.setNext(DefaultPagePriority);
-
-	//Default page
-	//No logging needed
-	DefaultPagePriority.setNext(FileAccess);
-
-	//LOCAL FILES
-	//Logged
-	FileAccess.setNext(MimeType);
-
-	//TESTING - Mimes
-	//Logging not needed
-	MimeType.setNext(Headers);
-
-	// HEADERS
-	Headers.setNext(Indexing);
-
-	//Indexing
-	//Logged - Reveiw for resbytes
-	Indexing.setNext(PartialContent);
+		Log(`I`, true, `Registered module: ${info.name}:${info.version}`);
+		MODULE_REG[info.name] = mod;
+	}
 
 	/**
-	 *
-	 *  ----- END PIPELINE -----
-	 *
+	 * Register native modules
 	 */
+	for(const MOD of NATIVE_MODULES) {
+		try {
+			_register_module(MOD);
+		} catch (e) {
+			Log(`E`, false, `Failed to register native module: ${e}`);
+			ipc.write(WORKER_SIGNALS.FAIL);
+			process.exit(1);
+		}
+	}
+
+	/**
+	 * 
+	 * Establish pipeline
+	 * 
+	 */
+	let pipeline = [] as Array<HalogenModule>;
+
+	// load all modules into pipeline as sequence
+	for(const mod_name of Server.pipeline) {
+		// check if module was registered
+		if(typeof MODULE_REG[mod_name] === "undefined") {
+			Log(`E`, false, `Module not registered: ${mod_name}`);
+			ipc.write(WORKER_SIGNALS.FAIL);
+			process.exit(1);
+		}
+
+		pipeline.push(MODULE_REG[mod_name]);
+
+		// link modules
+		if(pipeline.length > 1) {
+			pipeline[pipeline.length - 2].setNext(pipeline[pipeline.length - 1]);
+			Log(`I`, true, `Pipeline:: Link [${pipeline[pipeline.length - 2].info().name}] --> [${pipeline[pipeline.length - 1].info().name}]`)
+		}
+	}
+
 
 	/**
 	 * Create the HTTP server

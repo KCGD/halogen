@@ -1,5 +1,6 @@
 import { Log } from "../util/debug";
 import { Request } from "./Request";
+import { z } from "zod";
 
 export interface Next {
 	(request: Request): void;
@@ -16,14 +17,33 @@ export type halogenModuleOpts = {
 	request_api_version: number;
 };
 
+export const HalogenModuleSchema = z.object({
+	runner: z.function(),
+	next: z.optional(z.function()),
+	isSource: z.boolean(),
+	isSync: z.boolean(),
+	name: z.string(),
+	version: z.string(),
+	request_api_version: z.int(),
+	run: z.function()
+});
+
+export const HalogenModuleInfoSchema = z.object({
+	name: z.string(),
+	version: z.string(),
+	api_version: z.int()
+});
+
+export type ModuleInfo = z.infer<typeof HalogenModuleInfoSchema>;
+
 export class HalogenModule {
-	runner: Run;
-	next: Run | undefined;
-	isSource: boolean;
-	isSync: boolean;
-	name: string;
-	version: string;
-	request_api_version: number;
+	private runner: Run;
+	private next: Run | undefined;
+	private isSource: boolean;
+	private isSync: boolean;
+	private name: string;
+	private version: string;
+	private request_api_version: number;
 
 	constructor(runfunct: Run, opts: halogenModuleOpts, nextfunc?: Run) {
 		this.runner = runfunct;
@@ -40,6 +60,14 @@ export class HalogenModule {
 
 	public setNext(module: HalogenModule): void {
 		this.next = module.run;
+	}
+
+	public info(): ModuleInfo {
+		return {
+			name: this.name,
+			version: this.version,
+			api_version: this.request_api_version
+		}
 	}
 
 	public run(req: Request): void {
