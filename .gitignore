@@ -2,6 +2,7 @@ node_modules/
 Build/
 Dist/
 .tsOut
+.declarations
 .vars
 .bin
 package-lock.json

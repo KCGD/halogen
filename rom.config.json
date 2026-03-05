@@ -1,5 +1,5 @@
 {
 	"seaConfigPath": "sea-config.json",
-	"files": ["src/assets/**/*", "LICENSE"],
+	"files": ["src/assets/**/*", "LICENSE", ".declarations/**/*"],
 	"output": ".tsOut/rom.mjs"
 }
