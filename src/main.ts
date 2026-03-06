@@ -186,7 +186,6 @@ for (let i = 0; i < process.argv.length; i++) {
 		case "mksite":
 		case "edconfig":
 		case "edsite":
-		case "sdk":
 			{
 				ProcessArgs.action = process.argv[i] as Action;
 				if (process.argv[i + 1] && process.argv[i + 2]) {
@@ -265,13 +264,14 @@ for (let i = 0; i < process.argv.length; i++) {
 					return e.trim();
 				});
 			}
-			break;
+		break;
 
 		/**
 		 * SDK
 		 */
 		case "sdk": {
-			ProcessArgs.sdk_action = next as SDK_Action;
+			ProcessArgs.action = Action.SDK;
+			ProcessArgs.sdk_action = next as SDK_Action;			
 			
 			if(ProcessArgs.sdk_action === SDK_Action.Init) {
 				ProcessArgs.sdk_deploy = process.argv[i+2];
@@ -877,6 +877,9 @@ async function Main(): Promise<void> {
 								Log(`E`, false, `SDK Init failed: ${e}`);
 								process.exit(1);
 							}
+
+							Log(`I`, false, `Done.`);
+							process.exit(0);
 						} break;
 
 						default: {
