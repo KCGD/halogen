@@ -1,8 +1,7 @@
 /**
  * Basic module structure
  */
-import { HalogenModuleOpts, Request } from "./generated/declarations";
-import { Next } from "./generated/declarations";
+import { HalogenModuleOpts, Request, Next } from "./generated/declarations";
 
 function MyModule(request: Request, next?: Next): void {
 	console.log(`Hello from my module!`);
