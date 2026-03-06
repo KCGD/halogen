@@ -395,49 +395,15 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 				ipc.write(WORKER_SIGNALS.FAIL);
 				process.exit(1);
 			}
-	
-			// create module
-			let module;
+
+			// try registering module
 			try {
-				module = new HalogenModule(mod_op);
-			} catch (e) {
-				Log(`E`, false, `Failed to build module "${MOD}": ${e}`);
+				_register_module(mod_op);
+			} catch(e) {
+				Log(`E`, false, `Failed to register module "${MOD}": ${e}`);
 				ipc.write(WORKER_SIGNALS.FAIL);
 				process.exit(1);
 			}
-
-			// test module against schema
-			let test_module = HalogenModuleSchema.safeParse(module);
-			if(!test_module.success) {
-				let errors = test_module.error.issues.map((issue) => {
-					return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
-				});
-				throw `Module loading error: ${errors.join("\n")}`;
-			}
-
-			let info = module.info();
-			let info_test = HalogenModuleInfoSchema.safeParse(info);
-			if(!info_test.success) {
-				let errors = info_test.error.issues.map((issue) => {
-					return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
-				});
-				throw `Module info verification error: ${errors.join("\n")}`;
-			}
-
-			// check for module API version
-			if(info.api_version !== REQUEST_API_VERSION) {
-				Log(`E`, false, `Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`);
-				ipc.write(WORKER_SIGNALS.FAIL);
-				process.exit(1);
-			}
-
-			// register module
-			if(typeof MODULE_REG[info.name] !== "undefined") {
-				throw `Module conflict: ${info.name} previously registered.`;
-			}
-
-			Log(`I`, true, `Pipeline:: register module: ${info.name}:${info.version}`);
-			MODULE_REG[info.name] = module;
 		}
 	}
 
