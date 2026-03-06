@@ -29,5 +29,5 @@ export default {
 	isSync: false,
 	name: "HSTS",
 	version: "1.0.0-0",
-	request_api_version: REQUEST_API_VERSION	
+	request_api_version: REQUEST_API_VERSION
 } as HalogenModuleOpts;

@@ -17,7 +17,7 @@ export interface HalogenModuleOpts {
 	name: string;
 	version: string;
 	request_api_version: number;
-};
+}
 
 export const HalogenModuleSchema = z.object({
 	runner: z.function(),
@@ -69,7 +69,7 @@ export class HalogenModule {
 			name: this.name,
 			version: this.version,
 			api_version: this.request_api_version
-		}
+		};
 	}
 
 	public run(req: Request): void {

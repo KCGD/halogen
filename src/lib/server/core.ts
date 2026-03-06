@@ -43,7 +43,12 @@ import { PAGES } from "../builders/pages/error";
 import { isRelative } from "../util/common";
 import { LogFormat } from "../util/logFormatter";
 import { WORKER_SIGNALS } from "../workers/workers";
-import { HalogenModule, HalogenModuleInfoSchema, HalogenModuleOpts, HalogenModuleSchema } from "./halogenModule";
+import {
+	HalogenModule,
+	HalogenModuleInfoSchema,
+	HalogenModuleOpts,
+	HalogenModuleSchema
+} from "./halogenModule";
 import { WsProxy } from "./wsProxy";
 import { NATIVE_MODULES } from "./modules/modules";
 
@@ -305,14 +310,14 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	}
 
 	/**
-	 * 
+	 *
 	 * Load modules
-	 * 
+	 *
 	 */
-	let MODULE_REG = {} as {[key:string]: HalogenModule};
+	let MODULE_REG = {} as { [key: string]: HalogenModule };
 
 	// module register function
-	function _register_module(mod:HalogenModuleOpts) {
+	function _register_module(mod: HalogenModuleOpts) {
 		// create halogen module
 		let module;
 		try {
@@ -326,7 +331,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 
 		// test module against schema
 		let test_module = HalogenModuleSchema.safeParse(module);
-		if(!test_module.success) {
+		if (!test_module.success) {
 			let errors = test_module.error.issues.map((issue) => {
 				return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
 			});
@@ -335,7 +340,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 
 		let info = module.info();
 		let info_test = HalogenModuleInfoSchema.safeParse(info);
-		if(!info_test.success) {
+		if (!info_test.success) {
 			let errors = info_test.error.issues.map((issue) => {
 				return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
 			});
@@ -343,14 +348,18 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 		}
 
 		// check for module API version
-		if(info.api_version !== REQUEST_API_VERSION) {
-			Log(`E`, false, `Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`);
+		if (info.api_version !== REQUEST_API_VERSION) {
+			Log(
+				`E`,
+				false,
+				`Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`
+			);
 			ipc.write(WORKER_SIGNALS.FAIL);
 			process.exit(1);
 		}
 
 		// register module
-		if(typeof MODULE_REG[info.name] !== "undefined") {
+		if (typeof MODULE_REG[info.name] !== "undefined") {
 			throw `Module conflict: ${info.name} previously registered.`;
 		}
 
@@ -361,7 +370,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	/**
 	 * Register native modules
 	 */
-	for(const MOD of NATIVE_MODULES) {
+	for (const MOD of NATIVE_MODULES) {
 		try {
 			_register_module(MOD);
 		} catch (e) {
@@ -374,20 +383,20 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	/**
 	 * Register forgien modules
 	 */
-	if(Server.modules) {
-		for(const MOD of Server.modules.map((p) => normalize(p))) {
+	if (Server.modules) {
+		for (const MOD of Server.modules.map((p) => normalize(p))) {
 			// make sure it exists
-			if(!existsSync(MOD)) {
+			if (!existsSync(MOD)) {
 				Log(`E`, false, `Module not found: ${MOD}`);
 				ipc.write(WORKER_SIGNALS.FAIL);
 				process.exit(1);
 			}
-	
+
 			let mod_op;
 			try {
 				mod_op = (await import(MOD)).default.default;
 
-				if(typeof mod_op !== "object") {
+				if (typeof mod_op !== "object") {
 					throw `Module has no default export.`;
 				}
 			} catch (e) {
@@ -399,7 +408,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 			// try registering module
 			try {
 				_register_module(mod_op);
-			} catch(e) {
+			} catch (e) {
 				Log(`E`, false, `Failed to register module "${MOD}": ${e}`);
 				ipc.write(WORKER_SIGNALS.FAIL);
 				process.exit(1);
@@ -408,16 +417,16 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	}
 
 	/**
-	 * 
+	 *
 	 * Establish pipeline
-	 * 
+	 *
 	 */
 	let pipeline = [] as Array<HalogenModule>;
 
 	// load all modules into pipeline as sequence
-	for(const mod_name of Server.pipeline) {
+	for (const mod_name of Server.pipeline) {
 		// check if module was registered
-		if(typeof MODULE_REG[mod_name] === "undefined") {
+		if (typeof MODULE_REG[mod_name] === "undefined") {
 			Log(`E`, false, `Module not registered: ${mod_name}`);
 			ipc.write(WORKER_SIGNALS.FAIL);
 			process.exit(1);
@@ -426,12 +435,15 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 		pipeline.push(MODULE_REG[mod_name]);
 
 		// link modules
-		if(pipeline.length > 1) {
+		if (pipeline.length > 1) {
 			pipeline[pipeline.length - 2].setNext(pipeline[pipeline.length - 1]);
-			Log(`I`, true, `Pipeline:: Link [${pipeline[pipeline.length - 2].info().name}] --> [${pipeline[pipeline.length - 1].info().name}]`)
+			Log(
+				`I`,
+				true,
+				`Pipeline:: Link [${pipeline[pipeline.length - 2].info().name}] --> [${pipeline[pipeline.length - 1].info().name}]`
+			);
 		}
 	}
-
 
 	/**
 	 * Create the HTTP server

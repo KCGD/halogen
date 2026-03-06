@@ -5,8 +5,8 @@ import { HalogenModuleOpts, Request } from "./generated/declarations";
 import { Next } from "./generated/declarations";
 
 function MyModule(request: Request, next?: Next): void {
-    console.log(`Hello from my module!`);
-    next ? next(request) : null;
+	console.log(`Hello from my module!`);
+	next ? next(request) : null;
 }
 
 export default {
@@ -15,5 +15,5 @@ export default {
 	isSource: false,
 	isSync: false,
 	version: "1.0.0",
-	request_api_version: 1,
+	request_api_version: 1
 } as HalogenModuleOpts;

@@ -11,7 +11,7 @@ function URLConv(request: Request, next?: Next): void {
 	}
 
 	next ? next(request) : null;
-};
+}
 
 export default {
 	run: URLConv,

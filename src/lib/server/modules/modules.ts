@@ -16,19 +16,19 @@ import ValidateUrl from "./ValidateUrl";
 import { HalogenModuleOpts } from "../halogenModule";
 
 export const NATIVE_MODULES = [
-    HttpUpgrade,
-    RateLimit,
-    ValidateUrl,
-    ConvertURL,
-    DefaultPagePriority,
-    FileAccess,
-    HSTS,
-    HttpFwd,
-    Indexing,
-    MimeType,
-    PartialContent,
-    RelativePathProtect,
-    SanitizeURL,
-    Headers,
-    Fallbacks
+	HttpUpgrade,
+	RateLimit,
+	ValidateUrl,
+	ConvertURL,
+	DefaultPagePriority,
+	FileAccess,
+	HSTS,
+	HttpFwd,
+	Indexing,
+	MimeType,
+	PartialContent,
+	RelativePathProtect,
+	SanitizeURL,
+	Headers,
+	Fallbacks
 ] as Array<HalogenModuleOpts>;

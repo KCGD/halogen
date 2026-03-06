@@ -4,7 +4,11 @@ module.exports = (build) => {
 			{ command: "mkdir -v Build", name: "mkdir", failureAllowed: true },
 			{ command: "mkdir -v .tsOut", name: "mkdir", failureAllowed: true },
 			{ command: "yarn run tsc --pretty", name: "tsc --pretty" },
-			{ command: "yarn run rollup src/lib/sdk/declarations.ts --plugin dts --file src/assets/sdk/src/generated/declarations.d.ts", name: "Type Declarations"},
+			{
+				command:
+					"yarn run rollup src/lib/sdk/declarations.ts --plugin dts --file src/assets/sdk/src/generated/declarations.d.ts",
+				name: "Type Declarations"
+			},
 			{ command: "yarn run backpack-cli --use-sea", name: "backpack-cli --use-sea" },
 			{ command: "node scripts/buildinfo.js .tsOut/buildinfo.js", name: "scripts/buildinfo" },
 			{

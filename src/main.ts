@@ -264,26 +264,30 @@ for (let i = 0; i < process.argv.length; i++) {
 					return e.trim();
 				});
 			}
-		break;
+			break;
 
 		/**
 		 * SDK
 		 */
-		case "sdk": {
-			ProcessArgs.action = Action.SDK;
-			ProcessArgs.sdk_action = next as SDK_Action;			
-			
-			if(ProcessArgs.sdk_action === SDK_Action.Init) {
-				ProcessArgs.sdk_deploy = process.argv[i+2];
+		case "sdk":
+			{
+				ProcessArgs.action = Action.SDK;
+				ProcessArgs.sdk_action = next as SDK_Action;
+
+				if (ProcessArgs.sdk_action === SDK_Action.Init) {
+					ProcessArgs.sdk_deploy = process.argv[i + 2];
+				}
 			}
-		} break;
+			break;
 
 		/**
 		 * Auto yes
 		 */
-		case "-y": {
-			ProcessArgs.auto_yes = true;
-		} break;
+		case "-y":
+			{
+				ProcessArgs.auto_yes = true;
+			}
+			break;
 
 		// build info
 		case "--build-info":
@@ -371,12 +375,11 @@ async function Main(): Promise<void> {
 			let targetServer: string = process.env.HALOGEN_TARGET_SERVER;
 
 			//initialize the server
-			CreateHalogenServer(targetServer)
-				.catch((e) => {
-					Log(`E`, false, `Failed to start server: ${e}`);
-					ipc.write(WORKER_SIGNALS.FAIL);
-					return;
-				});
+			CreateHalogenServer(targetServer).catch((e) => {
+				Log(`E`, false, `Failed to start server: ${e}`);
+				ipc.write(WORKER_SIGNALS.FAIL);
+				return;
+			});
 		} else {
 			failwith(
 				`variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`
@@ -859,34 +862,41 @@ async function Main(): Promise<void> {
 				/**
 				 * SDK Action
 				 */
-				case Action.SDK: {
-					if(ProcessArgs.sdk_action === undefined) {
-						Log(`E`, false, `usage: halogen sdk <arg(s)>`);
-						process.exit(1);
-					}
+				case Action.SDK:
+					{
+						if (ProcessArgs.sdk_action === undefined) {
+							Log(`E`, false, `usage: halogen sdk <arg(s)>`);
+							process.exit(1);
+						}
 
-					switch (ProcessArgs.sdk_action) {
-						case SDK_Action.Init: {
-							if(typeof ProcessArgs.sdk_deploy !== "string") {
-								ProcessArgs.sdk_deploy = process.cwd();
+						switch (ProcessArgs.sdk_action) {
+							case SDK_Action.Init:
+								{
+									if (typeof ProcessArgs.sdk_deploy !== "string") {
+										ProcessArgs.sdk_deploy = process.cwd();
+									}
+
+									try {
+										await sdk_init(
+											ProcessArgs.sdk_deploy,
+											ProcessArgs.auto_yes
+										);
+									} catch (e) {
+										Log(`E`, false, `SDK Init failed: ${e}`);
+										process.exit(1);
+									}
+
+									Log(`I`, false, `Done.`);
+									process.exit(0);
+								}
+								break;
+
+							default: {
+								Log(`E`, false, `Unknown SDK Action: ${ProcessArgs.sdk_action}`);
 							}
-
-							try {
-								await sdk_init(ProcessArgs.sdk_deploy, ProcessArgs.auto_yes);
-							} catch (e) {
-								Log(`E`, false, `SDK Init failed: ${e}`);
-								process.exit(1);
-							}
-
-							Log(`I`, false, `Done.`);
-							process.exit(0);
-						} break;
-
-						default: {
-							Log(`E`, false, `Unknown SDK Action: ${ProcessArgs.sdk_action}`);
 						}
 					}
-				} break;
+					break;
 
 				default: {
 					Log(`E`, false, `Unknown action: ${ProcessArgs.action}.`);
