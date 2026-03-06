@@ -122,9 +122,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	// define server from targetserver
 	let Server: Server = Config.servers[targetServer];
 	if (!Server) {
-		Log(`E`, false, `Server ${targetServer} does not exist.`);
-		ipc.write(WORKER_SIGNALS.FAIL);
-		process.exit(1);
+		fail(`Server ${targetServer} does not exist.`);
 	}
 
 	/**
@@ -218,13 +216,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 						hostnameMap[hostnames[ii]] = thisConfig;
 					} else {
 						//warn of redefenition of hostname
-						Log(
-							`E`,
-							false,
-							`Hostname ${hostnames[ii]} is defined multiple times (between "${hostnameMap[hostnames[ii]].name}" and "${thisConfig.name}").`
-						);
-						ipc.write(WORKER_SIGNALS.FAIL);
-						process.exit(1);
+						fail(`Hostname ${hostnames[ii]} is defined multiple times (between "${hostnameMap[hostnames[ii]].name}" and "${thisConfig.name}").`);
 					}
 				}
 
@@ -236,13 +228,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 					let sec_keys = Object.keys(thisConfig.ssl_config);
 					if (!sec_keys.includes("cert") || !sec_keys.includes("key")) {
 						// error worker (incomplete cert description)
-						Log(
-							`E`,
-							false,
-							`Incomplete secure context definition on site ${thisConfig.name}. Missing required fields cert, key.`
-						);
-						ipc.write(WORKER_SIGNALS.FAIL);
-						process.exit(1);
+						fail(`Incomplete secure context definition on site ${thisConfig.name}. Missing required fields cert, key.`);
 					}
 
 					// make sure files exist
@@ -261,13 +247,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 						}
 
 						if (!existsSync(searchpath)) {
-							Log(
-								`E`,
-								false,
-								`ssl_config in site ${thisConfig.name}: cannot find "${key}" at ${searchpath}`
-							);
-							ipc.write(WORKER_SIGNALS.FAIL);
-							process.exit(1);
+							fail(`ssl_config in site ${thisConfig.name}: cannot find "${key}" at ${searchpath}`);
 						}
 					}
 
@@ -291,13 +271,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 
 						ctx = createSecureContext(ctx_options);
 					} catch (e) {
-						Log(
-							`E`,
-							false,
-							`Error creating secure context for ${thisConfig.name}: ${e}`
-						);
-						ipc.write(WORKER_SIGNALS.FAIL);
-						process.exit(1);
+						fail(`Error creating secure context for ${thisConfig.name}: ${e}`);
 					}
 
 					// assign secure context to context map
@@ -324,9 +298,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 			module = new HalogenModule(mod);
 		} catch (e) {
 			// module creation failed
-			Log(`E`, false, `Failed to build module ${mod.name}: ${e}`);
-			ipc.write(WORKER_SIGNALS.FAIL);
-			process.exit(1);
+			fail(`Failed to build module ${mod.name}: ${e}`);
 		}
 
 		// test module against schema
@@ -349,13 +321,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 
 		// check for module API version
 		if (info.api_version !== REQUEST_API_VERSION) {
-			Log(
-				`E`,
-				false,
-				`Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`
-			);
-			ipc.write(WORKER_SIGNALS.FAIL);
-			process.exit(1);
+			fail(`Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`);
 		}
 
 		// register module
@@ -374,9 +340,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 		try {
 			_register_module(MOD);
 		} catch (e) {
-			Log(`E`, false, `Failed to register native module: ${e}`);
-			ipc.write(WORKER_SIGNALS.FAIL);
-			process.exit(1);
+			fail(`Failed to register native module: ${e}`);
 		}
 	}
 
@@ -387,9 +351,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 		for (const MOD of Server.modules.map((p) => normalize(p))) {
 			// make sure it exists
 			if (!existsSync(MOD)) {
-				Log(`E`, false, `Module not found: ${MOD}`);
-				ipc.write(WORKER_SIGNALS.FAIL);
-				process.exit(1);
+				fail(`Module not found: ${MOD}`);
 			}
 
 			let mod_op;
@@ -400,18 +362,14 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 					throw `Module has no default export.`;
 				}
 			} catch (e) {
-				Log(`E`, false, `Module load error: Failed to import "${MOD}": ${e}`);
-				ipc.write(WORKER_SIGNALS.FAIL);
-				process.exit(1);
+				fail(`Module load error: Failed to import "${MOD}": ${e}`);
 			}
 
 			// try registering module
 			try {
 				_register_module(mod_op);
 			} catch (e) {
-				Log(`E`, false, `Failed to register module "${MOD}": ${e}`);
-				ipc.write(WORKER_SIGNALS.FAIL);
-				process.exit(1);
+				fail(`Failed to register module "${MOD}": ${e}`);
 			}
 		}
 	}
@@ -427,9 +385,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	for (const mod_name of Server.pipeline) {
 		// check if module was registered
 		if (typeof MODULE_REG[mod_name] === "undefined") {
-			Log(`E`, false, `Module not registered: ${mod_name}`);
-			ipc.write(WORKER_SIGNALS.FAIL);
-			process.exit(1);
+			fail(`Module not registered: ${mod_name}`);
 		}
 
 		pipeline.push(MODULE_REG[mod_name]);
@@ -455,8 +411,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 			try {
 				HttpRequestHandler(req, res, Server, pipeline[0]);
 			} catch (e) {
-				Log(`E`, false, `Worker threw error: ${e}`);
-				console.error(e);
+				fail(`Worker threw error: ${e}`);
 			}
 		});
 
@@ -481,8 +436,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 			try {
 				HttpRequestHandler(req, res, Server, pipeline[0]);
 			} catch (e) {
-				Log(`E`, false, `Worker threw error: ${e}`);
-				console.error(e);
+				fail(`Worker threw error: ${e}`);
 			}
 		});
 
@@ -498,8 +452,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	try {
 		HTTP_SERVER.listen(Server.workerport);
 	} catch (e) {
-		Log(`E`, false, `Failed to bind port ${Server.workerport}`);
-		ipc.write(WORKER_SIGNALS.FAIL);
+		fail(`Failed to bind port ${Server.workerport}`);
 	}
 
 	//set up websocket forwarding
@@ -670,4 +623,10 @@ function HttpRequestHandler(
 
 function normalizeHost(h: string): string {
 	return h.toLowerCase().split(":")[0].replace(/\.$/, "");
+}
+
+function fail(message?:any): never {
+	Log(`E`, false, message);
+	ipc.write(WORKER_SIGNALS.FAIL);
+	process.exit(1);
 }
