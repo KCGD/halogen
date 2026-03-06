@@ -39,6 +39,7 @@ export type Server = {
 	ssl_config: ssl_config | undefined;
 	security: securityOpts | undefined;
 	modules?: Array<string>;
+	module_config?: { [key: string]: any };
 	pipeline: Array<string>;
 };
 /**

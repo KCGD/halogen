@@ -59,6 +59,7 @@ export type SiteConfig = {
 	};
 	headers?: { [key: string]: string };
 	fallbacks?: { [key: string]: string };
+	module_config?: { [key: string]: any };
 };
 
 /* Site (and websocket) Forwards */
