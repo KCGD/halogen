@@ -23,10 +23,10 @@ import { Server } from "../config2/halogenConfig";
 import IPC from "../ipc/forkedIpc";
 import { Log } from "../util/debug";
 import { AccessLog, ServerLog } from "../workers/workerlogopts";
-import { ExplicitHeaders, Request } from "./Request";
+import { ExplicitHeaders, Request, REQUEST_API_VERSION } from "./Request";
 
 //halogen modules
-import { join } from "path";
+import { join, normalize } from "path";
 import { parseSync } from "../config2/parseSync";
 import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
 import HttpUpgrade from "./modules/HttpUpgrade";
@@ -109,7 +109,7 @@ let ipc: IPC;
  * @param config - the server configuration object
  * @param targetServer - the server to start (must exist as server object in config)
  */
-export function CreateHalogenServer(targetServer: string): void {
+export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	// create IPC wrapper instance between worker and parent
 	ipc = new IPC();
 	ipc.check();
@@ -342,6 +342,13 @@ export function CreateHalogenServer(targetServer: string): void {
 			throw `Module info verification error: ${errors.join("\n")}`;
 		}
 
+		// check for module API version
+		if(info.api_version !== REQUEST_API_VERSION) {
+			Log(`E`, false, `Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`);
+			ipc.write(WORKER_SIGNALS.FAIL);
+			process.exit(1);
+		}
+
 		// register module
 		if(typeof MODULE_REG[info.name] !== "undefined") {
 			throw `Module conflict: ${info.name} previously registered.`;
@@ -361,6 +368,76 @@ export function CreateHalogenServer(targetServer: string): void {
 			Log(`E`, false, `Failed to register native module: ${e}`);
 			ipc.write(WORKER_SIGNALS.FAIL);
 			process.exit(1);
+		}
+	}
+
+	/**
+	 * Register forgien modules
+	 */
+	if(Server.modules) {
+		for(const MOD of Server.modules.map((p) => normalize(p))) {
+			// make sure it exists
+			if(!existsSync(MOD)) {
+				Log(`E`, false, `Module not found: ${MOD}`);
+				ipc.write(WORKER_SIGNALS.FAIL);
+				process.exit(1);
+			}
+	
+			let mod_op;
+			try {
+				mod_op = (await import(MOD)).default.default;
+
+				if(typeof mod_op !== "object") {
+					throw `Module has no default export.`;
+				}
+			} catch (e) {
+				Log(`E`, false, `Module load error: Failed to import "${MOD}": ${e}`);
+				ipc.write(WORKER_SIGNALS.FAIL);
+				process.exit(1);
+			}
+	
+			// create module
+			let module;
+			try {
+				module = new HalogenModule(mod_op);
+			} catch (e) {
+				Log(`E`, false, `Failed to build module "${MOD}": ${e}`);
+				ipc.write(WORKER_SIGNALS.FAIL);
+				process.exit(1);
+			}
+
+			// test module against schema
+			let test_module = HalogenModuleSchema.safeParse(module);
+			if(!test_module.success) {
+				let errors = test_module.error.issues.map((issue) => {
+					return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
+				});
+				throw `Module loading error: ${errors.join("\n")}`;
+			}
+
+			let info = module.info();
+			let info_test = HalogenModuleInfoSchema.safeParse(info);
+			if(!info_test.success) {
+				let errors = info_test.error.issues.map((issue) => {
+					return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
+				});
+				throw `Module info verification error: ${errors.join("\n")}`;
+			}
+
+			// check for module API version
+			if(info.api_version !== REQUEST_API_VERSION) {
+				Log(`E`, false, `Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`);
+				ipc.write(WORKER_SIGNALS.FAIL);
+				process.exit(1);
+			}
+
+			// register module
+			if(typeof MODULE_REG[info.name] !== "undefined") {
+				throw `Module conflict: ${info.name} previously registered.`;
+			}
+
+			Log(`I`, true, `Pipeline:: register module: ${info.name}:${info.version}`);
+			MODULE_REG[info.name] = module;
 		}
 	}
 
