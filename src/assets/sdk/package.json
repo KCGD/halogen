@@ -10,6 +10,6 @@
     "zod": "^4.3.6"
   },
   "scripts": {
-    "build": "npx tsc && npx esbuild .tsOut/module.js --bundle --minify --outfile=./dist/module.hal --platform=node"
+    "build": "npx tsc && npx esbuild .tsOut/module.js --bundle --minify --outfile=./dist/module.hal.ts --platform=node"
   }
 }
