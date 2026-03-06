@@ -6,8 +6,7 @@
 	"license": "None",
 	"devDependencies": {
 		"esbuild": "^0.27.3",
-		"typescript": "^5.9.3",
-		"zod": "^4.3.6"
+		"typescript": "^5.9.3"
 	},
 	"scripts": {
 		"build": "npx tsc && npx esbuild .tsOut/module.js --bundle --minify --outfile=./dist/module.hal.ts --platform=node"
