@@ -1,7 +1,7 @@
 /**
  * Basic module structure
  */
-import { HalogenModuleOpts, Request, REQUEST_API_VERSION } from "./generated/declarations";
+import { HalogenModuleOpts, Request } from "./generated/declarations";
 import { Next } from "./generated/declarations";
 
 function MyModule(request: Request, next?: Next): void {
