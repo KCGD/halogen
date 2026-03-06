@@ -4,7 +4,7 @@
 
 import { Request, REQUEST_API_VERSION } from "../Request";
 
-import { HalogenModule, Next } from "../halogenModule";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 
 function HttpUpgrade(request: Request, next?: Next): void {
 	request.timings.push(["Http2Https", new Date()]);
@@ -57,10 +57,11 @@ function HttpUpgrade(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(HttpUpgrade, {
+export default {
+	run: HttpUpgrade,
 	isSource: false,
 	isSync: false,
 	name: "HttpUpgrade",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
-});
+} as HalogenModuleOpts;

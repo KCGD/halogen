@@ -43,7 +43,7 @@ import { PAGES } from "../builders/pages/error";
 import { isRelative } from "../util/common";
 import { LogFormat } from "../util/logFormatter";
 import { WORKER_SIGNALS } from "../workers/workers";
-import { HalogenModule, HalogenModuleInfoSchema, HalogenModuleSchema } from "./halogenModule";
+import { HalogenModule, HalogenModuleInfoSchema, HalogenModuleOpts, HalogenModuleSchema } from "./halogenModule";
 import { WsProxy } from "./wsProxy";
 import { NATIVE_MODULES } from "./modules/modules";
 
@@ -312,9 +312,20 @@ export function CreateHalogenServer(targetServer: string): void {
 	let MODULE_REG = {} as {[key:string]: HalogenModule};
 
 	// module register function
-	function _register_module(mod:HalogenModule) {
+	function _register_module(mod:HalogenModuleOpts) {
+		// create halogen module
+		let module;
+		try {
+			module = new HalogenModule(mod);
+		} catch (e) {
+			// module creation failed
+			Log(`E`, false, `Failed to build module ${mod.name}: ${e}`);
+			ipc.write(WORKER_SIGNALS.FAIL);
+			process.exit(1);
+		}
+
 		// test module against schema
-		let test_module = HalogenModuleSchema.safeParse(mod);
+		let test_module = HalogenModuleSchema.safeParse(module);
 		if(!test_module.success) {
 			let errors = test_module.error.issues.map((issue) => {
 				return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
@@ -322,7 +333,7 @@ export function CreateHalogenServer(targetServer: string): void {
 			throw `Module loading error: ${errors.join("\n")}`;
 		}
 
-		let info = mod.info();
+		let info = module.info();
 		let info_test = HalogenModuleInfoSchema.safeParse(info);
 		if(!info_test.success) {
 			let errors = info_test.error.issues.map((issue) => {
@@ -336,8 +347,8 @@ export function CreateHalogenServer(targetServer: string): void {
 			throw `Module conflict: ${info.name} previously registered.`;
 		}
 
-		Log(`I`, true, `Registered module: ${info.name}:${info.version}`);
-		MODULE_REG[info.name] = mod;
+		Log(`I`, true, `Pipeline:: register module: ${info.name}:${info.version}`);
+		MODULE_REG[info.name] = module;
 	}
 
 	/**
@@ -387,7 +398,7 @@ export function CreateHalogenServer(targetServer: string): void {
 	if (Server.ssl === "true") {
 		HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
 			try {
-				HttpRequestHandler(req, res, Server, HttpUpgrade);
+				HttpRequestHandler(req, res, Server, pipeline[0]);
 			} catch (e) {
 				Log(`E`, false, `Worker threw error: ${e}`);
 				console.error(e);
@@ -413,7 +424,7 @@ export function CreateHalogenServer(targetServer: string): void {
 	} else {
 		HTTP_SERVER = createServer({ keepAlive: true }, (req, res): void => {
 			try {
-				HttpRequestHandler(req, res, Server, HttpUpgrade);
+				HttpRequestHandler(req, res, Server, pipeline[0]);
 			} catch (e) {
 				Log(`E`, false, `Worker threw error: ${e}`);
 				console.error(e);

@@ -3,7 +3,7 @@
  */
 import { join, normalize } from "path";
 import { Request, REQUEST_API_VERSION } from "../Request";
-import { HalogenModule, Next } from "../halogenModule";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 import { existsSync } from "fs";
 
 function Fallbacks(request: Request, next?: Next): void {
@@ -63,10 +63,11 @@ function Fallbacks(request: Request, next?: Next): void {
 	return next && next(request);
 }
 
-export default new HalogenModule(Fallbacks, {
+export default {
+	run: Fallbacks,
 	isSource: false,
 	isSync: false,
 	name: "Fallbacks",
 	version: "1.0.0-0",
-	request_api_version: REQUEST_API_VERSION
-});
+	request_api_version: REQUEST_API_VERSION	
+} as HalogenModuleOpts;

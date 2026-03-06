@@ -1,7 +1,7 @@
 import { createReadStream, statSync } from "fs";
 import { join } from "path";
 import { Request, REQUEST_API_VERSION } from "../Request";
-import { HalogenModule, Next } from "../halogenModule";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 
 /**
  * This module handles reading the file off of the webroot. Handles partial content as well.
@@ -107,10 +107,11 @@ function PartialContent(request: Request, next?: Next): void {
 	next ? next(request) : 0;
 }
 
-export default new HalogenModule(PartialContent, {
+export default {
+	run: PartialContent,
 	isSource: false,
 	isSync: false,
 	name: "Content",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
-});
+} as HalogenModuleOpts;

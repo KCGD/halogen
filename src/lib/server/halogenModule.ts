@@ -9,7 +9,9 @@ export interface Run {
 	(request: Request, next?: Next): void;
 }
 
-export type halogenModuleOpts = {
+export interface HalogenModuleOpts {
+	run: Run;
+	next?: Next;
 	isSource: boolean;
 	isSync: boolean;
 	name: string;
@@ -45,9 +47,9 @@ export class HalogenModule {
 	private version: string;
 	private request_api_version: number;
 
-	constructor(runfunct: Run, opts: halogenModuleOpts, nextfunc?: Run) {
-		this.runner = runfunct;
-		this.next = nextfunc;
+	constructor(opts: HalogenModuleOpts) {
+		this.runner = opts.run;
+		this.next = opts.next;
 		this.isSource = opts.isSource;
 		this.isSync = opts.isSync;
 		this.name = opts.name;

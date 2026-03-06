@@ -1,4 +1,4 @@
-import { HalogenModule, Next } from "../halogenModule";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 import { Request, REQUEST_API_VERSION } from "../Request";
 
 /**
@@ -24,10 +24,11 @@ function Headers(request: Request, next?: Next): any {
 	next ? next(request) : 0;
 }
 
-export default new HalogenModule(Headers, {
+export default {
+	run: Headers,
 	isSource: false,
 	isSync: false,
 	name: "HttpHeaders",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
-});
+} as HalogenModuleOpts;

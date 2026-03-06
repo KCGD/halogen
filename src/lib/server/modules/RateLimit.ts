@@ -4,7 +4,7 @@
 
 import { Request, REQUEST_API_VERSION } from "../Request";
 import { CODES } from "../core";
-import { HalogenModule, Next } from "../halogenModule";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 
 //rate limit table
 type accessTime = { count: number; startTime: number };
@@ -57,10 +57,11 @@ function RateLimit(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(RateLimit, {
+export default {
+	run: RateLimit,
 	isSource: false,
 	isSync: true,
 	name: "RateLimit",
 	version: "1.0.0-0",
 	request_api_version: REQUEST_API_VERSION
-});
+} as HalogenModuleOpts;

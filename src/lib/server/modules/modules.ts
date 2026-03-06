@@ -13,6 +13,7 @@ import Fallbacks from "./Fallbacks";
 import HttpUpgrade from "./HttpUpgrade";
 import RateLimit from "./RateLimit";
 import ValidateUrl from "./ValidateUrl";
+import { HalogenModuleOpts } from "../halogenModule";
 
 export const NATIVE_MODULES = [
     HttpUpgrade,
@@ -30,4 +31,4 @@ export const NATIVE_MODULES = [
     SanitizeURL,
     Headers,
     Fallbacks
-]
+] as Array<HalogenModuleOpts>;
