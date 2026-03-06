@@ -38,7 +38,7 @@ export type Server = {
 	ratelimit: rl_config | undefined;
 	ssl_config: ssl_config | undefined;
 	security: securityOpts | undefined;
-	modules: Array<string>;
+	modules?: Array<string>;
 	pipeline: Array<string>;
 };
 /**
