@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Log } from "../util/debug";
 import { boolString } from "./halogenConfig";
+import { ModuleConfigSchema } from "./pluginSchema";
 
 /**
  * Define schemas for config validation
@@ -33,7 +34,8 @@ export const SiteConfigSchema = z.object({
 	AllowIndexing: z.array(z.string()).optional(),
 	ssl_config: SslConfigSchema.optional(),
 	headers: HeadersConfigSchema.optional(),
-	fallbacks: FallbacksConfigSchema.optional()
+	fallbacks: FallbacksConfigSchema.optional(),
+	module_config: ModuleConfigSchema.optional()
 });
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */

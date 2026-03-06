@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ModuleConfigSchema } from "./pluginSchema";
 
 /** primitives from your config system */
 export const BoolStringSchema = z.union([z.literal("true"), z.literal("false")]);
@@ -59,7 +60,8 @@ export const ServerSchema = z.object({
 	redirect: RedirectConfigSchema.optional(),
 	ratelimit: RateLimitConfigSchema.optional(),
 	ssl_config: SslConfigSchema.optional(),
-	security: SecurityOptsSchema.optional()
+	security: SecurityOptsSchema.optional(),
+	module_config: ModuleConfigSchema.optional()
 });
 
 /** ---- Halogencfg ---- */
