@@ -23,6 +23,7 @@ import { CreateWorkers, WORKER_SIGNALS } from "./lib/workers/workers";
 import { isSea } from "node:sea";
 import { failwith } from "./lib/util/common";
 import IPC from "./lib/ipc/forkedIpc";
+import { sdk_init } from "./lib/sdk/sdk_util";
 
 //rom import
 export let rom: any;
@@ -37,7 +38,12 @@ export enum Action {
 	Edsite = "edsite",
 	Edconfig = "edconfig",
 	Query = "query",
-	Goto = "goto"
+	Goto = "goto",
+	SDK = "sdk"
+}
+
+export enum SDK_Action {
+	Init = "init"
 }
 
 export enum Query {
@@ -60,6 +66,9 @@ export type processArgs = {
 	find: string[];
 	specify_editor: string | undefined;
 	config_path: string;
+	auto_yes: boolean;
+	sdk_action: SDK_Action | undefined;
+	sdk_deploy: string | undefined;
 };
 //define object for process arguments
 export var ProcessArgs: processArgs = {
@@ -75,7 +84,10 @@ export var ProcessArgs: processArgs = {
 	query: [],
 	find: [],
 	specify_editor: undefined,
-	config_path: "/etc/halogen/halogen.conf"
+	config_path: "/etc/halogen/halogen.conf",
+	auto_yes: false,
+	sdk_action: undefined,
+	sdk_deploy: undefined
 };
 
 //export global variables
@@ -174,6 +186,7 @@ for (let i = 0; i < process.argv.length; i++) {
 		case "mksite":
 		case "edconfig":
 		case "edsite":
+		case "sdk":
 			{
 				ProcessArgs.action = process.argv[i] as Action;
 				if (process.argv[i + 1] && process.argv[i + 2]) {
@@ -253,6 +266,24 @@ for (let i = 0; i < process.argv.length; i++) {
 				});
 			}
 			break;
+
+		/**
+		 * SDK
+		 */
+		case "sdk": {
+			ProcessArgs.sdk_action = next as SDK_Action;
+			
+			if(ProcessArgs.sdk_action === SDK_Action.Init) {
+				ProcessArgs.sdk_deploy = process.argv[i+2];
+			}
+		} break;
+
+		/**
+		 * Auto yes
+		 */
+		case "-y": {
+			ProcessArgs.auto_yes = true;
+		} break;
 
 		// build info
 		case "--build-info":
@@ -399,7 +430,7 @@ async function Main(): Promise<void> {
 		}
 
 		//determine action
-		function _action() {
+		async function _action() {
 			switch (ProcessArgs.action) {
 				//continue startup (this is the default)
 				case Action.Start:
@@ -824,6 +855,35 @@ async function Main(): Promise<void> {
 						EditConfig(Config, ProcessArgs.targetServer, ProcessArgs.targetSite);
 					}
 					break;
+
+				/**
+				 * SDK Action
+				 */
+				case Action.SDK: {
+					if(ProcessArgs.sdk_action === undefined) {
+						Log(`E`, false, `usage: halogen sdk <arg(s)>`);
+						process.exit(1);
+					}
+
+					switch (ProcessArgs.sdk_action) {
+						case SDK_Action.Init: {
+							if(typeof ProcessArgs.sdk_deploy !== "string") {
+								ProcessArgs.sdk_deploy = process.cwd();
+							}
+
+							try {
+								await sdk_init(ProcessArgs.sdk_deploy, ProcessArgs.auto_yes);
+							} catch (e) {
+								Log(`E`, false, `SDK Init failed: ${e}`);
+								process.exit(1);
+							}
+						} break;
+
+						default: {
+							Log(`E`, false, `Unknown SDK Action: ${ProcessArgs.sdk_action}`);
+						}
+					}
+				} break;
 
 				default: {
 					Log(`E`, false, `Unknown action: ${ProcessArgs.action}.`);
