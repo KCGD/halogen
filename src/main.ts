@@ -286,8 +286,11 @@ async function rom_preload() {
 	} else {
 		rom = (await import(unpacked_rom_path)).default;
 	}
+
+	return;
 }
-function Main(): void {
+
+async function Main(): Promise<void> {
 	if (ProcessArgs.showHelpDoc && cluster.isPrimary) {
 		rom.readFile("src/assets/helpdoc", (err: any, res: any) => {
 			console.log(res.toString());
@@ -337,13 +340,12 @@ function Main(): void {
 			let targetServer: string = process.env.HALOGEN_TARGET_SERVER;
 
 			//initialize the server
-			try {
-				CreateHalogenServer(targetServer);
-			} catch (e) {
-				Log(`E`, false, `Failed to start server: ${e}`);
-				ipc.write(WORKER_SIGNALS.FAIL);
-				return;
-			}
+			CreateHalogenServer(targetServer)
+				.catch((e) => {
+					Log(`E`, false, `Failed to start server: ${e}`);
+					ipc.write(WORKER_SIGNALS.FAIL);
+					return;
+				});
 		} else {
 			failwith(
 				`variable HALOGEN_TARGET_SERVER is not defined. Cannot determine target server.`
@@ -906,6 +908,6 @@ rom_preload()
 	.catch(() => {
 		console.error(`ERROR: Rom preload failed.`);
 	})
-	.then(() => {
-		Main();
+	.then(async () => {
+		await Main();
 	});
