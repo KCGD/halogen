@@ -29,15 +29,8 @@ import { ExplicitHeaders, Request, REQUEST_API_VERSION } from "./Request";
 import { join, normalize } from "path";
 import { parseSync } from "../config2/parseSync";
 import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
-import HttpUpgrade from "./modules/HttpUpgrade";
 
-import {
-	Server as HttpServer,
-	IncomingMessage,
-	OutgoingHttpHeaders,
-	ServerResponse,
-	createServer
-} from "http";
+import { Server as HttpServer, IncomingMessage, ServerResponse, createServer } from "http";
 import { SecureContext, SecureContextOptions, createSecureContext } from "tls";
 import { PAGES } from "../builders/pages/error";
 import { isRelative } from "../util/common";
@@ -216,7 +209,9 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 						hostnameMap[hostnames[ii]] = thisConfig;
 					} else {
 						//warn of redefenition of hostname
-						fail(`Hostname ${hostnames[ii]} is defined multiple times (between "${hostnameMap[hostnames[ii]].name}" and "${thisConfig.name}").`);
+						fail(
+							`Hostname ${hostnames[ii]} is defined multiple times (between "${hostnameMap[hostnames[ii]].name}" and "${thisConfig.name}").`
+						);
 					}
 				}
 
@@ -228,7 +223,9 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 					let sec_keys = Object.keys(thisConfig.ssl_config);
 					if (!sec_keys.includes("cert") || !sec_keys.includes("key")) {
 						// error worker (incomplete cert description)
-						fail(`Incomplete secure context definition on site ${thisConfig.name}. Missing required fields cert, key.`);
+						fail(
+							`Incomplete secure context definition on site ${thisConfig.name}. Missing required fields cert, key.`
+						);
 					}
 
 					// make sure files exist
@@ -247,7 +244,9 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 						}
 
 						if (!existsSync(searchpath)) {
-							fail(`ssl_config in site ${thisConfig.name}: cannot find "${key}" at ${searchpath}`);
+							fail(
+								`ssl_config in site ${thisConfig.name}: cannot find "${key}" at ${searchpath}`
+							);
 						}
 					}
 
@@ -321,7 +320,9 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 
 		// check for module API version
 		if (info.api_version !== REQUEST_API_VERSION) {
-			fail(`Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`);
+			fail(
+				`Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`
+			);
 		}
 
 		// register module
@@ -625,7 +626,7 @@ function normalizeHost(h: string): string {
 	return h.toLowerCase().split(":")[0].replace(/\.$/, "");
 }
 
-function fail(message?:any): never {
+function fail(message?: any): never {
 	Log(`E`, false, message);
 	ipc.write(WORKER_SIGNALS.FAIL);
 	process.exit(1);
