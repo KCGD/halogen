@@ -1,15 +1,20 @@
 /**
  * Basic module structure
  */
-import { HalogenModuleOpts, Request, Next } from "./generated/declarations";
+import { HalogenModuleOpts, Next, Request, Server } from "./generated/declarations";
+
+function init(server:Server): any {
+	console.log("Module initialized!");
+}
 
 function MyModule(request: Request, next?: Next): void {
-	console.log(`Hello from my module!`);
+	console.log(`Module recieved request!`);
 	next ? next(request) : null;
 }
 
 export default {
 	run: MyModule,
+	init: init,
 	name: "MyModule",
 	isSource: false,
 	isSync: false,

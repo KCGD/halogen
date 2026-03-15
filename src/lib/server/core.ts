@@ -23,7 +23,7 @@ import { Server } from "../config2/halogenConfig";
 import IPC from "../ipc/forkedIpc";
 import { Log } from "../util/debug";
 import { AccessLog, ServerLog } from "../workers/workerlogopts";
-import { ExplicitHeaders, Request, REQUEST_API_VERSION } from "./Request";
+import { ExplicitHeaders, REQUEST_API_VERSION, Request } from "./Request";
 
 //halogen modules
 import { join, normalize } from "path";
@@ -42,8 +42,8 @@ import {
 	HalogenModuleOpts,
 	HalogenModuleSchema
 } from "./halogenModule";
-import { WsProxy } from "./wsProxy";
 import { NATIVE_MODULES } from "./modules/modules";
+import { WsProxy } from "./wsProxy";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
@@ -294,7 +294,7 @@ export async function CreateHalogenServer(targetServer: string): Promise<void> {
 		// create halogen module
 		let module;
 		try {
-			module = new HalogenModule(mod);
+			module = new HalogenModule(mod, Server);
 		} catch (e) {
 			// module creation failed
 			fail(`Failed to build module ${mod.name}: ${e}`);

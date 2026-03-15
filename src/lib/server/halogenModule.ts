@@ -1,6 +1,7 @@
+import { z } from "zod";
+import { Server } from "../config2/halogenConfig";
 import { Log } from "../util/debug";
 import { Request } from "./Request";
-import { z } from "zod";
 
 export interface Next {
 	(request: Request): void;
@@ -17,6 +18,7 @@ export interface HalogenModuleOpts {
 	name: string;
 	version: string;
 	request_api_version: number;
+	init?: (server: Server) => any;
 }
 
 export const HalogenModuleSchema = z.object({
@@ -27,7 +29,8 @@ export const HalogenModuleSchema = z.object({
 	name: z.string(),
 	version: z.string(),
 	request_api_version: z.int(),
-	run: z.function()
+	run: z.function(),
+	init: z.function().optional()
 });
 
 export const HalogenModuleInfoSchema = z.object({
@@ -47,7 +50,7 @@ export class HalogenModule {
 	private version: string;
 	private request_api_version: number;
 
-	constructor(opts: HalogenModuleOpts) {
+	constructor(opts: HalogenModuleOpts, server:Server) {
 		this.runner = opts.run;
 		this.next = opts.next;
 		this.isSource = opts.isSource;
@@ -58,6 +61,15 @@ export class HalogenModule {
 
 		//bind run to this to ensure context
 		this.run = this.run.bind(this);
+
+		// run init function if defined
+		if(opts.init) {
+			try {
+				opts.init(server);
+			} catch (e) {
+				throw `Error initializing module "${opts.name}": ${e}`;
+			}
+		}
 	}
 
 	public setNext(module: HalogenModule): void {
