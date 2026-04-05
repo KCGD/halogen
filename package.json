@@ -1,6 +1,6 @@
 {
 	"name": "halogen",
-	"version": "2.0.0-1",
+	"version": "2.0.1-0",
 	"description": "Halogen web server",
 	"packageOpts": {
 		"section": "base",
@@ -17,7 +17,6 @@
 		"pkg-debian:aarch64": "node scripts/packaging/mkcontrol debian_aarch64 && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
 		"pkg-debian:x86_64": "node scripts/packaging/mkcontrol debian_x86_64  && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
 		"pkg-all": "yarn pkg-arch && yarn pkg-debian",
-		"dev": "yarn run nodemon --watch src -e ts --exec \"yarn start\"",
 		"lint": "yarn prettier . --write",
 		"start": "yarn build auto --dev && yarn start:run",
 		"start:run": "sudo node src/.tsOut/main"
@@ -34,7 +33,6 @@
 		"@typescript/native-preview": "^7.0.0-dev.20251205.1",
 		"backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
 		"cli-color": "^2.0.3",
-		"nodemon": "^3.1.4",
 		"postject": "^1.0.0-alpha.6",
 		"prettier": "^3.6.2",
 		"rollup": "^4.59.0",
