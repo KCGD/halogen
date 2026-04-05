@@ -6,6 +6,18 @@ import { Server } from "../config2/halogenConfig";
 import { SiteConfig } from "../config2/siteConfig";
 import { hostnameMap } from "./core";
 
+/**
+ * TODO:
+ * Fix websocker proxy
+ * leaves out:
+ * 	- cookies
+ * 	- pathname
+ * 	- searchparams
+ * 	- custom headers
+ * @param HttpServer 
+ * @param Server 
+ */
+
 export function WsProxy(HttpServer: Http2SecureServer | HttpServer, Server: Server): void {
 	const wss = new WebSocketServer({
 		noServer: true
