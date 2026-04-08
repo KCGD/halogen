@@ -17,12 +17,18 @@ wsProxy.on("error", (err, req, socket) => {
 	Log("E", true, `WS Proxy error: ${err instanceof Error ? err.message : String(err)}`);
 
 	if (socket && "end" in socket) {
-		try { socket.end(); } catch {}
+		try {
+			socket.end();
+		} catch {}
 	}
 });
 
 wsProxy.on("proxyReqWs", (proxyReq, req, socket, options) => {
-	Log("I", true, `WS:: PROXY ${req.headers.host}${req.url ?? ""} -> ${String(options.target)}${req.url ?? ""}`);
+	Log(
+		"I",
+		true,
+		`WS:: PROXY ${req.headers.host}${req.url ?? ""} -> ${String(options.target)}${req.url ?? ""}`
+	);
 });
 
 export function WsProxy(HttpServer: Http2SecureServer | HttpServer, Server: Server): void {
@@ -45,7 +51,11 @@ export function WsProxy(HttpServer: Http2SecureServer | HttpServer, Server: Serv
 
 			let matchKey: string | null = null;
 			for (const key of fwds) {
-				if (key === "*" || incoming.pathname === key || incoming.pathname.startsWith(key.endsWith("/") ? key : key + "/")) {
+				if (
+					key === "*" ||
+					incoming.pathname === key ||
+					incoming.pathname.startsWith(key.endsWith("/") ? key : key + "/")
+				) {
 					if (!matchKey || key.length > matchKey.length) {
 						matchKey = key;
 					}
@@ -79,7 +89,8 @@ export function WsProxy(HttpServer: Http2SecureServer | HttpServer, Server: Serv
 			const headers: Record<string, string> = {};
 
 			if (typeof req.headers.cookie === "string") headers.cookie = req.headers.cookie;
-			if (typeof req.headers.authorization === "string") headers.authorization = req.headers.authorization;
+			if (typeof req.headers.authorization === "string")
+				headers.authorization = req.headers.authorization;
 			if (typeof req.headers.origin === "string") headers.origin = req.headers.origin;
 			if (typeof req.headers["sec-websocket-protocol"] === "string") {
 				headers["sec-websocket-protocol"] = req.headers["sec-websocket-protocol"];

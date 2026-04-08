@@ -50,7 +50,7 @@ export class HalogenModule {
 	private version: string;
 	private request_api_version: number;
 
-	constructor(opts: HalogenModuleOpts, server:Server) {
+	constructor(opts: HalogenModuleOpts, server: Server) {
 		this.runner = opts.run;
 		this.next = opts.next;
 		this.isSource = opts.isSource;
@@ -63,7 +63,7 @@ export class HalogenModule {
 		this.run = this.run.bind(this);
 
 		// run init function if defined
-		if(opts.init) {
+		if (opts.init) {
 			try {
 				opts.init(server);
 			} catch (e) {

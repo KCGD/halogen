@@ -3,7 +3,7 @@
  */
 import { HalogenModuleOpts, Next, Request, Server } from "./generated/declarations";
 
-function init(server:Server): any {
+function init(server: Server): any {
 	console.log("Module initialized!");
 }
 
