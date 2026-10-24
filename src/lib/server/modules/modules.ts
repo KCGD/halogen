@@ -14,8 +14,10 @@ import HttpUpgrade from "./HttpUpgrade";
 import RateLimit from "./RateLimit";
 import ValidateUrl from "./ValidateUrl";
 import { HalogenModuleOpts } from "../halogenModule";
+import BrotliBlock from "./BrotliBlock";
 
 export const NATIVE_MODULES = [
+	BrotliBlock,
 	HttpUpgrade,
 	RateLimit,
 	ValidateUrl,
