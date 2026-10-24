@@ -19,7 +19,7 @@ else
 fi
 
 #node definitions
-NODEVER="22.21.1"
+NODEVER="22.23.4"
 NODE="v$NODEVER-$PLATFORM-$ARCH"
 NODEURL="https://nodejs.org/dist/v$NODEVER/node-$NODE.tar.xz"
 YARN="1.22.22"
