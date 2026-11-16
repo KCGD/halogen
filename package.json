@@ -31,7 +31,6 @@
 		"@types/validator": "^13.11.9",
 		"@types/ws": "^8.5.10",
 		"@typescript/native-preview": "^7.0.0-dev.20251205.1",
-		"backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
 		"cli-color": "^2.0.3",
 		"postject": "^1.0.0-alpha.6",
 		"prettier": "^3.6.2",
@@ -41,6 +40,7 @@
 		"typescript": "^5.0.4"
 	},
 	"dependencies": {
+		"backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
 		"constants": "^0.0.2",
 		"esbuild": "^0.25.5",
 		"http-proxy": "^1.18.1",
