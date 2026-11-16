@@ -2,18 +2,18 @@
  * This module is responsible for handling base redirects (eg: http --> https)
  */
 
-import { Request } from "../Request";
-import { terminate } from "../core";
-import { HalogenModule, Next } from "../halogenModule";
+import { Request, REQUEST_API_VERSION } from "../Request";
 
-function HttpRedirect(request: Request, next?: Next): void {
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
+
+function HttpUpgrade(request: Request, next?: Next): void {
 	request.timings.push(["Http2Https", new Date()]);
 
 	let host: string | undefined = request.explicitHeaders.host;
 
 	// fail if no hostname provided
 	if (!host) {
-		return terminate(request, 400);
+		return request.terminate(400);
 	}
 
 	// see if host is excluded
@@ -39,7 +39,7 @@ function HttpRedirect(request: Request, next?: Next): void {
 			});
 			request.res.end();
 		} catch (e) {
-			return terminate(request, 400);
+			return request.terminate(400);
 		}
 
 		//log redirection
@@ -57,8 +57,11 @@ function HttpRedirect(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(HttpRedirect, {
+export default {
+	run: HttpUpgrade,
 	isSource: false,
 	isSync: false,
-	name: "Http Redirect"
-});
+	name: "HttpUpgrade",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+} as HalogenModuleOpts;

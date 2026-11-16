@@ -1,120 +1,111 @@
-import { Server as HttpServer } from "http";
+import { Server as HttpServer, IncomingMessage } from "http";
 import { Http2SecureServer } from "http2";
-import { join, normalize, relative, sep } from "path";
-import { MessageEvent, WebSocket, WebSocketServer } from "ws";
+import HttpProxy from "http-proxy";
+import { Socket } from "net";
 import { Server } from "../config2/halogenConfig";
 import { SiteConfig } from "../config2/siteConfig";
 import { hostnameMap } from "./core";
+import { Log } from "../util/debug";
+
+const wsProxy = HttpProxy.createProxyServer({
+	ws: true,
+	changeOrigin: true,
+	xfwd: true
+});
+
+wsProxy.on("error", (err, req, socket) => {
+	Log("E", true, `WS Proxy error: ${err instanceof Error ? err.message : String(err)}`);
+
+	if (socket && "end" in socket) {
+		try {
+			socket.end();
+		} catch {}
+	}
+});
+
+wsProxy.on("proxyReqWs", (proxyReq, req, socket, options) => {
+	Log(
+		"I",
+		true,
+		`WS:: PROXY ${req.headers.host}${req.url ?? ""} -> ${String(options.target)}${req.url ?? ""}`
+	);
+});
 
 export function WsProxy(HttpServer: Http2SecureServer | HttpServer, Server: Server): void {
-	const wss = new WebSocketServer({
-		noServer: true
-	});
-
-	/**
-	 * Handle http1.1 (upgrade) to ws
-	 */
-	HttpServer.on("upgrade", (req, socket, head): void => {
-		wss.handleUpgrade(req, socket, head, (ws): void => {
-			wss.emit("connection", ws, req);
-
-			if (!req.headers["host"] || !hostnameMap[req.headers["host"]]) {
-				ws.close();
+	HttpServer.on("upgrade", (req: IncomingMessage, socket: Socket, head: Buffer): void => {
+		try {
+			const host = req.headers.host;
+			if (!host || !hostnameMap[host]) {
+				socket.end();
 				return;
-			} else {
-				let site: SiteConfig = hostnameMap[req.headers["host"]];
+			}
 
-				// make sure site has forwards
-				if (!site.forwards_ws) {
-					// close socket and return
-					ws.close(1008);
-					return;
-				}
+			const site: SiteConfig = hostnameMap[host];
+			if (!site.forwards_ws) {
+				socket.end();
+				return;
+			}
 
-				let fwds: string[] = Object.keys(site.forwards_ws);
-				let doingFwd: boolean = false;
+			const incoming = new URL(req.url ?? "/", "http://placeholder");
+			const fwds = Object.keys(site.forwards_ws);
 
-				for (let i = 0; i < fwds.length; i++) {
-					if (
-						(normalize(req.url).startsWith(normalize(fwds[i])) || fwds[i] == "*") &&
-						!doingFwd
-					) {
-						//forward match found
-						//url is registered to have a forward.
-						doingFwd = true;
-						let fwdUrl = new URL(site.forwards_ws[fwds[i]]);
-
-						//modify url header relative to api path
-						req.url = join(sep, relative(fwds[i], req.url));
-
-						/**
-						 * generate forward headers
-						 * //by="[::ffff:127.0.0.1]:17443";for="[::ffff:127.0.0.1]:51576";proto=[http/https];host=[host]
-						 */
-						let fwd_header = `by="[::ffff:127.0.0.1]:${Server.workerport}";for="[${fwdUrl.hostname}]:${fwdUrl.port}";proto=${Server.ssl === "true" ? "https" : "http"};host=${req.headers.host}`;
-
-						let messageBacklog: MessageEvent[] = [] as MessageEvent[];
-
-						let proxy = new WebSocket(site.forwards_ws[fwds[i]], {
-							headers: {
-								forwarded: fwd_header
-							}
-						});
-						proxy.onopen = function () {
-							/**
-							 * forward
-							 */
-
-							//flush message backlog to proxy
-							for (let ii = 0; ii < messageBacklog.length; ii++) {
-								proxy.send(messageBacklog[ii].data);
-							}
-
-							ws.onmessage = function (message) {
-								proxy.send(message.data);
-							};
-
-							proxy.onmessage = function (message) {
-								ws.send(message.data);
-							};
-
-							//handle websocket closing
-							ws.onclose = function () {
-								proxy.close();
-							};
-							proxy.onclose = function () {
-								ws.close();
-							};
-
-							//handle errors
-							ws.onerror = function (event) {
-								proxy.close(1);
-							};
-							proxy.onerror = function (e) {
-								ws.close(1);
-							};
-						};
-
-						/**
-						 * Proxy socket can take time to connect, which causes error if message is sent immidiately
-						 * ws onmessage is redefined when proxy is connected. Before that event, messages go here.
-						 * Store in message backlog till proxy is connected
-						 */
-						ws.onmessage = function (message) {
-							messageBacklog.push(message);
-						};
+			let matchKey: string | null = null;
+			for (const key of fwds) {
+				if (
+					key === "*" ||
+					incoming.pathname === key ||
+					incoming.pathname.startsWith(key.endsWith("/") ? key : key + "/")
+				) {
+					if (!matchKey || key.length > matchKey.length) {
+						matchKey = key;
 					}
 				}
 			}
-		});
-	});
 
-	/**
-	 * Handle websocket functionality
-	 */
-	wss.on("connection", (ws): void => {
-		// if(ws.)
+			if (!matchKey) {
+				socket.end();
+				return;
+			}
+
+			const target = new URL(site.forwards_ws[matchKey]);
+
+			let rewrittenPath = incoming.pathname;
+			if (matchKey !== "*") {
+				if (incoming.pathname === matchKey) {
+					rewrittenPath = "/";
+				} else if (incoming.pathname.startsWith(matchKey + "/")) {
+					rewrittenPath = incoming.pathname.slice(matchKey.length) || "/";
+				}
+			}
+
+			target.pathname = rewrittenPath;
+			target.search = incoming.search;
+
+			// Important: http-proxy uses req.url for the upstream path
+			req.url = target.pathname + target.search;
+
+			Log("I", true, `WS:: CONNECT [${target.toString()}]`);
+
+			const headers: Record<string, string> = {};
+
+			if (typeof req.headers.cookie === "string") headers.cookie = req.headers.cookie;
+			if (typeof req.headers.authorization === "string")
+				headers.authorization = req.headers.authorization;
+			if (typeof req.headers.origin === "string") headers.origin = req.headers.origin;
+			if (typeof req.headers["sec-websocket-protocol"] === "string") {
+				headers["sec-websocket-protocol"] = req.headers["sec-websocket-protocol"];
+			}
+
+			wsProxy.ws(req, socket, head, {
+				target: target.origin,
+				changeOrigin: true,
+				xfwd: true,
+				secure: target.protocol === "wss:",
+				headers
+			});
+		} catch (e) {
+			Log("E", false, `WS Proxy error: ${e instanceof Error ? e.message : String(e)}`);
+			socket.end();
+		}
 	});
 }
-
-//https://github.com/websockets/ws/issues/1458

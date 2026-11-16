@@ -1,16 +1,16 @@
 import { existsSync, lstatSync } from "fs";
-import { Request } from "../Request";
-import { HalogenModule, Next } from "../halogenModule";
+import { Request, REQUEST_API_VERSION } from "../Request";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 import { isAbsolute, join, normalize, parse, relative } from "path";
 import { Contains, GetPerms } from "../../fsUtil/access";
-import { CODES, DANGEROUS_EXTENSIONS, terminate } from "../core";
+import { CODES, DANGEROUS_EXTENSIONS } from "../core";
 
 function FileAccess(request: Request, next?: Next): void {
 	request.timings.push(["FileAccess", new Date()]);
 
 	//site must be registered in sever to access files.
 	if (!request.site) {
-		return terminate(request, 400);
+		return request.terminate(400);
 	} else {
 		//generate path and check for existance
 		let path: string;
@@ -33,13 +33,13 @@ function FileAccess(request: Request, next?: Next): void {
 
 		//check if path exists
 		if (!existsSync(path)) {
-			return terminate(request, 404);
+			return request.terminate(404);
 		}
 
 		//check if accessable
 		else if (!Contains(GetPerms(path), ["r"])) {
 			//halogen not allowed to read resource
-			return terminate(request, 403);
+			return request.terminate(403);
 		}
 
 		// check if file contains dangerous extension
@@ -61,7 +61,7 @@ function FileAccess(request: Request, next?: Next): void {
 					)
 				) {
 					// 404 - pretend it does not exist
-					return terminate(request, 404);
+					return request.terminate(404);
 				}
 			}
 		}
@@ -72,7 +72,7 @@ function FileAccess(request: Request, next?: Next): void {
 		// check if accessing a symlink
 		if (STAT.isSymbolicLink() && !request.site.follow_symlinks) {
 			// do not follow symbolic links if not allowed
-			return terminate(request, 403, undefined, { rescode: CODES.NO_FOLLOW_SYMLINKS });
+			return request.terminate(403, undefined, { rescode: CODES.NO_FOLLOW_SYMLINKS });
 		}
 
 		// check if reading a directory
@@ -124,7 +124,7 @@ function FileAccess(request: Request, next?: Next): void {
 
 			// trying to access non-indexed directory, 403
 			if (!doing_index) {
-				return terminate(request, 403);
+				return request.terminate(403);
 			}
 
 			// forward request to be indexed
@@ -138,8 +138,11 @@ function FileAccess(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(FileAccess, {
+export default {
+	run: FileAccess,
 	isSource: false,
 	isSync: false,
-	name: "File Access"
-});
+	name: "FileAccess",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+} as HalogenModuleOpts;

@@ -2,6 +2,8 @@ node_modules/
 Build/
 Dist/
 .tsOut
+src/assets/sdk/src/generated
+src/assets/sdk/node_modules
 .vars
 .bin
 package-lock.json

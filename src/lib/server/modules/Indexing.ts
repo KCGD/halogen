@@ -2,12 +2,12 @@
  * Module handles directory indexing
  */
 
-import { isAbsolute, join, normalize, parse, relative, sep } from "path";
-import { Request } from "../Request";
-import { HalogenModule, Next } from "../halogenModule";
+import { isAbsolute, join, normalize, parse, sep } from "path";
+import { Request, REQUEST_API_VERSION } from "../Request";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 import { readdirSync, statSync } from "fs";
 import { BuildIndexPage } from "../../builders/index/indexBuilder";
-import { DANGEROUS_EXTENSIONS, terminate } from "../core";
+import { DANGEROUS_EXTENSIONS } from "../core";
 
 function Indexing(request: Request, next?: Next): void {
 	request.timings.push(["Indexing", new Date()]);
@@ -136,7 +136,7 @@ function Indexing(request: Request, next?: Next): void {
 			} else if (isdir) {
 				// accessing directory without indexing allowed
 				console.log("directory read without index");
-				return terminate(request, 404);
+				return request.terminate(404);
 			} else {
 				// normal directory
 				next ? next(request) : 0;
@@ -145,4 +145,11 @@ function Indexing(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(Indexing, { isSource: false, isSync: false, name: "Index Page" });
+export default {
+	run: Indexing,
+	isSource: false,
+	isSync: false,
+	name: "Index",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+} as HalogenModuleOpts;

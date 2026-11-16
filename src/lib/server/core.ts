@@ -23,42 +23,27 @@ import { Server } from "../config2/halogenConfig";
 import IPC from "../ipc/forkedIpc";
 import { Log } from "../util/debug";
 import { AccessLog, ServerLog } from "../workers/workerlogopts";
-import { ExplicitHeaders, Request } from "./Request";
+import { ExplicitHeaders, REQUEST_API_VERSION, Request } from "./Request";
 
 //halogen modules
-import { join } from "path";
+import { join, normalize } from "path";
 import { parseSync } from "../config2/parseSync";
 import { SiteConfig, ValidateSiteConfig } from "../config2/siteConfig";
-import Http2Https from "./modules/HttpRedirect";
-import RateLimit from "./modules/RateLimit";
-import ValidateUrl from "./modules/ValidateUrl";
 
-import {
-	Server as HttpServer,
-	IncomingMessage,
-	OutgoingHttpHeaders,
-	ServerResponse,
-	createServer
-} from "http";
+import { Server as HttpServer, IncomingMessage, ServerResponse, createServer } from "http";
 import { SecureContext, SecureContextOptions, createSecureContext } from "tls";
 import { PAGES } from "../builders/pages/error";
 import { isRelative } from "../util/common";
 import { LogFormat } from "../util/logFormatter";
 import { WORKER_SIGNALS } from "../workers/workers";
-import { HalogenModule } from "./halogenModule";
-import ConvertURL from "./modules/ConvertURL";
-import DefaultPagePriority from "./modules/DefaultPagePriority";
-import FileAccess from "./modules/FileAccess";
-import HSTS from "./modules/HSTS";
-import HttpFwd from "./modules/HttpFwd";
-import Indexing from "./modules/Indexing";
-import MimeType from "./modules/MimeType";
-import PartialContent from "./modules/PartialContent";
-import RelativePathProtect from "./modules/RelativePathProtections";
-import SanitizeURL from "./modules/SanitizeURL";
-import Headers from "./modules/Headers";
+import {
+	HalogenModule,
+	HalogenModuleInfoSchema,
+	HalogenModuleOpts,
+	HalogenModuleSchema
+} from "./halogenModule";
+import { NATIVE_MODULES } from "./modules/modules";
 import { WsProxy } from "./wsProxy";
-import Fallbacks from "./modules/Fallbacks";
 
 //CONSTANTS
 export const RESPONSE_DATA_STREAM_NAME: string = "res";
@@ -122,7 +107,7 @@ let ipc: IPC;
  * @param config - the server configuration object
  * @param targetServer - the server to start (must exist as server object in config)
  */
-export function CreateHalogenServer(targetServer: string): void {
+export async function CreateHalogenServer(targetServer: string): Promise<void> {
 	// create IPC wrapper instance between worker and parent
 	ipc = new IPC();
 	ipc.check();
@@ -130,9 +115,7 @@ export function CreateHalogenServer(targetServer: string): void {
 	// define server from targetserver
 	let Server: Server = Config.servers[targetServer];
 	if (!Server) {
-		Log(`E`, false, `Server ${targetServer} does not exist.`);
-		ipc.write(WORKER_SIGNALS.FAIL);
-		process.exit(1);
+		fail(`Server ${targetServer} does not exist.`);
 	}
 
 	/**
@@ -226,13 +209,9 @@ export function CreateHalogenServer(targetServer: string): void {
 						hostnameMap[hostnames[ii]] = thisConfig;
 					} else {
 						//warn of redefenition of hostname
-						Log(
-							`E`,
-							false,
+						fail(
 							`Hostname ${hostnames[ii]} is defined multiple times (between "${hostnameMap[hostnames[ii]].name}" and "${thisConfig.name}").`
 						);
-						ipc.write(WORKER_SIGNALS.FAIL);
-						process.exit(1);
 					}
 				}
 
@@ -244,13 +223,9 @@ export function CreateHalogenServer(targetServer: string): void {
 					let sec_keys = Object.keys(thisConfig.ssl_config);
 					if (!sec_keys.includes("cert") || !sec_keys.includes("key")) {
 						// error worker (incomplete cert description)
-						Log(
-							`E`,
-							false,
+						fail(
 							`Incomplete secure context definition on site ${thisConfig.name}. Missing required fields cert, key.`
 						);
-						ipc.write(WORKER_SIGNALS.FAIL);
-						process.exit(1);
 					}
 
 					// make sure files exist
@@ -269,13 +244,9 @@ export function CreateHalogenServer(targetServer: string): void {
 						}
 
 						if (!existsSync(searchpath)) {
-							Log(
-								`E`,
-								false,
+							fail(
 								`ssl_config in site ${thisConfig.name}: cannot find "${key}" at ${searchpath}`
 							);
-							ipc.write(WORKER_SIGNALS.FAIL);
-							process.exit(1);
 						}
 					}
 
@@ -299,13 +270,7 @@ export function CreateHalogenServer(targetServer: string): void {
 
 						ctx = createSecureContext(ctx_options);
 					} catch (e) {
-						Log(
-							`E`,
-							false,
-							`Error creating secure context for ${thisConfig.name}: ${e}`
-						);
-						ipc.write(WORKER_SIGNALS.FAIL);
-						process.exit(1);
+						fail(`Error creating secure context for ${thisConfig.name}: ${e}`);
 					}
 
 					// assign secure context to context map
@@ -319,65 +284,123 @@ export function CreateHalogenServer(targetServer: string): void {
 
 	/**
 	 *
-	 * ----- START PIPELINE -----
+	 * Load modules
+	 *
 	 */
+	let MODULE_REG = {} as { [key: string]: HalogenModule };
 
-	//Logged
-	Http2Https.setNext(RateLimit);
-	//TESTING AREA
+	// module register function
+	function _register_module(mod: HalogenModuleOpts) {
+		// create halogen module
+		let module;
+		try {
+			module = new HalogenModule(mod, Server);
+		} catch (e) {
+			// module creation failed
+			fail(`Failed to build module ${mod.name}: ${e}`);
+		}
 
-	//Logged
-	RateLimit.setNext(ValidateUrl);
+		// test module against schema
+		let test_module = HalogenModuleSchema.safeParse(module);
+		if (!test_module.success) {
+			let errors = test_module.error.issues.map((issue) => {
+				return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
+			});
+			throw `Module loading error: ${errors.join("\n")}`;
+		}
 
-	//Logged
-	ValidateUrl.setNext(HSTS);
+		let info = module.info();
+		let info_test = HalogenModuleInfoSchema.safeParse(info);
+		if (!info_test.success) {
+			let errors = info_test.error.issues.map((issue) => {
+				return `|\t${issue.message}. Reading property [${issue.path.join(".")}]`;
+			});
+			throw `Module info verification error: ${errors.join("\n")}`;
+		}
 
-	//HSTS
-	//Logging not needed
-	HSTS.setNext(RelativePathProtect);
+		// check for module API version
+		if (info.api_version !== REQUEST_API_VERSION) {
+			fail(
+				`Module load error: API version missmatch: ${info.name}:${info.version} expects API ${info.api_version}, vs hosts's API: ${REQUEST_API_VERSION}`
+			);
+		}
 
-	// Relative path protections
-	RelativePathProtect.setNext(HttpFwd);
+		// register module
+		if (typeof MODULE_REG[info.name] !== "undefined") {
+			throw `Module conflict: ${info.name} previously registered.`;
+		}
 
-	//forwarding
-	//Logged
-	HttpFwd.setNext(ConvertURL);
+		Log(`I`, true, `Pipeline:: register module: ${info.name}:${info.version}`);
+		MODULE_REG[info.name] = module;
+	}
 
-	//convert url out of url form
-	//Logging not needed
-	ConvertURL.setNext(SanitizeURL);
+	/**
+	 * Register native modules
+	 */
+	for (const MOD of NATIVE_MODULES) {
+		try {
+			_register_module(MOD);
+		} catch (e) {
+			fail(`Failed to register native module: ${e}`);
+		}
+	}
 
-	//sanitize url components (XSS Prevention)
-	//Logging not needed
-	SanitizeURL.setNext(Fallbacks);
+	/**
+	 * Register forgien modules
+	 */
+	if (Server.modules) {
+		for (const MOD of Server.modules.map((p) => normalize(p))) {
+			// make sure it exists
+			if (!existsSync(MOD)) {
+				fail(`Module not found: ${MOD}`);
+			}
 
-	// URL / SPA fallbacks
-	Fallbacks.setNext(DefaultPagePriority);
+			let mod_op;
+			try {
+				mod_op = (await import(MOD)).default.default;
 
-	//Default page
-	//No logging needed
-	DefaultPagePriority.setNext(FileAccess);
+				if (typeof mod_op !== "object") {
+					throw `Module has no default export.`;
+				}
+			} catch (e) {
+				fail(`Module load error: Failed to import "${MOD}": ${e}`);
+			}
 
-	//LOCAL FILES
-	//Logged
-	FileAccess.setNext(MimeType);
-
-	//TESTING - Mimes
-	//Logging not needed
-	MimeType.setNext(Headers);
-
-	// HEADERS
-	Headers.setNext(Indexing);
-
-	//Indexing
-	//Logged - Reveiw for resbytes
-	Indexing.setNext(PartialContent);
+			// try registering module
+			try {
+				_register_module(mod_op);
+			} catch (e) {
+				fail(`Failed to register module "${MOD}": ${e}`);
+			}
+		}
+	}
 
 	/**
 	 *
-	 *  ----- END PIPELINE -----
+	 * Establish pipeline
 	 *
 	 */
+	let pipeline = [] as Array<HalogenModule>;
+
+	// load all modules into pipeline as sequence
+	for (const mod_name of Server.pipeline) {
+		// check if module was registered
+		if (typeof MODULE_REG[mod_name] === "undefined") {
+			fail(`Module not registered: ${mod_name}`);
+		}
+
+		pipeline.push(MODULE_REG[mod_name]);
+
+		// link modules
+		if (pipeline.length > 1) {
+			pipeline[pipeline.length - 2].setNext(pipeline[pipeline.length - 1]);
+			Log(
+				`I`,
+				true,
+				`Pipeline:: Link [${pipeline[pipeline.length - 2].info().name}] --> [${pipeline[pipeline.length - 1].info().name}]`
+			);
+		}
+	}
 
 	/**
 	 * Create the HTTP server
@@ -387,10 +410,9 @@ export function CreateHalogenServer(targetServer: string): void {
 	if (Server.ssl === "true") {
 		HTTP_SERVER = createSecureServer(serverSettings, (req, res): void => {
 			try {
-				HttpRequestHandler(req, res, Server, Http2Https);
+				HttpRequestHandler(req, res, Server, pipeline[0]);
 			} catch (e) {
-				Log(`E`, false, `Worker threw error: ${e}`);
-				console.error(e);
+				fail(`Worker threw error: ${e}`);
 			}
 		});
 
@@ -413,10 +435,9 @@ export function CreateHalogenServer(targetServer: string): void {
 	} else {
 		HTTP_SERVER = createServer({ keepAlive: true }, (req, res): void => {
 			try {
-				HttpRequestHandler(req, res, Server, Http2Https);
+				HttpRequestHandler(req, res, Server, pipeline[0]);
 			} catch (e) {
-				Log(`E`, false, `Worker threw error: ${e}`);
-				console.error(e);
+				fail(`Worker threw error: ${e}`);
 			}
 		});
 
@@ -432,8 +453,7 @@ export function CreateHalogenServer(targetServer: string): void {
 	try {
 		HTTP_SERVER.listen(Server.workerport);
 	} catch (e) {
-		Log(`E`, false, `Failed to bind port ${Server.workerport}`);
-		ipc.write(WORKER_SIGNALS.FAIL);
+		fail(`Failed to bind port ${Server.workerport}`);
 	}
 
 	//set up websocket forwarding
@@ -602,94 +622,12 @@ function HttpRequestHandler(
 	request.res.on("finish", () => {});
 }
 
-/**
- * Terminate request with code and message
- * @param res
- * @param code
- * @param message
- * @returns
- */
-interface TerminateOptionalPrarams {
-	content?: any;
-	forward?: any;
-	rescode?: string;
-	bytes?: number;
-}
-export function terminate(
-	request: Request,
-	code: number,
-	headers?: OutgoingHttpHeaders,
-	opts?: TerminateOptionalPrarams
-): void {
-	request.res.writeHead(code, headers);
-
-	if (opts?.content) {
-		request.res.end(opts.content);
-	} else {
-		switch (code) {
-			case 400:
-				{
-					request.res.end(
-						PAGES.ERROR("400", "Bad Request", "Request was malformed or unacceptable.")
-					);
-				}
-				break;
-
-			case 401:
-				{
-					request.res.end(PAGES.ERROR("401", "Unauthorized", "Request not authorized."));
-				}
-				break;
-
-			case 403:
-				{
-					request.res.end(
-						PAGES.ERROR(
-							"403",
-							"Not Allowed",
-							"Server was not allowed to access the requested resource."
-						)
-					);
-				}
-				break;
-
-			case 404:
-				{
-					request.res.end(
-						PAGES.ERROR("404", "Not Found", "The requested resource was not found.")
-					);
-				}
-				break;
-
-			case 429:
-				{
-					request.res.end(
-						PAGES.ERROR(
-							"429",
-							"Too many requests",
-							"Too many requests have been made to this resource."
-						)
-					);
-				}
-				break;
-
-			default: {
-				request.res.end(opts?.content);
-			}
-		}
-	}
-
-	request.logger({
-		host: request.explicitHeaders.host,
-		ip: request.explicitHeaders.ip,
-		request: request.explicitHeaders.url,
-		resbytes: opts?.bytes?.toString(),
-		forward: opts?.forward,
-		rescode: String(code),
-		useragent: request.explicitHeaders.useragent
-	});
-}
-
 function normalizeHost(h: string): string {
 	return h.toLowerCase().split(":")[0].replace(/\.$/, "");
+}
+
+function fail(message?: any): never {
+	Log(`E`, false, message);
+	ipc.write(WORKER_SIGNALS.FAIL);
+	process.exit(1);
 }

@@ -1,6 +1,5 @@
-import { terminate } from "../core";
-import { HalogenModule, Next } from "../halogenModule";
-import { Request } from "../Request";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
+import { Request, REQUEST_API_VERSION } from "../Request";
 
 /**
  * Module responsible for applying per-site additional headers
@@ -8,7 +7,7 @@ import { Request } from "../Request";
  */
 function Headers(request: Request, next?: Next): any {
 	if (!request.site) {
-		return terminate(request, 403);
+		return request.terminate(403);
 	}
 
 	// skip if no headers specified
@@ -25,4 +24,11 @@ function Headers(request: Request, next?: Next): any {
 	next ? next(request) : 0;
 }
 
-export default new HalogenModule(Headers, { isSource: false, isSync: false, name: "Headers" });
+export default {
+	run: Headers,
+	isSource: false,
+	isSync: false,
+	name: "HttpHeaders",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+} as HalogenModuleOpts;

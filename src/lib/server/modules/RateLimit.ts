@@ -2,9 +2,9 @@
  * This module is responsible for handling base redirects (eg: http --> https)
  */
 
-import { Request } from "../Request";
-import { CODES, terminate } from "../core";
-import { HalogenModule, Next } from "../halogenModule";
+import { Request, REQUEST_API_VERSION } from "../Request";
+import { CODES } from "../core";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 
 //rate limit table
 type accessTime = { count: number; startTime: number };
@@ -21,7 +21,7 @@ function RateLimit(request: Request, next?: Next): void {
 
 		//verify existance of nessicary fields (ip/hostname)
 		if (!IP) {
-			return terminate(request, 400, undefined, { rescode: CODES.NOIP });
+			return request.terminate(400, undefined, { rescode: CODES.NOIP });
 		}
 
 		//define agent string (ip-userAgent-hostname-resourcePath)
@@ -38,7 +38,7 @@ function RateLimit(request: Request, next?: Next): void {
 				if (limitCounter[agent].count > parseInt(request.server.ratelimit.limit)) {
 					//429 too many requests
 					limitCounter[agent].count++;
-					return terminate(request, 429);
+					return request.terminate(429);
 				} else {
 					//requests are under limit - allow request
 					limitCounter[agent].count++;
@@ -57,4 +57,11 @@ function RateLimit(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(RateLimit, { isSource: false, isSync: true, name: "Rate Limit" });
+export default {
+	run: RateLimit,
+	isSource: false,
+	isSync: true,
+	name: "RateLimit",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+} as HalogenModuleOpts;

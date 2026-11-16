@@ -1,6 +1,6 @@
 import { escape } from "validator";
-import { Request } from "../Request";
-import { HalogenModule, Next } from "../halogenModule";
+import { Request, REQUEST_API_VERSION } from "../Request";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 
 function Sanitize(request: Request, next?: Next): void {
 	request.timings.push(["Sanitize", new Date()]);
@@ -20,8 +20,11 @@ function Sanitize(request: Request, next?: Next): void {
 	next ? next(request) : null;
 }
 
-export default new HalogenModule(Sanitize, {
+export default {
+	run: Sanitize,
 	isSource: false,
 	isSync: false,
-	name: "URL Sanitize"
-});
+	name: "SanitizeUrl",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+} as HalogenModuleOpts;

@@ -7,9 +7,9 @@ import HttpProxy, { ServerOptions } from "http-proxy";
 import { Http2ServerRequest, Http2ServerResponse } from "http2";
 import Http2Proxy from "http2-proxy";
 import { join, normalize, relative, sep } from "path";
-import { Request } from "../Request";
-import { HalogenModule, Next } from "../halogenModule";
-import { CODES, terminate } from "../core";
+import { Request, REQUEST_API_VERSION } from "../Request";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
+import { CODES } from "../core";
 
 const PROXY_TIMEOUT_MS = 60 * 1000;
 
@@ -58,7 +58,7 @@ function HttpFwd(request: Request, next?: Next): void {
 							},
 							(err) => {
 								if (err) {
-									return terminate(request, 500, undefined, {
+									return request.terminate(500, undefined, {
 										forward: fwdUrl.toString(),
 										rescode: CODES.FWDFAIL
 									});
@@ -81,7 +81,7 @@ function HttpFwd(request: Request, next?: Next): void {
 								protocolRewrite: fwd_protocol
 							} as ServerOptions,
 							(err) => {
-								return terminate(request, 500, undefined, {
+								return request.terminate(500, undefined, {
 									rescode: CODES.FWDFAIL
 								});
 							}
@@ -108,8 +108,15 @@ function HttpFwd(request: Request, next?: Next): void {
 		}
 	} else {
 		// no hostname or hostname not mapped to a site
-		return terminate(request, 400);
+		return request.terminate(400);
 	}
 }
 
-export default new HalogenModule(HttpFwd, { isSource: false, isSync: false, name: "Http Forward" });
+export default {
+	run: HttpFwd,
+	isSource: false,
+	isSync: false,
+	name: "ReverseProxy",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+} as HalogenModuleOpts;

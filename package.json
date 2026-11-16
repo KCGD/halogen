@@ -1,6 +1,6 @@
 {
 	"name": "halogen",
-	"version": "1.1.1-0",
+	"version": "2.0.3-1",
 	"description": "Halogen web server",
 	"packageOpts": {
 		"section": "base",
@@ -17,7 +17,6 @@
 		"pkg-debian:aarch64": "node scripts/packaging/mkcontrol debian_aarch64 && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
 		"pkg-debian:x86_64": "node scripts/packaging/mkcontrol debian_x86_64  && ./scripts/package_debian.sh $(cat package.json | jq -r .name)",
 		"pkg-all": "yarn pkg-arch && yarn pkg-debian",
-		"dev": "yarn run nodemon --watch src -e ts --exec \"yarn start\"",
 		"lint": "yarn prettier . --write",
 		"start": "yarn build auto --dev && yarn start:run",
 		"start:run": "sudo node src/.tsOut/main"
@@ -32,15 +31,16 @@
 		"@types/validator": "^13.11.9",
 		"@types/ws": "^8.5.10",
 		"@typescript/native-preview": "^7.0.0-dev.20251205.1",
-		"backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
 		"cli-color": "^2.0.3",
-		"nodemon": "^3.1.4",
 		"postject": "^1.0.0-alpha.6",
 		"prettier": "^3.6.2",
+		"rollup": "^4.59.0",
+		"rollup-plugin-dts": "^6.3.0",
 		"source-map-support": "^0.5.21",
 		"typescript": "^5.0.4"
 	},
 	"dependencies": {
+		"backpack-cli": "git+https://github.com/KCGD/backpack-cli.git",
 		"constants": "^0.0.2",
 		"esbuild": "^0.25.5",
 		"http-proxy": "^1.18.1",

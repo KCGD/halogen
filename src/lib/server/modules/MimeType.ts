@@ -3,8 +3,8 @@
  */
 
 import { parse } from "path";
-import { Request } from "../Request";
-import { HalogenModule, Next } from "../halogenModule";
+import { Request, REQUEST_API_VERSION } from "../Request";
+import { HalogenModule, HalogenModuleOpts, Next } from "../halogenModule";
 
 import * as mime from "mime-types";
 
@@ -28,4 +28,11 @@ function MimeType(request: Request, next?: Next): void {
 	}
 }
 
-export default new HalogenModule(MimeType, { isSource: false, isSync: false, name: "Mime Time" });
+export default {
+	run: MimeType,
+	isSource: false,
+	isSync: false,
+	name: "MimeType",
+	version: "1.0.0-0",
+	request_api_version: REQUEST_API_VERSION
+} as HalogenModuleOpts;
