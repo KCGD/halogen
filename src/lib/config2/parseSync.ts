@@ -23,6 +23,7 @@ export function parseSync(path: string): any {
 
 	let file: string[] = readFileSync(path).toString().split("\n");
 	for (let i = 0; i < file.length; i++) {
+
 		let line: string = file[i].replace("\n", "");
 
 		//trim line until first character
@@ -32,12 +33,11 @@ export function parseSync(path: string): any {
 		line = line.split("#")[0];
 
 		//ignore empty lines
-		if (line.trim() === "") {
-		}
+		if (line.trim() === "") continue;
 
 		//descend into property
-		else if (line.endsWith("{")) {
-			let prop: RegExpMatchArray | null = line.match(/(\w+)\s*{/);
+		if (line.endsWith("{")) {
+			let prop: RegExpMatchArray | null = line.match(/([^\s{]+)\s*{/);
 			if (prop && prop[1]) {
 				propertyline.push(prop[1]);
 			} else {
