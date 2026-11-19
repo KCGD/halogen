@@ -1,6 +1,6 @@
 {
 	"name": "halogen",
-	"version": "3.0.0-0",
+	"version": "3.0.0-1",
 	"description": "Halogen web server",
 	"packageOpts": {
 		"section": "base",

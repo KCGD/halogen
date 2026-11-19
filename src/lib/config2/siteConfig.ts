@@ -60,7 +60,8 @@ export const SiteConfigSchema = z.object({
 			HTTPMethodEnumSchema, 
 			z.object({
 				"exec": z.string(),
-				"parameters": z.array(z.string())
+				"parameters": z.array(z.string()).optional(),
+				"args": z.array(z.string()).optional()
 			}))
 	).optional()
 });
@@ -93,7 +94,8 @@ export type SiteConfig = {
 			z.infer<typeof HTTPMethodEnumSchema>, 
 			{
 				"exec": string;
-				"parameters": string[]
+				"parameters"?: string[];
+				"args"?: string[];
 			}
 		>>
 	>;

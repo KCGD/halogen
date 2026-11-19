@@ -64,7 +64,7 @@ function CGI(request: Request, next?: Next): void {
         return;
     }
 
-    const { exec: cgi_script, parameters } = cgi_methods[method];
+    const { exec: cgi_script, parameters, args } = cgi_methods[method];
     if(!existsSync(cgi_script)) {
         request.logger({
             forward: `CGI@${cgi_script}`,
@@ -76,7 +76,7 @@ function CGI(request: Request, next?: Next): void {
             useragent: request.explicitHeaders.useragent
         });
 
-        request.terminate(404);
+        request.terminate(500);
         return;
     }
 
@@ -104,17 +104,24 @@ function CGI(request: Request, next?: Next): void {
     try {
         const parsed = new URL(request.explicitHeaders.url, "http://localhost");
         const cgiparams: NodeJS.ProcessEnv = Object.create(null);
-        for(const [name, value] of parsed.searchParams) {
-            if(parameters.includes(name) && name.length > 0 && !/[=\0]/.test(name))
-                cgiparams[name.toUpperCase()] = value;
-        }
-        for(const name of CGI_PARAMETER_BLACKLIST)
-            delete cgiparams[name.toUpperCase()];
+        if (parameters) {
+            for(const [name, value] of parsed.searchParams) {
+                if(parameters.includes(name) && name.length > 0 && !/[=\0]/.test(name))
+                    cgiparams[name.toUpperCase()] = value;
+            }
 
-        cgi_process = spawn(cgi_script, {
-            env: cgiparams,
-            stdio: ["ignore", "pipe", "ignore"]
-        });
+            for(const name of CGI_PARAMETER_BLACKLIST)
+                delete cgiparams[name.toUpperCase()];
+        }
+
+        cgi_process = spawn(
+            cgi_script,
+            args ?? [],
+            {
+                env: parameters ? cgiparams : {},
+                stdio: ["ignore", "pipe", "ignore"]
+            }
+        );
     } catch (error) {
         handleSpawnError(error);
         return;
