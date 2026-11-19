@@ -1,10 +1,11 @@
 import { execSync } from "child_process";
 import { existsSync, mkdirSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
-import { Config, ProcessArgs, rom } from "../../main";
+import { Config, HALOGEN_USER, ProcessArgs, rom } from "../../main";
 import { Contains, FindClosestParent, GetPerms } from "../fsUtil/access";
 import { Log } from "../util/debug";
 import { RequestRoot } from "../util/suCommand";
+import { set_path_perms } from "../util/common";
 
 //check if config file exists
 export function ConfigFileExists(): boolean {
@@ -14,8 +15,20 @@ export function ConfigFileExists(): boolean {
 //create configuration path and directory
 export function CreateConfig(callback: Function): void {
 	Log(`I`, true, `Dropping default configuration in "${ProcessArgs.config_path}"`);
+
 	if (Contains(GetPerms(FindClosestParent(ProcessArgs.config_path)), ["r", "w"])) {
+		// create config directory
+		const halogen_config_path = dirname(ProcessArgs.config_path);
 		mkdirSync(dirname(ProcessArgs.config_path), { recursive: true });
+
+		// give halogen user r/w access
+		try {
+			set_path_perms(HALOGEN_USER, halogen_config_path, "rwX");
+		} catch (e) {
+			Log(`W`, false, `Failed to set permissions on config path [${halogen_config_path}]. This may cause issues later.`);
+			console.error(e);
+		}
+
 		rom.readFile("src/assets/defaults/config/halogen.conf", (err: any, file: Buffer): void => {
 			writeFileSync(join(dirname(ProcessArgs.config_path), "halogen.conf"), file);
 			callback();

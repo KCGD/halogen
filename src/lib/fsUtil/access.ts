@@ -1,10 +1,11 @@
 import { Log } from "../util/debug";
-import { rom } from "../../main";
+import { HALOGEN_USER, HALOGEN_USER_CGI, rom } from "../../main";
 import { dirname, join } from "path";
 import { Server } from "../config2/halogenConfig";
 import { accessSync, constants, copyFileSync, existsSync, mkdirSync } from "fs";
 import { Async } from "../async/async";
 import { RequestRoot } from "../util/suCommand";
+import { set_path_perms } from "../util/common";
 
 //test rwx permissions, returns string array
 type perm = "r" | "w" | "x";
@@ -70,6 +71,15 @@ export function WebrootSetup(server: Server, callback: Function): void {
 		mkdirSync(join(server.root, "log"));
 		mkdirSync(join(server.root, "www"));
 
+		// set permissions of webroot
+		try {
+			set_path_perms(HALOGEN_USER, server.root, "rwX", true);
+			set_path_perms(HALOGEN_USER_CGI, server.root, "r-x", true);
+		} catch (e) {
+			Log(`W`, false, `Failed to set permission to webroot. This will cause issues soon.`);
+			console.error(e);
+		}
+
 		//setup sync for the async copyFile events
 		let sync = new Async();
 
@@ -125,22 +135,32 @@ export function SiteSetup(server: Server, name: string, callback: Function): voi
 		let sync = new Async();
 
 		//default site
-		mkdirSync(join(server.root, "www", name));
-		mkdirSync(join(server.root, "www", name, "root"));
-		mkdirSync(join(server.root, "www", name, "root", "shared"));
+		const site_path = join(server.root, "www", name);
+		mkdirSync(site_path);
+		mkdirSync(join(site_path, "root"));
+		mkdirSync(join(site_path, "root", "shared"));
 
 		//setup default site
 		try {
 			rom.copyFileSync(
 				"src/assets/defaults/www/default.conf",
-				join(server.root, "www", name, "site.conf")
+				join(site_path, "site.conf")
 			);
 			rom.copyDirectorySync(
 				"src/assets/defaults/www/root/",
-				join(server.root, "www", name, "root")
+				join(site_path, "root")
 			);
 		} catch (e) {
 			callback(false);
+		}
+
+		// set permissions of webroot
+		try {
+			set_path_perms(HALOGEN_USER, 		join(site_path), "rwX", true);
+			set_path_perms(HALOGEN_USER_CGI, 	join(site_path), "r-x", true);
+		} catch (e) {
+			Log(`W`, false, `Failed to set permission to webroot. This will cause issues soon.`);
+			console.error(e);
 		}
 
 		callback(true);

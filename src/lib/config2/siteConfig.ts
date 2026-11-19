@@ -4,6 +4,24 @@ import { boolString } from "./halogenConfig";
 import { ModuleConfigSchema } from "./pluginSchema";
 
 /**
+ * Mist schemas
+ */
+export const HTTPMethodEnumSchema = z.enum([
+	"GET",
+	"HEAD",
+	"POST",
+	"PUT",
+	"PATCH",
+	"DELETE",
+	"OPTIONS",
+	"CONNECT",
+	"TRACE",
+	"QUERY"
+]);
+export type HTTPMethodEnum = z.infer<typeof HTTPMethodEnumSchema>;
+
+
+/**
  * Define schemas for config validation
  */
 export const BoolStringSchema = z.union([z.literal("true"), z.literal("false")]);
@@ -35,7 +53,16 @@ export const SiteConfigSchema = z.object({
 	ssl_config: SslConfigSchema.optional(),
 	headers: HeadersConfigSchema.optional(),
 	fallbacks: FallbacksConfigSchema.optional(),
-	module_config: ModuleConfigSchema.optional()
+	module_config: ModuleConfigSchema.optional(),
+	cgi_strict: z.record(
+		z.string(), // path
+		z.partialRecord(	// METHOD: executable path
+			HTTPMethodEnumSchema, 
+			z.object({
+				"exec": z.string(),
+				"parameters": z.array(z.string())
+			}))
+	).optional()
 });
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
@@ -60,6 +87,16 @@ export type SiteConfig = {
 	headers?: { [key: string]: string };
 	fallbacks?: { [key: string]: string };
 	module_config?: { [key: string]: any };
+	cgi_strict?: Record<
+		string,
+		Partial<Record<
+			z.infer<typeof HTTPMethodEnumSchema>, 
+			{
+				"exec": string;
+				"parameters": string[]
+			}
+		>>
+	>;
 };
 
 /* Site (and websocket) Forwards */
@@ -85,6 +122,7 @@ export function ValidateSiteConfig(config: any): SiteConfig {
 			case "follow_symlinks":
 			case "allow_dangerous_extensions":
 			case "dangerous_extension_override":
+			case "cgi_strict":
 				obj[prop] = propvalue;
 				break;
 

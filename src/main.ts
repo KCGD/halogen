@@ -21,7 +21,7 @@ import { Mksite } from "./lib/util/site";
 import { Spinlock } from "./lib/util/spinlock";
 import { CreateWorkers, WORKER_SIGNALS } from "./lib/workers/workers";
 import { isSea } from "node:sea";
-import { failwith } from "./lib/util/common";
+import { create_user, failwith, set_active_user, set_path_perms, user_exists } from "./lib/util/common";
 import IPC from "./lib/ipc/forkedIpc";
 import { sdk_init } from "./lib/sdk/sdk_util";
 
@@ -31,6 +31,12 @@ const unpacked_rom_path = path.join(process.cwd(), "./src/.tsOut/rom.mjs");
 
 //source map support
 require("source-map-support").install();
+
+/**
+ * Global config consts
+ */
+export const HALOGEN_USER = "halogen";
+export const HALOGEN_USER_CGI = "halogen-cgi";
 
 export enum Action {
 	Start = "start",
@@ -387,6 +393,18 @@ async function Main(): Promise<void> {
 		}
 		//process is primary process
 	} else {
+		// create halogen users if they don't exist
+		for(const user of [HALOGEN_USER, HALOGEN_USER_CGI]) {
+			if(!user_exists(user)) {
+				try {
+					Log(`I`, true, `Create user: ${user}`);
+					create_user(user);
+				} catch (e) {
+					failwith(`Could not create halogen server user: ${user}`);
+				}
+			}
+		}
+
 		//create halogen config
 		if (!ConfigFileExists()) {
 			CreateConfig(() => {
@@ -438,6 +456,57 @@ async function Main(): Promise<void> {
 				//continue startup (this is the default)
 				case Action.Start:
 					{
+						/**
+						 * !!! Privaleged !!!
+						 * Set up port forwarding
+						 */
+						//default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
+						let servers: string[] = Object.keys(Config.servers);
+
+						// remove servers whch are not enabled
+						servers = servers.filter((name: string) => {
+							return Config.servers[name].enabled === "true";
+						});
+
+						// catch if no servers enabled
+						if (servers.length < 1) {
+							failwith(`No servers are enabled. Please enable at least one.`);
+						}
+						
+						//set up port forwarding
+						for (let i = 0; i < servers.length; i++) {
+							let thisServer: Server = Config.servers[servers[i]];
+							Log(
+								`I`,
+								true,
+								`[START UP]: Forwarding port ${thisServer.port} ==> ${thisServer.workerport}`
+							);
+							ForwardPort(
+								["TCP", "UDP"],
+								parseInt(thisServer.port),
+								parseInt(thisServer.workerport)
+							);
+						}
+						/**
+						 * Drop privaleges
+						 */
+						// make sure halogen can access itself
+						try {
+							set_path_perms(HALOGEN_USER,     process.execPath, "r-x");
+							set_path_perms(HALOGEN_USER_CGI, process.execPath, "r-x");
+						} catch (e) {
+							Log(`E`, false, `Failed to set perms on halogen executable. Halogen will not be able to create workers.`);
+							console.error(e);
+							failwith(`Abort.`);
+						}
+						try {
+							set_active_user(HALOGEN_USER);
+						} catch (e) {
+							Log(`E`, false, `Failed to drop privaleges to user ${HALOGEN_USER}`);
+							console.error(e);
+							failwith("Abort.");
+						}
+
 						// initialize log files
 						Log(`I`, false, `[--- BEGIN LOG ---]`, {
 							file: Config.logging.accesslog.path,
@@ -464,39 +533,14 @@ async function Main(): Promise<void> {
 							}
 						}
 
-						//default site created by now, strart by for each server: port forwarding and starting threads (each one should read all configs in www/*)
-						let servers: string[] = Object.keys(Config.servers);
-
-						// remove servers whch are not enabled
-						servers = servers.filter((name: string) => {
-							return Config.servers[name].enabled === "true";
-						});
-
-						// catch if no servers enabled
-						if (servers.length < 1) {
-							failwith(`No servers are enabled. Please enable at least one.`);
-						}
-
+						/**
+						 * Start servers
+						 */
 						Log(
 							`I`,
 							false,
 							`Starting ${servers.length} servers: ${servers.join(", ")}`
 						);
-
-						//set up port forwarding
-						for (let i = 0; i < servers.length; i++) {
-							let thisServer: Server = Config.servers[servers[i]];
-							Log(
-								`I`,
-								true,
-								`[START UP]: Forwarding port ${thisServer.port} ==> ${thisServer.workerport}`
-							);
-							ForwardPort(
-								["TCP", "UDP"],
-								parseInt(thisServer.port),
-								parseInt(thisServer.workerport)
-							);
-						}
 
 						//start up workers (pass target server through env in cluster fork method). use worker lib.
 						//worker thread picks up in cluster is primary check at start of main
