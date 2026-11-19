@@ -15,6 +15,7 @@ import RateLimit from "./RateLimit";
 import ValidateUrl from "./ValidateUrl";
 import { HalogenModuleOpts } from "../halogenModule";
 import BrotliBlock from "./BrotliBlock";
+import CGI from "./CGI";
 
 export const NATIVE_MODULES = [
 	BrotliBlock,
@@ -32,5 +33,6 @@ export const NATIVE_MODULES = [
 	RelativePathProtect,
 	SanitizeURL,
 	Headers,
-	Fallbacks
+	Fallbacks,
+	CGI
 ] as Array<HalogenModuleOpts>;
