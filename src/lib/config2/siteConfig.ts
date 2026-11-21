@@ -61,7 +61,8 @@ export const SiteConfigSchema = z.object({
 			z.object({
 				"exec": z.string(),
 				"parameters": z.array(z.string()).optional(),
-				"args": z.array(z.string()).optional()
+				"args": z.array(z.string()).optional(),
+				"cwd": z.string().optional()
 			}))
 	).optional()
 });
@@ -96,6 +97,7 @@ export type SiteConfig = {
 				"exec": string;
 				"parameters"?: string[];
 				"args"?: string[];
+				"cwd"?: string;
 			}
 		>>
 	>;
