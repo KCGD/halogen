@@ -68,40 +68,7 @@ export const SiteConfigSchema = z.object({
 });
 
 /* TYPE DEFINITIONS FOR SITE CONFIG */
-export type SiteConfig = {
-	name: string;
-	enabled: boolString;
-	hostnames: string[];
-	defaultPagePriority: string[];
-	root: string;
-	default: string;
-	follow_symlinks?: boolString;
-	allow_dangerous_extensions?: boolString;
-	dangerous_extension_override?: string[];
-	forwards?: SiteForward;
-	forwards_ws?: SiteForward;
-	AllowIndexing: string[];
-	ssl_config?: {
-		cert?: string;
-		key?: string;
-		ca?: string;
-	};
-	headers?: { [key: string]: string };
-	fallbacks?: { [key: string]: string };
-	module_config?: { [key: string]: any };
-	cgi_strict?: Record<
-		string,
-		Partial<Record<
-			z.infer<typeof HTTPMethodEnumSchema>, 
-			{
-				"exec": string;
-				"parameters"?: string[];
-				"args"?: string[];
-				"cwd"?: string;
-			}
-		>>
-	>;
-};
+export type SiteConfig = z.infer<typeof SiteConfigSchema>;
 
 /* Site (and websocket) Forwards */
 export type SiteForward = { [key: string]: string };
